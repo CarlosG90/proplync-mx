@@ -104,14 +104,33 @@ __META__
   .mp-row-t b{display:block;font:600 .78rem var(--body);letter-spacing:.16em;text-transform:uppercase}
   .mp-row-t small{display:block;font-size:.8rem;color:#6b604f;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mp-row-go{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid #c9b48a;display:flex;align-items:center;justify-content:center;color:#7a5a1c;font-size:1rem;line-height:1}
-  .mp-chips-h{font:600 .68rem var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--on-ink-dim);margin:28px 0 12px}
-  .mp-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
   .mp-gold{background:linear-gradient(135deg,#efdcae 0%,#d6b878 38%,#b8924f 72%,#d9bd82 100%);color:#1d1608;
     box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 8px 20px -12px rgba(0,0,0,.6)}
-  .mp-chip-g{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 14px;font:600 .8rem var(--body);text-decoration:none;max-width:100%}
-  .mp-chip-g{text-align:left;line-height:1.3}
-  .mp-chip-g span{white-space:normal}
-  .mp-chip-g::before{content:"";width:5px;height:5px;background:#3b2c0e;transform:rotate(45deg);flex:none;opacity:.7}
+  /* SERVICES DROP-DOWN (2026-11-28): the services as one tidy menu instead of a cloud of chips. The trigger is a
+     contact-style row (same cream, same gold ring); it opens a glass panel on the navy with one line per service:
+     name + price on the left (opens its details), a gold WhatsApp button on the right. */
+  .mp-acc{margin-top:10px;text-align:left}
+  .mp-acc-btn{border:0;width:100%;font:inherit;cursor:pointer;text-align:left;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+  .mp-acc-btn:focus-visible,.mp-sv-main:focus-visible,.mp-sv-wa:focus-visible{outline:2px solid var(--mp-accent);outline-offset:2px}
+  .mp-acc-chev{transition:transform .25s ease;transform:rotate(90deg)}
+  .mp-acc.open .mp-acc-chev{transform:rotate(-90deg)}
+  .mp-acc-panel{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility 0s linear .3s}
+  .mp-acc.open .mp-acc-panel{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s ease,visibility 0s}
+  .mp-acc-in{min-height:0;overflow:hidden}
+  .mp-acc-list{margin-top:8px;border:1px solid rgba(240,237,232,.14);border-radius:16px;background:rgba(240,237,232,.045);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
+  .mp-sv{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px}
+  .mp-sv + .mp-sv{border-top:1px solid rgba(240,237,232,.09)}
+  .mp-sv-main{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:13px 10px;cursor:pointer;border-radius:12px}
+  .mp-sv-main:hover{background:rgba(240,237,232,.05)}
+  .mp-sv-main::before,.mp-sv-txt::before{content:"";flex:none;width:6px;height:6px;margin-top:.55em;background:var(--mp-accent);transform:rotate(45deg);opacity:.9}
+  .mp-sv-txt{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:13px 10px}
+  .mp-sv-t{display:block;font:500 .95rem var(--body);line-height:1.35;color:var(--on-ink)}
+  .mp-sv-p{display:block;font:600 .72rem var(--mono);letter-spacing:.04em;color:var(--mp-accent-hi);margin-top:4px}
+  .mp-sv-body{min-width:0}
+  .mp-sv-wa{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none}
+  .mp-sv-wa svg{width:19px;height:19px}
+  @media (prefers-reduced-motion:reduce){.mp-acc-panel,.mp-acc-chev{transition:none}}
   .mp-cta-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:14px;font:600 .82rem var(--body);
     letter-spacing:.2em;text-transform:uppercase;text-decoration:none;border:0;cursor:pointer}
   .mp-cta-g svg{width:18px;height:18px}
@@ -327,6 +346,7 @@ __META__
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h12V9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="4.6" cy="6.5" r="1.2" fill="currentColor"/><circle cx="4.6" cy="12" r="1.2" fill="currentColor"/><circle cx="4.6" cy="17.5" r="1.2" fill="currentColor"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13h2M12 13h2M8 16.5h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></symbol>
   <symbol id="i-fb" viewBox="0 0 24 24"><path d="M14 8h3V4.5h-3c-2.5 0-4 1.6-4 4V11H7.5v3.5H10V21h3.6v-6.5h3l.5-3.5h-3.5V8.8c0-.5.3-.8.9-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
@@ -488,16 +508,32 @@ __META__
       '<span class="mp-row-ic">' + icon(ic) + '</span><span class="mp-row-t"><b>' + escapeHtml(label) + '</b>' + (detail ? '<small>' + escapeHtml(detail) + '</small>' : '') + '</span>' +
       '<span class="mp-row-go" aria-hidden="true">›</span></a>' : '';
   }
-  /* The service names as gold chips; each opens WhatsApp asking for that service. Falls back to the card's tags. */
-  function chipsHTML() {
-    var names = services.length ? services.map(function (x) { return svcTitle(x); }) : (agency.services || []);
-    names = names.filter(Boolean).slice(0, 10);
-    if (!names.length) return '';
-    return '<div class="mp-chips-h">' + escapeHtml(t('Servicios', 'Services')) + '</div><div class="mp-chips">' + names.map(function (n) {
-      var wa = waLink(t('Hola, me interesa: ', 'Hi, I am interested in: ') + n + ' ' + pageLink());
-      return wa ? '<a class="mp-chip-g mp-gold" href="' + wa + '" target="_blank" rel="noopener"><span>' + escapeHtml(n) + '</span></a>'
-                : '<span class="mp-chip-g mp-gold"><span>' + escapeHtml(n) + '</span></span>';
-    }).join('') + '</div>';
+  /* The services as a drop-down: a contact-style row that opens a list. Each line opens that service's details
+     (price, description, its material) and has its own WhatsApp button. Without services (an old card), the
+     tags the owner typed are listed with just the WhatsApp button. Stays open across a language switch. */
+  var ACC_OPEN = false;
+  function servicesMenuHTML() {
+    var items = services.length ? services.map(function (x) { return { id: x.id, name: svcTitle(x), price: svcPrice(x), wa: svcWa(x) }; })
+      : (agency.services || []).filter(Boolean).slice(0, 10).map(function (n) {
+          return { id: null, name: n, price: '', wa: waLink(t('Hola, me interesa: ', 'Hi, I am interested in: ') + n + ' ' + pageLink()) };
+        });
+    items = items.filter(function (x) { return x.name; });
+    if (!items.length) return '';
+    var count = items.length + ' ' + (items.length === 1 ? t('servicio', 'service') : t('servicios', 'services'));
+    return '<div class="mp-acc' + (ACC_OPEN ? ' open' : '') + '" id="mp-acc">' +
+      '<button class="mp-row mp-acc-btn" type="button" data-acc aria-expanded="' + ACC_OPEN + '" aria-controls="mp-acc-list">' +
+        '<span class="mp-row-ic">' + icon('i-list') + '</span><span class="mp-row-t"><b>' + escapeHtml(t('Servicios', 'Services')) + '</b><small>' + escapeHtml(count) + '</small></span>' +
+        '<span class="mp-row-go mp-acc-chev" aria-hidden="true">›</span></button>' +
+      '<div class="mp-acc-panel" id="mp-acc-list" role="region" aria-label="' + escapeHtml(t('Servicios', 'Services')) + '"><div class="mp-acc-in"><div class="mp-acc-list">' +
+        items.map(function (x) {
+          var body = '<span class="mp-sv-body"><span class="mp-sv-t">' + escapeHtml(x.name) + '</span>' +
+            (x.id ? '<span class="mp-sv-p">' + escapeHtml(x.price || t('Precio a cotizar', 'Price on request')) + '</span>' : '') + '</span>';
+          return '<div class="mp-sv">' +
+            (x.id ? '<button class="mp-sv-main" type="button" data-svc-open="' + escapeHtml(x.id) + '" aria-label="' + escapeHtml(t('Ver detalles: ', 'See details: ') + x.name) + '">' + body + '</button>'
+                  : '<div class="mp-sv-txt">' + body + '</div>') +
+            (x.wa ? '<a class="mp-sv-wa mp-gold" href="' + x.wa + '" target="_blank" rel="noopener" aria-label="' + escapeHtml(t('Pedir por WhatsApp: ', 'Ask on WhatsApp: ') + x.name) + '">' + icon('i-wa') + '</a>' : '') +
+          '</div>';
+        }).join('') + '</div></div></div></div>';
   }
   function heroHTML() {
     var cover = safeUrl(agency.cover_url);
@@ -526,7 +562,7 @@ __META__
       '<div class="mp-diamond" aria-hidden="true"></div>' +
       (agency.bio ? '<p class="mp-bio">' + escapeHtml(agency.bio) + '</p>' : '') +
       '<div class="mp-rows" id="mp-hero-actions">' + rows + '</div>' +
-      chipsHTML() +
+      servicesMenuHTML() +
       (agency.agenda_on ? '<button class="mp-cta-g mp-gold mp-book-btn" type="button" data-book>' + icon('i-cal') + escapeHtml(t('Agendar cita', 'Book an appointment')) + '</button>' : '') +
       '</div></section>';
   }
@@ -959,6 +995,14 @@ __META__
     var open = e.target.closest('[data-open]');
     if (open) { openSheet(open.getAttribute('data-open')); return; }
     if (e.target.closest('[data-book]')) { openBooking(null); return; }
+    var acc = e.target.closest('[data-acc]');
+    if (acc) {
+      ACC_OPEN = !ACC_OPEN;
+      var box = document.getElementById('mp-acc'); if (box) box.classList.toggle('open', ACC_OPEN);
+      acc.setAttribute('aria-expanded', String(ACC_OPEN));
+      if (ACC_OPEN && data.state === 'active') miniTrack('mini_services_menu', { slug: agency.slug });
+      return;
+    }
     var so = e.target.closest('[data-svc-open]');
     if (so) { openService(so.getAttribute('data-svc-open')); return; }
     var asset = e.target.closest('[data-asset]');
