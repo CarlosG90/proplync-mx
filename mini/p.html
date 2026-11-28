@@ -77,12 +77,16 @@ __META__
      palette: navy, gold, cream, Fraunces. The brand colour (--mp-accent) still tints the gold parts. */
   .mp-card-hero{text-align:center}
   .mp-card-hero .mp-wrap{max-width:560px;padding-top:0;padding-bottom:36px}
-  .mp-cover{position:relative;height:clamp(220px,62vw,340px);margin:0 auto;max-width:560px;overflow:hidden}
-  .mp-cover img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
-  .mp-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,22,40,0) 45%,var(--ink) 98%)}
-  @media (min-width:600px){.mp-cover{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
+  /* The cover shows COMPLETE (2026-11-28): owners upload designed flyers (Gael's is a 2048x2048 square with text
+     at the top and bottom). A fixed 16:10 box with object-fit:cover cut ~40% of it, and the logo sat on its
+     bottom line. Now it keeps its own shape (capped for very tall ones, the blurred fill around it) and the
+     logo sits below it. */
+  .mp-cover{position:relative;margin:0 auto;max-width:560px}
+  .mp-cover .mp-fit{background:var(--ink)}
+  .mp-cover .mp-fit img{width:100%;height:auto;max-height:min(110vw,560px)}
+  @media (min-width:600px){.mp-cover .mp-fit{border-radius:0 0 22px 22px}}
   .mp-card-hero.no-cover .mp-wrap{padding-top:44px}
-  .mp-card-hero .mp-logo{width:96px;height:96px;border-radius:50%;margin:-48px auto 0;position:relative;font-size:2.4rem;
+  .mp-card-hero .mp-logo{width:96px;height:96px;border-radius:50%;margin:22px auto 0;position:relative;font-size:2.4rem;
     box-shadow:0 0 0 3px var(--ink),0 0 0 4.5px color-mix(in srgb,var(--mp-accent) 85%,#fff),0 18px 40px -12px rgba(0,0,0,.6)}
   .mp-card-hero.no-cover .mp-logo{margin-top:0}
   .mp-card-hero .mp-name{font-size:clamp(2rem,8.4vw,3rem);margin-top:18px}
@@ -513,7 +517,7 @@ __META__
       rowHTML(web, 'i-web', t('Sitio web', 'Website'), web ? String(agency.website).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '') : '', true)
     ].join('');
     return '<section class="mp-hero mp-card-hero' + (cover ? '' : ' no-cover') + '">' +
-      (cover ? '<div class="mp-cover"><img src="' + cover + '" alt="" decoding="async"></div>' : '') +
+      (cover ? '<div class="mp-cover">' + fitHTML(agency.cover_url, 'auto', agency.name || '', false) + '</div>' : '') +
       '<div class="mp-wrap">' +
       markHTML('mp-logo') +
       '<h1 class="mp-name">' + nameHTML(agency.name) + '</h1>' +
