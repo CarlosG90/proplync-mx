@@ -91,6 +91,10 @@
   .pn-ord button[disabled]{opacity:.25;cursor:default}
   /* tabs: Mi página · Clientes · WhatsApp */
   .pn-off-tab{display:none !important}
+  .pn-themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .pn-themes button{border:2px solid var(--line);background:var(--white);border-radius:14px;padding:10px 8px;cursor:pointer;font:600 .78rem var(--body);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px}
+  .pn-themes button i{display:block;width:100%;height:34px;border-radius:9px;box-shadow:inset 0 -10px 0 rgba(201,169,110,.9)}
+  .pn-themes button[aria-checked=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,169,110,.25)}
   .pn-flash{animation:pnflash 1.6s ease}
   @keyframes pnflash{0%,60%{box-shadow:0 0 0 3px rgba(201,169,110,.85)}100%{box-shadow:0 0 0 3px rgba(201,169,110,0)}}
   .pn-todo{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--paper)}
@@ -469,6 +473,19 @@
         </div>
       </section>
 
+      <section class="pn-card" id="pn-look-card" data-tab="pagina">
+        <div class="pn-eyebrow" data-es="Personaliza" data-en="Customize">Personaliza</div>
+        <h2 data-es="El estilo de tu página" data-en="Your page's style">El estilo de tu página</h2>
+        <div class="pn-form">
+          <div><span style="font-weight:600;font-size:.86rem" data-es="Color de fondo" data-en="Background colour">Color de fondo</span>
+            <div class="pn-themes" id="lk-themes" role="radiogroup" aria-label="Tema"></div></div>
+          <div><span style="font-weight:600;font-size:.86rem" data-es="Qué mostrar" data-en="What to show">Qué mostrar</span>
+            <div style="display:grid;gap:8px;margin-top:8px" id="lk-sections"></div></div>
+          <button class="pn-btn pn-gold" type="button" id="lk-save" data-es="Guardar estilo" data-en="Save style">Guardar estilo</button>
+          <div class="pn-msg" id="lk-msg" aria-live="polite"></div>
+        </div>
+      </section>
+
       <p class="pn-sub" style="text-align:center;font-size:.8rem"><a href="/terminos" data-es="Términos" data-en="Terms">Términos</a> · <a href="/privacidad" data-es="Aviso de privacidad" data-en="Privacy notice">Aviso de privacidad</a></p>
     </div>
   </div>
@@ -678,7 +695,7 @@
 (function () {
   'use strict';
   var MAX_PHOTOS = 6, PHOTO_PX = 1600, GOLD = '#c9a96e';
-  var S = { agency: null, listings: [], services: [], svcLimit: 20, plan: null, editing: null, photos: [], color: null, svcEditing: null, svcPhotos: [], assets: [], assetLimit: 30, assetEditing: null, bot: null, botInfo: null, chat: [], crm: null, crmSvc: 'all', crmEditing: null, tab: 'pagina', agenda: null };
+  var S = { agency: null, listings: [], services: [], svcLimit: 20, plan: null, editing: null, photos: [], color: null, svcEditing: null, svcPhotos: [], assets: [], assetLimit: 30, assetEditing: null, bot: null, botInfo: null, look: { theme: 'navy', hide: [] }, chat: [], crm: null, crmSvc: 'all', crmEditing: null, tab: 'pagina', agenda: null };
   function type() { return MINI_TYPES.typeFor(S.agency && S.agency.business_type); }
   function pair(p) { return isEn() ? p[1] : p[0]; }
   function $(id) { return document.getElementById(id); }
@@ -698,6 +715,7 @@
     invalid_whatsapp_number: ['Revisa tu WhatsApp: solo números, espacios y +.', 'Check your WhatsApp: digits, spaces and + only.'],
     invalid_phone: ['Revisa el teléfono.', 'Check the phone number.'],
     invalid_public_email: ['Revisa el correo público.', 'Check the public email.'],
+    invalid_theme: ['Elige uno de los colores de la lista.', 'Pick one of the colours in the list.'],
     ai_busy: ['El asistente está ocupado. Intenta en un minuto.', 'The assistant is busy. Try again in a minute.'],
     ai_failed: ['No pudimos escribirlo. Intenta de nuevo.', 'We could not write it. Try again.'],
     missing_name: ['Escribe primero tu nombre.', 'Enter your name first.'],
@@ -791,8 +809,8 @@
     var session = await getSession();
     if (!session) { $('pn-out').hidden = true; show('pn-signin'); return; }
     $('pn-out').hidden = false;
-    var both = await Promise.all([api('/api/panel?resource=agency'), api('/api/panel'), api('/api/panel?resource=services'), api('/api/panel?resource=assets'), api('/api/panel?resource=bot'), api('/api/panel?resource=cases'), api('/api/panel?resource=agenda')]);
-    var ag = both[0], ls = both[1], sv = both[2], as = both[3], bt = both[4], cs = both[5], agd = both[6];
+    var both = await Promise.all([api('/api/panel?resource=agency'), api('/api/panel'), api('/api/panel?resource=services'), api('/api/panel?resource=assets'), api('/api/panel?resource=bot'), api('/api/panel?resource=cases'), api('/api/panel?resource=agenda'), api('/api/panel?resource=look')]);
+    var ag = both[0], ls = both[1], sv = both[2], as = both[3], bt = both[4], cs = both[5], agd = both[6], lk = both[7];
     if (ag.status === 401 || ls.status === 401) { show('pn-none'); return; }
     if (!ag.ok || !ls.ok) { show('pn-signin'); msg($('pn-signin-msg'), t('No pudimos cargar tu página. Intenta de nuevo.', 'We could not load your page. Try again.'), 'err'); return; }
     S.agency = ag.data.agency; S.listings = ls.data.listings || []; S.plan = ls.data.plan || {};
@@ -802,6 +820,7 @@
     S.botInfo = bt.ok ? bt.data : null; S.bot = S.botInfo ? S.botInfo.bot : null;
     S.crm = cs.ok ? cs.data : null;
     S.agenda = agd.ok ? agd.data : null;
+    if (lk.ok) S.look = lk.data.look;
     renderAll();
     show('pn-app');
     miniTrack('mini_panel_view', { state: miniState().state, listings: S.listings.length, services: S.services.length, business_type: type().key });
@@ -818,7 +837,7 @@
     location.href = pageUrl() + (miniState().state === 'active' ? '' : '?vista=1');
   }
 
-  function renderAll() { renderStatus(); renderLink(); renderSetup(); renderServices(); renderAssets(); renderBot(); renderCrm(); renderAgenda(); renderList(); fillCard(); setTab(S.tab); }
+  function renderAll() { renderStatus(); renderLink(); renderSetup(); renderServices(); renderAssets(); renderBot(); renderCrm(); renderAgenda(); renderLook(); renderList(); fillCard(); setTab(S.tab); }
 
   function miniState() { return (S.plan && S.plan.mini) || { state: 'active', activeUntil: null }; }
   function renderStatus() {
@@ -1437,6 +1456,29 @@
         }).join('') + '</div></details>';
     }).join('');
   }
+
+  /* ---------- the page's look: a palette and what to show (mini/api/_look.js, agencies.look) ---------- */
+  var THEME_LBL = { navy: ['Azul marino', 'Navy', '#0a1628'], forest: ['Verde bosque', 'Forest', '#0d2b2a'], graphite: ['Grafito', 'Graphite', '#17171c'] };
+  var SEC_LBL = { menu: ['Menú desplegable de servicios', 'Services drop-down'], cards: ['Tarjetas de servicios con fotos', 'Service cards with photos'],
+    material: ['Material e información', 'Material and information'], qr: ['Código QR al final', 'QR code at the end'] };
+  function renderLook() {
+    $('lk-themes').innerHTML = Object.keys(THEME_LBL).map(function (k) {
+      return '<button type="button" role="radio" data-lk-theme="' + k + '" aria-checked="' + (S.look.theme === k) + '"><i style="background:' + THEME_LBL[k][2] + '"></i>' + escapeHtml(pair(THEME_LBL[k])) + '</button>';
+    }).join('');
+    $('lk-sections').innerHTML = Object.keys(SEC_LBL).map(function (k) {
+      return '<label class="pn-check"><input type="checkbox" data-lk-sec="' + k + '"' + (S.look.hide.indexOf(k) === -1 ? ' checked' : '') + '><span>' + escapeHtml(pair(SEC_LBL[k])) + '</span></label>';
+    }).join('');
+  }
+  $('lk-themes').addEventListener('click', function (e) { var b = e.target.closest('[data-lk-theme]'); if (b) { S.look.theme = b.getAttribute('data-lk-theme'); renderLook(); } });
+  $('lk-save').onclick = async function () {
+    var hide = Array.from(document.querySelectorAll('[data-lk-sec]')).filter(function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-lk-sec'); });
+    this.disabled = true;
+    var r = await api('/api/panel?resource=look', jsonOpts('PUT', { theme: S.look.theme, hide: hide }));
+    this.disabled = false;
+    if (!r.ok) { msg($('lk-msg'), errText(r.data.error), 'err'); return; }
+    S.look = r.data.look; renderLook();
+    msg($('lk-msg'), t('Guardado. Míralo en «Ver mi página».', 'Saved. See it in “View my page”.'), 'ok');
+  };
 
   /* ---------- AI helpers (mini/api/_ai.js): drafts the owner reviews, never saved by themselves ---------- */
   async function aiWrite(payload, btn, outMsg) {

@@ -211,6 +211,12 @@
   .mn-svc input{width:20px;height:20px;flex:none;accent-color:var(--sea)}
   .mn-svc.off{opacity:.5}
   .mn-svc-add{display:flex;gap:8px;margin-top:10px}
+  .mn-brand{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:var(--sp-3)}
+  .mn-pick{display:flex;flex-direction:column;align-items:center;gap:8px;border:1.5px dashed var(--sand-3);border-radius:var(--radius);padding:14px 10px;cursor:pointer;background:var(--white);font-size:var(--text-sm);text-align:center}
+  .mn-pick:hover{border-color:var(--sea)}
+  .mn-pick-t{width:100%;height:72px;border-radius:12px;background:var(--sand-2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--on-sand-light)}
+  .mn-pick-t.round{width:72px;border-radius:50%}
+  .mn-pick-t svg{width:24px;height:24px}
   .mn-paste{margin-top:14px;border:1px dashed var(--sand-3);border-radius:var(--radius);padding:12px 14px;background:var(--paper)}
   .mn-paste summary{cursor:pointer;font-weight:600;font-size:var(--text-sm);color:var(--sea-deep)}
   .mn-svc small{display:block;color:var(--on-sand-dim);font-size:.74rem;margin-top:2px}
@@ -444,6 +450,13 @@
           <input class="mn-in" id="mn-addr" maxlength="200" autocomplete="street-address" placeholder="Déjalo vacío si atiendes a domicilio o en línea"></label>
       </div>
 
+      <h3 class="mn-sub" data-es="Tu logo y tu portada (opcional)" data-en="Your logo and cover (optional)">Tu logo y tu portada (opcional)</h3>
+      <p class="mn-hint" data-es="Con ellos tu página se ve lista desde el primer momento. Puedes cambiarlos después." data-en="With them your page looks ready from the start. You can change them later.">Con ellos tu página se ve lista desde el primer momento. Puedes cambiarlos después.</p>
+      <div class="mn-brand">
+        <label class="mn-pick"><span class="mn-pick-t round" id="mn-logo-prev"><svg><use href="#i-camera"/></svg></span><b data-es="Logo o foto" data-en="Logo or photo">Logo o foto</b><input type="file" accept="image/*" id="mn-logo" hidden></label>
+        <label class="mn-pick"><span class="mn-pick-t" id="mn-cover-prev"><svg><use href="#i-camera"/></svg></span><b data-es="Foto de portada" data-en="Cover photo">Foto de portada</b><input type="file" accept="image/*" id="mn-cover" hidden></label>
+      </div>
+
       <div id="mn-re-review">
       <h3 class="mn-sub" data-es="Revisa cada propiedad" data-en="Check each property">Revisa cada propiedad</h3>
       <p class="mn-hint" data-es="Agrega hasta 6 fotos por propiedad; la primera es la portada. También puedes hacerlo después desde tu panel." data-en="Add up to 6 photos per property; the first one is the cover. You can also do it later from your panel.">Agrega hasta 6 fotos por propiedad; la primera es la portada. También puedes hacerlo después desde tu panel.</p>
@@ -606,6 +619,20 @@
   }
   $('mn-year').textContent = new Date().getFullYear();
 
+  var brand = { logo: null, cover: null };   // { blob, url } chosen in the review step, uploaded once the account exists
+  function pickBrand(inputId, prevId, key) {
+    $(inputId).addEventListener('change', async function () {
+      var f = this.files[0]; this.value = '';
+      if (!f || !/^image\//.test(f.type) || f.size > 25 * 1024 * 1024) return;
+      var blob = await shrink(f);
+      if (!blob) { msg($('mn-review-msg'), t('No pudimos leer esa imagen.', 'We could not read that image.'), 'err'); return; }
+      if (brand[key]) URL.revokeObjectURL(brand[key].url);
+      brand[key] = { blob: blob, url: URL.createObjectURL(blob) };
+      var el = $(prevId); el.style.backgroundImage = "url('" + brand[key].url + "')"; el.innerHTML = '';
+      renderPreview();
+    });
+  }
+  pickBrand('mn-logo', 'mn-logo-prev', 'logo'); pickBrand('mn-cover', 'mn-cover-prev', 'cover');
   var props = [];     // what the AI read, as the agent corrects it; each has .photos = [{blob, url}]
   var email = '';
 
@@ -755,7 +782,9 @@
     var cards = services ? list.map(svcRowHTML).join('') : list.map(cardHTML).join('');
     var eyebrow = services ? ($('mn-what').value.trim() && TYPE === 'general' ? $('mn-what').value.trim() : pair(TYPES[TYPE].eyebrow)) : t('Portafolio de propiedades', 'Property portfolio');
     return (ribbon ? '<span class="mn-pv-ribbon">' + escapeHtml(ribbon) + '</span>' : '') +
-      '<div class="mn-pv-head"><div class="eyebrow">' + escapeHtml(eyebrow) + '</div>' +
+      '<div class="mn-pv-head"' + (brand.cover ? ' style="background-image:linear-gradient(180deg,rgba(10,22,40,.55),rgba(10,22,40,.92)),url(\'' + cssUrl(brand.cover.url) + '\');background-size:cover;background-position:center"' : '') + '>' +
+        (brand.logo ? '<div style="width:46px;height:46px;border-radius:50%;background:url(\'' + cssUrl(brand.logo.url) + '\') center/cover;box-shadow:0 0 0 2px rgba(201,169,110,.8);margin-bottom:10px"></div>' : '') +
+        '<div class="eyebrow">' + escapeHtml(eyebrow) + '</div>' +
       '<div class="name' + (placeholder ? ' is-placeholder' : '') + '">' + escapeHtml(name) + '</div><span class="mn-pv-wa"><svg><use href="#i-wa"/></svg>' + escapeHtml(t('Escribir por WhatsApp', 'Message on WhatsApp')) + '</span></div>' +
       '<div class="mn-pv-grid">' + (cards || '<p class="mn-hint" style="padding:8px">' + escapeHtml(services ? t('Elige al menos un servicio.', 'Pick at least one service.') : t('Elige al menos una propiedad.', 'Pick at least one property.')) + '</p>') + '</div>' +
       '<div class="mn-pv-foot">' + escapeHtml(t('Hecho con PropLync Mini', 'Made with PropLync Mini')) + '</div>';
@@ -1154,6 +1183,22 @@
     return { total: total, failed: failed };
   }
 
+  /* Logo and cover: storage only lets a member write under their agency's folder, which exists only now. */
+  async function uploadBrand(d, out) {
+    var keys = ['logo', 'cover'].filter(function (k) { return brand[k]; });
+    if (!keys.length || !d.agency_id) return;
+    msg(out, t('Subiendo tu logo y tu portada…', 'Uploading your logo and cover…'));
+    var sb = initSupabase(), patch = {};
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i], path = d.agency_id + '/' + k + '-' + Date.now() + '.jpg';
+      try {
+        var up = await sb.storage.from('listing-photos').upload(path, brand[k].blob, { contentType: 'image/jpeg', upsert: true });
+        if (!up.error) patch[k + '_url'] = sb.storage.from('listing-photos').getPublicUrl(path).data.publicUrl;
+      } catch (e) { /* the panel can add it later */ }
+    }
+    if (Object.keys(patch).length) await authedFetch('/api/panel?resource=agency', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch) }).catch(function () {});
+  }
+
   async function publish(out) {
     msg(out, t('Guardando tu página…', 'Saving your page…'));
     try {
@@ -1186,6 +1231,7 @@
         return;
       }
       var photos = await uploadPhotos(d, out);
+      await uploadBrand(d, out);
       msg(out, '');
       $('mn-pay').href = '/panel?pay=1';
       $('mn-url').textContent = location.origin + '/' + encodeURIComponent(d.slug);
