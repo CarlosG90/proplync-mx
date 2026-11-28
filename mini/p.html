@@ -24,6 +24,11 @@ __META__
   goes through escapeHtml, links through safeUrl and backgrounds through cssUrl.
 -->
 <style>
+  /* THEMES (agencies.look, supabase/026): three palettes in PropLync's family. Navy is the default; every dark
+     surface reads --ink / --mp-ink-rgb, so a theme is just these two values (the gold and cream stay). */
+  :root{--mp-ink-rgb:10,22,40}
+  :root[data-mpt=forest]{--ink:#0d2b2a;--ink-2:#143a38;--mp-ink-rgb:13,43,42}
+  :root[data-mpt=graphite]{--ink:#17171c;--ink-2:#222229;--mp-ink-rgb:23,23,28}
   :root{--mp-accent:var(--gold);--mp-accent-ink:var(--ink);--mp-accent-hi:var(--mp-accent)}
   /* --mp-accent-hi: the accent as text on navy. A dark brand colour is lifted toward cream so it stays readable there. */
   body{background:var(--paper);color:var(--ink);font-family:var(--body);margin:0}
@@ -34,7 +39,7 @@ __META__
   .mp-wrap{max-width:1080px;margin:0 auto;padding:0 var(--gutter)}
 
   /* top bar: the agent's mark, not ours */
-  .mp-bar{position:sticky;top:0;z-index:20;background:rgba(10,22,40,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+  .mp-bar{position:sticky;top:0;z-index:20;background:rgba(var(--mp-ink-rgb),.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
   .mp-bar .mp-wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
   .mp-brand{display:flex;align-items:center;gap:10px;min-width:0;color:var(--on-ink);text-decoration:none}
   .mp-mark{width:32px;height:32px;border-radius:9px;flex:none;background:var(--mp-accent) center/cover no-repeat;color:var(--mp-accent-ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1rem}
@@ -221,9 +226,9 @@ __META__
   .mp-photo .mp-badge,.mp-photo .mp-count,.mp-svc-img .mp-count{z-index:1}
   .mp-photo.is-empty{aspect-ratio:16/7;background:linear-gradient(135deg,var(--sand),var(--sand-2));display:flex;align-items:center;justify-content:center}
   .mp-photo.is-empty svg{width:38px;height:38px;color:var(--on-sand-light);opacity:.5}
-  .mp-badge{position:absolute;top:12px;left:12px;font:700 .58rem var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;border-radius:7px;background:rgba(10,22,40,.82);color:#fff}
+  .mp-badge{position:absolute;top:12px;left:12px;font:700 .58rem var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;border-radius:7px;background:rgba(var(--mp-ink-rgb),.82);color:#fff}
   .mp-badge.rent{background:var(--mp-accent);color:var(--mp-accent-ink)}
-  .mp-count{position:absolute;bottom:10px;right:10px;font:600 .68rem var(--body);background:rgba(10,22,40,.7);color:#fff;padding:4px 9px;border-radius:999px;display:flex;gap:5px;align-items:center}
+  .mp-count{position:absolute;bottom:10px;right:10px;font:600 .68rem var(--body);background:rgba(var(--mp-ink-rgb),.7);color:#fff;padding:4px 9px;border-radius:999px;display:flex;gap:5px;align-items:center}
   .mp-count svg{width:12px;height:12px}
   .mp-body{padding:16px 18px 6px}
   .mp-loc{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--on-sand-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -273,18 +278,18 @@ __META__
 
   /* the property sheet */
   .mp-sheet{border:0;padding:0;margin:auto 0 0;width:100%;max-width:100%;max-height:94vh;border-radius:22px 22px 0 0;background:var(--paper);color:var(--ink);overflow:hidden}
-  .mp-sheet::backdrop{background:rgba(10,22,40,.6)}
+  .mp-sheet::backdrop{background:rgba(var(--mp-ink-rgb),.6)}
   @media (min-width:760px){.mp-sheet{margin:auto;max-width:720px;border-radius:22px;max-height:90vh}}
   .mp-sheet-in{display:flex;flex-direction:column;max-height:94vh}
   @media (min-width:760px){.mp-sheet-in{max-height:90vh}}
   .mp-sheet-scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .mp-close{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(10,22,40,.72);color:#fff;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .mp-close{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:rgba(var(--mp-ink-rgb),.72);color:#fff;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .mp-gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--sand-2)}
   .mp-gallery::-webkit-scrollbar{display:none}
   .mp-gallery .mp-slide{flex:none;width:100%;aspect-ratio:4/3;max-height:72vh;scroll-snap-align:start}
   .mp-gallery.sq .mp-slide{aspect-ratio:1/1}
   .mp-gallery-wrap{position:relative}
-  .mp-gallery-n{position:absolute;bottom:12px;right:12px;font:600 .72rem var(--body);background:rgba(10,22,40,.7);color:#fff;padding:5px 10px;border-radius:999px}
+  .mp-gallery-n{position:absolute;bottom:12px;right:12px;font:600 .72rem var(--body);background:rgba(var(--mp-ink-rgb),.7);color:#fff;padding:5px 10px;border-radius:999px}
   .mp-sheet-body{padding:20px 20px 8px}
   .mp-sheet-price{font-family:var(--mono);font-weight:700;font-size:1.4rem;margin-top:10px}
   .mp-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:18px 0 0}
@@ -320,7 +325,7 @@ __META__
   .mp-ribbon{background:var(--mp-accent);color:var(--mp-accent-ink);font:700 .6rem var(--mono);letter-spacing:.14em;text-transform:uppercase}
   .mp-ribbon .mp-wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}
   .mp-ribbon a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-  .mp-publish{position:fixed;left:0;right:0;bottom:0;z-index:16;background:var(--white);border-top:1px solid var(--line);box-shadow:0 -14px 40px -18px rgba(10,22,40,.35);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+  .mp-publish{position:fixed;left:0;right:0;bottom:0;z-index:16;background:var(--white);border-top:1px solid var(--line);box-shadow:0 -14px 40px -18px rgba(var(--mp-ink-rgb),.35);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
   .mp-publish .mp-wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
   .mp-publish p{margin:0;font-size:.8rem;line-height:1.4;color:var(--on-sand)}
   .mp-publish p b{display:block;color:var(--ink);font-size:.9rem}
@@ -331,7 +336,7 @@ __META__
   /* sticky contact on phones, once the hero button has scrolled away */
   .mp-float{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;display:none}
   .mp-float.show{display:flex}
-  .mp-float .mp-btn{flex:1;box-shadow:0 10px 30px rgba(10,22,40,.3)}
+  .mp-float .mp-btn{flex:1;box-shadow:0 10px 30px rgba(var(--mp-ink-rgb),.3)}
   @media (min-width:760px){.mp-float{display:none !important}}
   /* room under the footer so the floating button never covers it */
   @media (max-width:759px){body.has-float .mp-foot-site{padding-bottom:calc(92px + env(safe-area-inset-bottom))}}
@@ -449,6 +454,10 @@ __META__
     return 0.2126 * c(h.slice(0, 2)) + 0.7152 * c(h.slice(2, 4)) + 0.0722 * c(h.slice(4, 6));
   }
   function ratio(a, b) { var hi = Math.max(a, b), lo = Math.min(a, b); return (hi + 0.05) / (lo + 0.05); }
+  function applyTheme() {
+    var th = agency.look && agency.look.theme;
+    if (th && th !== 'navy') document.documentElement.setAttribute('data-mpt', th); else document.documentElement.removeAttribute('data-mpt');
+  }
   function brand() {
     var L = agency.primary_color ? lum(agency.primary_color) : null;
     if (L === null) return;
@@ -512,7 +521,9 @@ __META__
      (price, description, its material) and has its own WhatsApp button. Without services (an old card), the
      tags the owner typed are listed with just the WhatsApp button. Stays open across a language switch. */
   var ACC_OPEN = false;
+  function hidden(k) { return !!(agency.look && agency.look.hide && agency.look.hide.indexOf(k) !== -1); }
   function servicesMenuHTML() {
+    if (hidden('menu')) return '';
     var items = services.length ? services.map(function (x) { return { id: x.id, name: svcTitle(x), price: svcPrice(x), wa: svcWa(x) }; })
       : (agency.services || []).filter(Boolean).slice(0, 10).map(function (n) {
           return { id: null, name: n, price: '', wa: waLink(t('Hola, me interesa: ', 'Hi, I am interested in: ') + n + ' ' + pageLink()) };
@@ -569,7 +580,7 @@ __META__
   /* Closing card: a QR to this page, the owner's name as a signature, and our "make yours" offer. */
   function signHTML() {
     var qr = '';
-    try { var q = qrcode(0, 'M'); q.addData(pageLink()); q.make(); qr = q.createDataURL(5, 2); } catch (e) { qr = ''; }
+    if (!hidden('qr')) try { var q = qrcode(0, 'M'); q.addData(pageLink()); q.make(); qr = q.createDataURL(5, 2); } catch (e) { qr = ''; }
     return '<section class="mp-sign"><div class="mp-wrap">' +
       (qr ? '<div class="mp-qr"><img src="' + qr + '" alt="' + escapeHtml(t('Código QR de esta página', 'QR code for this page')) + '"></div>' +
         '<div class="mp-qr-cap">' + escapeHtml(t('Escanea para abrir esta página', 'Scan to open this page')) + '</div>' : '') +
@@ -645,7 +656,7 @@ __META__
       '</div></article>';
   }
   function servicesHTML() {
-    if (!services.length) return '';
+    if (!services.length || hidden('cards')) return '';
     return '<section class="mp-svcs" aria-labelledby="mp-svcs-h"><div class="mp-wrap">' +
       '<div class="mp-list-head"><div class="mp-kicker">' + escapeHtml(services.length + ' ' + (services.length === 1 ? t('servicio', 'service') : t('servicios', 'services'))) + '</div>' +
       '<h2 id="mp-svcs-h">' + escapeHtml(t('Lo que', 'What')) + ' <em>' + escapeHtml(t('ofrezco', 'I offer')) + '</em></h2></div>' +
@@ -657,6 +668,7 @@ __META__
   function assetsHTML() {
     var list = assets.filter(function (x) { return safeUrl(x.url); });
     if (!list.length) return '';
+    if (hidden('material')) return '';
     var imgs = list.filter(function (x) { return x.kind !== 'pdf'; }), docs = list.filter(function (x) { return x.kind === 'pdf'; });
     return '<section class="mp-assets" aria-labelledby="mp-assets-h"><div class="mp-wrap">' +
       '<div class="mp-list-head"><div class="mp-kicker">' + escapeHtml(list.length + ' ' + (list.length === 1 ? t('archivo', 'file') : t('archivos', 'files'))) + '</div>' +
@@ -1040,6 +1052,7 @@ __META__
     data = model; agency = data.agency || {}; listings = data.listings || []; services = data.services || []; assets = data.assets || [];
     PREVIEW = data.state === 'preview'; LIVE = data.state === 'active' || PREVIEW;
     brand();
+    applyTheme();
     render();
     if (data.state === 'active') miniTrack('mini_page_view', { slug: agency.slug, listings: listings.length, services: services.length, property: !!data.focus });
     if (PREVIEW) miniTrack('mini_page_preview', { listings: listings.length });
