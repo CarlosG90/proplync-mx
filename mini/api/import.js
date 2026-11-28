@@ -14,8 +14,11 @@
  */
 
 import { handleBatch } from './_proplync/extract.js';
+import { handleImportServices } from './_ai.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') { res.status(405).json({ error: 'method_not_allowed' }); return; }
+  // { kind: 'services', text }: a price list or WhatsApp message → services with prices (mini/api/_ai.js)
+  if (req.body && req.body.kind === 'services') return handleImportServices(req, res);
   return handleBatch(req, res);
 }

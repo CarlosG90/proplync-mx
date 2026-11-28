@@ -299,6 +299,7 @@
         <div class="pn-row">
           <button class="pn-btn pn-gold" id="pn-svc-new" type="button"><svg><use href="#i-plus"/></svg><span data-es="Agregar servicio" data-en="Add service">Agregar servicio</span></button>
           <button class="pn-btn pn-line" id="pn-svc-suggest" type="button" data-es="Agregar los sugeridos" data-en="Add the suggested ones">Agregar los sugeridos</button>
+          <button class="pn-btn pn-line" id="pn-svc-paste" type="button">✨ <span data-es="Pegar mi lista de precios" data-en="Paste my price list">Pegar mi lista de precios</span></button>
         </div>
         <div class="pn-msg" id="pn-svc-msg" aria-live="polite"></div>
       </section>
@@ -454,6 +455,7 @@
             <label><span data-es="Sitio web" data-en="Website">Sitio web</span><input class="pn-in" id="c-web" maxlength="300" placeholder="https://" inputmode="url" autocapitalize="off"></label>
           </div>
           <label><span data-es="Sobre ti" data-en="About you">Sobre ti</span> <small data-es="Una o dos frases. Máximo 600 caracteres." data-en="One or two sentences. 600 characters max.">Una o dos frases. Máximo 600 caracteres.</small><textarea class="pn-in" id="c-bio" maxlength="600"></textarea></label>
+          <div style="margin-top:-4px"><button class="pn-btn pn-line" type="button" id="ai-bio" style="min-height:38px">✨ <span data-es="Escribir por mí" data-en="Write it for me">Escribir por mí</span></button> <small style="color:var(--on-sand)" data-es="Es un borrador: léelo y cámbialo antes de guardar." data-en="It is a draft: read and change it before saving.">Es un borrador: léelo y cámbialo antes de guardar.</small></div>
           <label><span data-es="Dirección u oficina" data-en="Address or office">Dirección u oficina</span><input class="pn-in" id="c-address" maxlength="200"></label>
           <label><span data-es="Link de Google Maps" data-en="Google Maps link">Link de Google Maps</span> <small data-es="Opcional. En Google Maps busca tu negocio, toca Compartir y pega el link aquí. Si lo dejas vacío usamos tu dirección." data-en="Optional. In Google Maps find your business, tap Share and paste the link here. If empty we use your address.">Opcional. En Google Maps busca tu negocio, toca Compartir y pega el link aquí. Si lo dejas vacío usamos tu dirección.</small><input class="pn-in" id="c-maps" maxlength="500" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocapitalize="off"></label>
           <div class="pn-grid2">
@@ -569,14 +571,37 @@
   </div>
 </dialog>
 
+<!-- paste a price list → services -->
+<dialog class="pn-sheet" id="pl" aria-labelledby="pl-title">
+  <div class="pn-sheet-head"><h2 id="pl-title" data-es="Pega tu lista de precios" data-en="Paste your price list">Pega tu lista de precios</h2><button class="pn-x" type="button" data-close="pl" aria-label="Cerrar">×</button></div>
+  <div class="pn-sheet-body">
+    <p class="pn-sub" data-es="Pega el mensaje de WhatsApp o el texto de tu folleto con tus servicios y precios. Los convertimos en servicios y tú revisas antes de agregarlos. Lo que no traiga precio queda «a cotizar»." data-en="Paste the WhatsApp message or flyer text with your services and prices. We turn them into services and you review before adding. Anything without a price stays “on request”.">Pega el mensaje de WhatsApp o el texto de tu folleto con tus servicios y precios. Los convertimos en servicios y tú revisas antes de agregarlos. Lo que no traiga precio queda «a cotizar».</p>
+    <div class="pn-form"><textarea class="pn-in" id="pl-text" maxlength="6000" style="min-height:150px"></textarea></div>
+    <div class="pn-msg" id="pl-msg" aria-live="polite"></div>
+    <ul class="pn-list" id="pl-list" style="margin-top:12px"></ul>
+  </div>
+  <div class="pn-sheet-foot">
+    <button class="pn-btn pn-line" type="button" data-close="pl" data-es="Cancelar" data-en="Cancel">Cancelar</button>
+    <button class="pn-btn pn-gold" id="pl-read" type="button" data-es="Leer mi lista" data-en="Read my list">Leer mi lista</button>
+    <button class="pn-btn pn-gold" id="pl-add" type="button" hidden data-es="Agregar" data-en="Add">Agregar</button>
+  </div>
+</dialog>
+
 <!-- service editor -->
 <dialog class="pn-sheet" id="sv" aria-labelledby="sv-title">
   <div class="pn-sheet-head"><h2 id="sv-title"></h2><button class="pn-x" type="button" data-close="sv" aria-label="Cerrar">×</button></div>
   <div class="pn-sheet-body">
     <div class="pn-form">
       <label><span data-es="Nombre del servicio" data-en="Service name">Nombre del servicio</span><input class="pn-in" id="s-title" maxlength="120"></label>
-      <label><span data-es="Nombre en inglés" data-en="Name in English">Nombre en inglés</span> <small data-es="Opcional, para visitantes que leen en inglés." data-en="Optional, for visitors who read English.">Opcional, para visitantes que leen en inglés.</small><input class="pn-in" id="s-title-en" maxlength="120"></label>
       <label><span data-es="Descripción" data-en="Description">Descripción</span> <small data-es="Qué incluye, cuánto tarda, qué necesitas del cliente." data-en="What it includes, how long it takes, what you need from the client.">Qué incluye, cuánto tarda, qué necesitas del cliente.</small><textarea class="pn-in" id="s-desc" maxlength="1200"></textarea></label>
+      <div style="margin-top:-4px"><button class="pn-btn pn-line" type="button" id="ai-desc" style="min-height:38px">✨ <span data-es="Escribir por mí" data-en="Write it for me">Escribir por mí</span></button></div>
+      <details class="pn-convo" id="s-en-wrap"><summary data-es="Versión en inglés (opcional)" data-en="English version (optional)">Versión en inglés (opcional)</summary>
+        <div class="pn-form" style="margin-top:10px">
+          <label><span data-es="Nombre en inglés" data-en="Name in English">Nombre en inglés</span><input class="pn-in" id="s-title-en" maxlength="120"></label>
+          <label><span data-es="Descripción en inglés" data-en="Description in English">Descripción en inglés</span><textarea class="pn-in" id="s-desc-en" maxlength="1200"></textarea></label>
+          <button class="pn-btn pn-line" type="button" id="ai-translate" style="min-height:38px">✨ <span data-es="Traducir con IA" data-en="Translate with AI">Traducir con IA</span></button>
+        </div>
+      </details>
       <div class="pn-grid2">
         <label><span data-es="Precio" data-en="Price">Precio</span><select class="pn-in" id="s-kind">
           <option value="quote" data-es="A cotizar" data-en="On request">A cotizar</option>
@@ -673,6 +698,9 @@
     invalid_whatsapp_number: ['Revisa tu WhatsApp: solo números, espacios y +.', 'Check your WhatsApp: digits, spaces and + only.'],
     invalid_phone: ['Revisa el teléfono.', 'Check the phone number.'],
     invalid_public_email: ['Revisa el correo público.', 'Check the public email.'],
+    ai_busy: ['El asistente está ocupado. Intenta en un minuto.', 'The assistant is busy. Try again in a minute.'],
+    ai_failed: ['No pudimos escribirlo. Intenta de nuevo.', 'We could not write it. Try again.'],
+    missing_name: ['Escribe primero tu nombre.', 'Enter your name first.'],
     invalid_maps_url: ['El link de Google Maps debe empezar con https://', 'The Google Maps link must start with https://'],
     slug_too_short: ['El link necesita al menos 3 letras o números.', 'The link needs at least 3 letters or numbers.'],
     slug_too_long: ['El link es muy largo (máximo 40).', 'The link is too long (40 max).'],
@@ -1086,7 +1114,8 @@
     S.svcPhotos = x ? ((x.images && x.images.length) ? x.images.slice() : (x.image ? [x.image] : [])) : [];
     $('sv-title').textContent = x ? t('Editar servicio', 'Edit service') : t('Nuevo servicio', 'New service');
     $('s-title').value = x ? x.title_es || '' : '';
-    $('s-title-en').value = x ? x.title_en || '' : '';
+    $('s-title-en').value = x ? x.title_en || '' : ''; $('s-desc-en').value = x ? x.description_en || '' : '';
+    $('s-en-wrap').open = !!(x && (x.title_en || x.description_en));
     $('s-desc').value = x ? x.description_es || '' : '';
     $('s-kind').value = x ? x.price_kind || 'quote' : 'quote';
     $('s-cur').value = x && x.currency === 'USD' ? 'USD' : 'MXN';
@@ -1136,6 +1165,7 @@
     if (kind !== 'quote' && priceRaw === '') { msg($('s-msg'), t('Escribe el monto, o elige «A cotizar».', 'Enter the amount, or choose “On request”.'), 'err'); return; }
     var body = {
       title_es: title, title_en: $('s-title-en').value.trim() || null, description_es: $('s-desc').value.trim() || null,
+      description_en: $('s-desc-en').value.trim() || null,
       price_kind: kind, price: kind === 'quote' ? null : Number(priceRaw), currency: $('s-cur').value,
       duration_min: $('s-dur').value.trim() === '' ? null : Number($('s-dur').value),
       images: S.svcPhotos.slice(0, MAX_SVC_PHOTOS), status: $('s-visible').checked ? 'published' : 'draft'
@@ -1407,6 +1437,70 @@
         }).join('') + '</div></details>';
     }).join('');
   }
+
+  /* ---------- AI helpers (mini/api/_ai.js): drafts the owner reviews, never saved by themselves ---------- */
+  async function aiWrite(payload, btn, outMsg) {
+    var label = btn.innerHTML; btn.disabled = true; btn.textContent = t('Escribiendo…', 'Writing…');
+    var r = await api('/api/panel?action=ai-write', jsonOpts('POST', payload));
+    btn.disabled = false; btn.innerHTML = label;
+    if (!r.ok) { msg(outMsg, r.data.error === 'ai_busy' ? t('El asistente está ocupado. Intenta en un minuto.', 'The assistant is busy. Try again in a minute.') : errText(r.data.error), 'err'); return null; }
+    msg(outMsg, t('Listo: es un borrador. Revísalo y guarda.', 'Done: it is a draft. Review it and save.'), 'ok');
+    return r.data;
+  }
+  $('ai-bio').onclick = async function () {
+    if (!$('c-name').value.trim()) { msg($('c-msg'), t('Escribe primero tu nombre.', 'Enter your name first.'), 'err'); return; }
+    var d = await aiWrite({ kind: 'bio', name: $('c-name').value.trim(), profession: $('c-prof').value.trim(), business_type: $('c-type').value,
+      services: S.services.map(function (x) { return x.title_es; }) }, this, $('c-msg'));
+    if (d && d.text) $('c-bio').value = d.text;
+  };
+  $('ai-desc').onclick = async function () {
+    var title = $('s-title').value.trim();
+    if (!title) { msg($('s-msg'), t('Escribe primero el nombre del servicio.', 'Enter the service name first.'), 'err'); return; }
+    var d = await aiWrite({ kind: 'service_desc', title: title, name: (S.agency && S.agency.name) || '', business_type: type().key }, this, $('s-msg'));
+    if (d && d.text) $('s-desc').value = d.text;
+  };
+  $('ai-translate').onclick = async function () {
+    var title = $('s-title').value.trim();
+    if (!title) { msg($('s-msg'), t('Escribe primero el nombre del servicio.', 'Enter the service name first.'), 'err'); return; }
+    var d = await aiWrite({ kind: 'translate', title_es: title, description_es: $('s-desc').value.trim() }, this, $('s-msg'));
+    if (d) { $('s-title-en').value = d.title_en || ''; $('s-desc-en').value = d.description_en || ''; }
+  };
+
+  /* ---------- paste a price list → services ---------- */
+  var plFound = [];
+  function plPrice(x) {
+    if (x.price_kind === 'quote' || x.price == null) return t('A cotizar', 'On request');
+    var n = (x.currency || 'MXN') + ' $' + Number(x.price).toLocaleString('en-US');
+    return x.price_kind === 'from' ? t('Desde ', 'From ') + n : x.price_kind === 'per_m2' ? n + t(' por m²', ' per m²') : n;
+  }
+  $('pn-svc-paste').onclick = function () { $('pl-text').value = ''; $('pl-list').innerHTML = ''; $('pl-add').hidden = true; $('pl-read').hidden = false; msg($('pl-msg'), ''); sheet('pl'); };
+  $('pl-read').onclick = async function () {
+    var text = $('pl-text').value.trim();
+    if (text.length < 15) { msg($('pl-msg'), t('Pega al menos un servicio con su precio.', 'Paste at least one service with its price.'), 'err'); return; }
+    this.disabled = true; msg($('pl-msg'), t('Leyendo tu lista…', 'Reading your list…'));
+    var r = await fetch('/api/import', jsonOpts('POST', { kind: 'services', text: text })).then(function (x) { return x.json().then(function (d) { return { ok: x.ok, status: x.status, d: d }; }); }).catch(function () { return { ok: false, d: {} }; });
+    this.disabled = false;
+    if (!r.ok) { msg($('pl-msg'), r.status === 429 ? t('Demasiados intentos. Espera unos minutos.', 'Too many attempts. Wait a few minutes.') : r.d.error === 'ai_busy' ? t('El asistente está ocupado. Intenta en un minuto.', 'The assistant is busy. Try again in a minute.') : r.d.error === 'no_services' ? t('No encontramos servicios en ese texto.', 'We found no services in that text.') : t('No pudimos leerlo. Intenta de nuevo.', 'We could not read it. Try again.'), 'err'); return; }
+    var room = S.svcLimit - S.services.length;
+    plFound = (r.d.services || []).slice(0, Math.max(room, 0));
+    msg($('pl-msg'), plFound.length ? t('Encontramos ' + plFound.length + '. Quita los que no quieras.', 'We found ' + plFound.length + '. Untick any you do not want.') : t('Ya llegaste al máximo de servicios.', 'You reached the services limit.'), plFound.length ? 'ok' : 'err');
+    $('pl-list').innerHTML = plFound.map(function (x, i) {
+      return '<li class="pn-item"><label class="pn-check" style="flex:1"><input type="checkbox" data-pl="' + i + '" checked><span><b>' + escapeHtml(x.title_es) + '</b><br><small>' + escapeHtml(plPrice(x)) + '</small></span></label></li>';
+    }).join('');
+    $('pl-add').hidden = !plFound.length; $('pl-read').hidden = true;
+  };
+  $('pl-add').onclick = async function () {
+    var picks = Array.from(document.querySelectorAll('[data-pl]')).filter(function (c) { return c.checked; }).map(function (c) { return plFound[+c.getAttribute('data-pl')]; });
+    this.disabled = true; var added = 0;
+    for (var i = 0; i < picks.length; i++) {
+      msg($('pl-msg'), t('Agregando ', 'Adding ') + (i + 1) + '/' + picks.length + '…');
+      var x = picks[i];
+      var r = await api('/api/panel?resource=services', jsonOpts('POST', { title_es: x.title_es, description_es: x.description_es, price: x.price, price_kind: x.price_kind, currency: x.currency, duration_min: x.duration_min }));
+      if (r.ok) added++;
+    }
+    this.disabled = false; close('pl'); await refreshServices();
+    msg($('pn-svc-msg'), t('Agregamos ' + added + ' servicio(s). Revisa cada uno y agrega fotos.', 'Added ' + added + ' service(s). Check each one and add photos.'), added ? 'ok' : 'err');
+  };
 
   /* ---------- change my link (api/_slug.js) ---------- */
   var slugTimer = null;

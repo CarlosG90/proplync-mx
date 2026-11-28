@@ -211,6 +211,9 @@
   .mn-svc input{width:20px;height:20px;flex:none;accent-color:var(--sea)}
   .mn-svc.off{opacity:.5}
   .mn-svc-add{display:flex;gap:8px;margin-top:10px}
+  .mn-paste{margin-top:14px;border:1px dashed var(--sand-3);border-radius:var(--radius);padding:12px 14px;background:var(--paper)}
+  .mn-paste summary{cursor:pointer;font-weight:600;font-size:var(--text-sm);color:var(--sea-deep)}
+  .mn-svc small{display:block;color:var(--on-sand-dim);font-size:.74rem;margin-top:2px}
   .mn-svc-add .mn-in{flex:1}
   .mn-pv-svc{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
   .mn-pv-svc b{font-family:var(--display);font-weight:400;font-size:1rem;color:var(--ink);line-height:1.25}
@@ -382,6 +385,14 @@
           <input class="mn-in" id="mn-svc-new" maxlength="120" placeholder="Agrega un servicio" aria-label="Agrega un servicio">
           <button class="btn btn-outline" type="button" id="mn-svc-add" data-es="Agregar" data-en="Add">Agregar</button>
         </div>
+        <details class="mn-paste" id="mn-paste-wrap">
+          <summary data-es="✨ ¿Ya tienes tu lista de precios? Pégala y la leemos" data-en="✨ Already have a price list? Paste it and we read it">✨ ¿Ya tienes tu lista de precios? Pégala y la leemos</summary>
+          <div class="mn-field" style="margin-top:10px">
+            <textarea class="mn-in" id="mn-paste" maxlength="6000" style="min-height:120px" placeholder="Avalúo comercial desde $3,500&#10;Planos arquitectónicos a cotizar&#10;Medición de terreno $18 por m²"></textarea>
+            <div class="mn-row" style="margin-top:10px"><button class="btn btn-outline" type="button" id="mn-paste-go" data-es="Leer mi lista" data-en="Read my list">Leer mi lista</button></div>
+            <div class="mn-msg" id="mn-paste-msg" aria-live="polite"></div>
+          </div>
+        </details>
       </div>
 
       <!-- real estate: paste the inventory or upload photos (as before) -->
@@ -650,7 +661,8 @@
   function renderSvcs() {
     $('mn-svc-list').innerHTML = svcs.length ? svcs.map(function (x, i) {
       var title = document.documentElement.lang === 'en' && x.title_en ? x.title_en : x.title_es;
-      return '<label class="mn-svc' + (x.on ? '' : ' off') + '"><input type="checkbox" data-svc="' + i + '"' + (x.on ? ' checked' : '') + '><span>' + escapeHtml(title) + '</span></label>';
+      var pr = x.price != null ? (x.price_kind === 'from' ? t('Desde ', 'From ') : '') + '$' + Number(x.price).toLocaleString('en-US') + (x.price_kind === 'per_m2' ? t(' por m²', ' per m²') : '') : '';
+      return '<label class="mn-svc' + (x.on ? '' : ' off') + '"><input type="checkbox" data-svc="' + i + '"' + (x.on ? ' checked' : '') + '><span>' + escapeHtml(title) + (pr ? '<small>' + escapeHtml(pr) + '</small>' : '') + '</span></label>';
     }).join('') : '<p class="mn-hint">' + escapeHtml(t('Escribe abajo lo que ofreces, uno por uno.', 'Type what you offer below, one at a time.')) + '</p>';
   }
   function chooseType(k, fromUrl) {
@@ -679,6 +691,23 @@
     $('mn-svc-new').value = ''; $('mn-svc-new').focus(); renderSvcs(); msg($('mn-read-msg'), '');
   }
   $('mn-svc-add').addEventListener('click', addSvc);
+  /* "Paste your price list": the AI reads it (api/import kind:'services'); the owner sees the result as ticked services. */
+  $('mn-paste-go').addEventListener('click', async function () {
+    var btn = this, text = $('mn-paste').value.trim();
+    if (text.length < 15) { msg($('mn-paste-msg'), t('Pega al menos un servicio con su precio.', 'Paste at least one service with its price.'), 'err'); return; }
+    btn.disabled = true; msg($('mn-paste-msg'), t('Leyendo tu lista…', 'Reading your list…'));
+    try {
+      var r = await fetch('/api/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'services', text: text }) });
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok) { msg($('mn-paste-msg'), r.status === 429 ? t('Demasiados intentos. Espera unos minutos.', 'Too many attempts. Wait a few minutes.') : d.error === 'ai_busy' ? t('El asistente está ocupado. Intenta en un minuto.', 'The assistant is busy. Try again in a minute.') : d.error === 'no_services' ? t('No encontramos servicios en ese texto.', 'We found no services in that text.') : t('No pudimos leerlo. Intenta de nuevo.', 'We could not read it. Try again.'), 'err'); return; }
+      // The reading replaces the template's suggestions: it is this person's real list.
+      svcs = (d.services || []).slice(0, 20).map(function (x) { return { title_es: x.title_es, title_en: null, on: true, price: x.price, price_kind: x.price_kind, currency: x.currency, description_es: x.description_es }; });
+      renderSvcs();
+      msg($('mn-paste-msg'), t('Listo: encontramos ' + svcs.length + ' servicios. Quita los que no quieras.', 'Done: we found ' + svcs.length + ' services. Untick any you do not want.'), 'ok');
+      miniTrack('mini_paste_services', { count: svcs.length, business_type: TYPE });
+    } catch (e) { msg($('mn-paste-msg'), t('Sin conexión. Intenta de nuevo.', 'No connection. Try again.'), 'err'); }
+    finally { btn.disabled = false; }
+  });
   $('mn-svc-new').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addSvc(); } });
   function chosenSvcs() { return svcs.filter(function (x) { return x.on; }); }
 
@@ -717,7 +746,8 @@
   }
   function svcRowHTML(x) {
     var title = document.documentElement.lang === 'en' && x.title_en ? x.title_en : x.title_es;
-    return '<div class="mn-pv-svc"><div><b>' + escapeHtml(title) + '</b><small>' + escapeHtml(t('Precio a cotizar', 'Price on request')) + '</small></div>' +
+    var pr = x.price != null ? (x.price_kind === 'from' ? t('Desde ', 'From ') : '') + '$' + Number(x.price).toLocaleString('en-US') + (x.price_kind === 'per_m2' ? t(' por m²', ' per m²') : '') : t('Precio a cotizar', 'Price on request');
+    return '<div class="mn-pv-svc"><div><b>' + escapeHtml(title) + '</b><small>' + escapeHtml(pr) + '</small></div>' +
       '<span class="mn-pv-cta">' + escapeHtml(t('Pedir', 'Ask')) + '</span></div>';
   }
   function pageHTML(name, list, ribbon, placeholder) {
@@ -1133,7 +1163,7 @@
           agencyName: $('mn-name').value.trim(),
           whatsapp_number: $('mn-wa').value.trim(),
           business_type: TYPE,
-          services: isRE() ? [] : chosenSvcs().map(function (x) { return { title_es: x.title_es, title_en: x.title_en }; }),
+          services: isRE() ? [] : chosenSvcs().map(function (x) { return { title_es: x.title_es, title_en: x.title_en, price: x.price, price_kind: x.price_kind, currency: x.currency, description_es: x.description_es }; }),
           address: isRE() ? undefined : ($('mn-addr').value.trim() || undefined),
           bio: TYPE === 'general' ? ($('mn-what').value.trim() || undefined) : undefined,
           listings: !isRE() ? [] : chosenProps().map(function (p) {

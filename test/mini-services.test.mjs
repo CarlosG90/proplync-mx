@@ -410,3 +410,12 @@ test('card links: a handle or that network\'s own URL; website http(s) only', ()
   assert.throws(() => validateAgencyFields({ profession: 'x'.repeat(81) }), /profession_too_long/);
   assert.equal(validateAgencyFields({ instagram: '' }).instagram, null);
 });
+
+test('signup: services read from a pasted list keep their price, kind and description', async () => {
+  const svc = signupSvc(); const r = res();
+  await handleMiniSignup(signupReq({ agencyName: 'Gestoria', whatsapp_number: '+52 238 000 0000', business_type: 'professional',
+    services: [{ title_es: 'Avalúo', price: 3500, price_kind: 'from', description_es: ' Con visita al inmueble. ' }, { title_es: 'Planos', price: null }] }), r, deps(svc));
+  assert.equal(r.statusCode, 200, JSON.stringify(r.body));
+  const rows = svc.writes.find((w) => w.table === 'mini_services').rows;
+  assert.deepEqual(rows.map((x) => [x.title_es, x.price, x.price_kind, x.description_es]), [['Avalúo', 3500, 'from', 'Con visita al inmueble.'], ['Planos', null, 'quote', null]]);
+});
