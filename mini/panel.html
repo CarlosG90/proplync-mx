@@ -91,6 +91,16 @@
   .pn-ord button[disabled]{opacity:.25;cursor:default}
   /* tabs: Mi página · Clientes · WhatsApp */
   .pn-off-tab{display:none !important}
+  .pn-flash{animation:pnflash 1.6s ease}
+  @keyframes pnflash{0%,60%{box-shadow:0 0 0 3px rgba(201,169,110,.85)}100%{box-shadow:0 0 0 3px rgba(201,169,110,0)}}
+  .pn-todo{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--paper)}
+  .pn-todo.done{opacity:.6}
+  .pn-todo-ic{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--sand-3);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#fff}
+  .pn-todo.done .pn-todo-ic{background:var(--sea);border-color:var(--sea)}
+  .pn-todo-t{flex:1;min-width:0}
+  .pn-todo-t b{display:block;font-size:.9rem}
+  .pn-todo-t small{display:block;font-size:.76rem;color:var(--on-sand);margin-top:2px}
+  .pn-todo .pn-btn{min-height:36px;padding:4px 14px;flex:none}
   .pn-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--sand);border-radius:999px;padding:4px;margin:0 0 14px;position:sticky;top:64px;z-index:10}
   .pn-tabs button{border:0;background:none;border-radius:999px;padding:10px 4px;font:600 .8rem var(--body);color:var(--on-sand);cursor:pointer}
   .pn-tabs button[aria-selected=true]{background:var(--white);color:var(--ink);box-shadow:var(--shadow-sm)}
@@ -246,6 +256,13 @@
         <div class="pn-row" id="pn-status-actions"></div>
       </section>
 
+      <section class="pn-card" id="pn-setup" data-tab="pagina" hidden>
+        <div class="pn-eyebrow"><span data-es="Tu página" data-en="Your page">Tu página</span><span class="pn-count" id="pn-setup-pct"></span></div>
+        <h2 id="pn-setup-h"></h2>
+        <div class="pn-usage" aria-hidden="true"><i id="pn-setup-bar" style="width:0"></i></div>
+        <ul class="pn-list" id="pn-setup-list" style="margin-top:12px"></ul>
+      </section>
+
       <nav class="pn-tabs" id="pn-tabs" role="tablist" aria-label="Secciones">
         <button type="button" role="tab" data-tab-btn="pagina" data-es="Mi página" data-en="My page">Mi página</button>
         <button type="button" role="tab" data-tab-btn="agenda" data-es="Agenda" data-en="Agenda">Agenda</button>
@@ -260,6 +277,17 @@
           <a class="pn-btn pn-ink" id="pn-view" target="_blank" rel="noopener"><svg><use href="#i-eye"/></svg><span data-es="Ver mi página" data-en="View my page">Ver mi página</span></a>
           <button class="pn-btn pn-line" id="pn-copy" type="button" data-es="Copiar link" data-en="Copy link">Copiar link</button>
           <a class="pn-btn pn-line" id="pn-wa-share" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg><span data-es="Compartir" data-en="Share">Compartir</span></a>
+          <button class="pn-btn pn-line" id="pn-qr-dl" type="button" data-es="Descargar QR para imprimir" data-en="Download QR to print">Descargar QR para imprimir</button>
+        </div>
+        <div id="pn-slug-wrap" style="margin-top:12px">
+          <button class="pn-btn pn-line" type="button" id="pn-slug-open" data-es="Cambiar mi link" data-en="Change my link">Cambiar mi link</button>
+          <div class="pn-form" id="pn-slug-form" hidden style="margin-top:10px">
+            <label><span data-es="Tu link nuevo" data-en="Your new link">Tu link nuevo</span> <small data-es="Letras, números y guiones. Ej.: valeria" data-en="Letters, numbers and hyphens. E.g. valeria">Letras, números y guiones. Ej.: valeria</small>
+              <span style="display:flex;align-items:center;gap:6px"><code id="pn-slug-host" style="font-size:.8rem;color:var(--on-sand)"></code><input class="pn-in" id="pn-slug-in" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false" style="flex:1"></span></label>
+            <div class="pn-msg" id="pn-slug-msg" aria-live="polite"></div>
+            <p class="pn-sub" style="font-size:.8rem;margin:0" data-es="Ojo: el link anterior dejará de funcionar. Si ya lo compartiste o lo imprimiste, tendrás que volver a compartir el nuevo." data-en="Note: the old link will stop working. If you already shared or printed it, you will need to share the new one.">Ojo: el link anterior dejará de funcionar. Si ya lo compartiste o lo imprimiste, tendrás que volver a compartir el nuevo.</p>
+            <div class="pn-row" style="margin:0"><button class="pn-btn pn-gold" type="button" id="pn-slug-save" data-es="Guardar link" data-en="Save link">Guardar link</button><button class="pn-btn pn-line" type="button" id="pn-slug-cancel" data-es="Cancelar" data-en="Cancel">Cancelar</button></div>
+          </div>
         </div>
         <div class="pn-qr"><img id="pn-qr" alt="QR"><p data-es="Ponlo en tu tarjeta, tus lonas o tus estados de WhatsApp. Lleva a tu página." data-en="Put it on your card, signs or WhatsApp status. It opens your page.">Ponlo en tu tarjeta, tus lonas o tus estados de WhatsApp. Lleva a tu página.</p></div>
       </section>
@@ -426,8 +454,8 @@
             <label><span data-es="Sitio web" data-en="Website">Sitio web</span><input class="pn-in" id="c-web" maxlength="300" placeholder="https://" inputmode="url" autocapitalize="off"></label>
           </div>
           <label><span data-es="Sobre ti" data-en="About you">Sobre ti</span> <small data-es="Una o dos frases. Máximo 600 caracteres." data-en="One or two sentences. 600 characters max.">Una o dos frases. Máximo 600 caracteres.</small><textarea class="pn-in" id="c-bio" maxlength="600"></textarea></label>
-          <label><span data-es="Etiquetas" data-en="Tags">Etiquetas</span> <small data-es="Palabras cortas bajo tu nombre, separadas por comas, hasta 8. Ej.: Venta, Renta, Avalúos" data-en="Short words under your name, comma separated, up to 8. E.g. Sale, Rent, Appraisals">Palabras cortas bajo tu nombre, separadas por comas, hasta 8. Ej.: Venta, Renta, Avalúos</small><input class="pn-in" id="c-services"></label>
           <label><span data-es="Dirección u oficina" data-en="Address or office">Dirección u oficina</span><input class="pn-in" id="c-address" maxlength="200"></label>
+          <label><span data-es="Link de Google Maps" data-en="Google Maps link">Link de Google Maps</span> <small data-es="Opcional. En Google Maps busca tu negocio, toca Compartir y pega el link aquí. Si lo dejas vacío usamos tu dirección." data-en="Optional. In Google Maps find your business, tap Share and paste the link here. If empty we use your address.">Opcional. En Google Maps busca tu negocio, toca Compartir y pega el link aquí. Si lo dejas vacío usamos tu dirección.</small><input class="pn-in" id="c-maps" maxlength="500" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocapitalize="off"></label>
           <div class="pn-grid2">
             <div class="pn-imgpick"><div class="pn-thumb" id="c-logo-prev"><svg><use href="#i-cam"/></svg></div><label class="pn-btn pn-line" style="min-height:40px"><span data-es="Logo o foto" data-en="Logo or photo">Logo o foto</span><input type="file" accept="image/*" id="c-logo" hidden></label></div>
             <div class="pn-imgpick"><div class="pn-thumb" id="c-cover-prev"><svg><use href="#i-cam"/></svg></div><label class="pn-btn pn-line" style="min-height:40px"><span data-es="Portada" data-en="Cover">Portada</span><input type="file" accept="image/*" id="c-cover" hidden></label></div>
@@ -620,6 +648,7 @@
 <script src="/js/pay-config.js"></script>
 <script src="/js/track.js"></script>
 <script src="/js/business-types.js"></script>
+<script src="/js/setup-checklist.js"></script>
 <script>
 (function () {
   'use strict';
@@ -644,6 +673,11 @@
     invalid_whatsapp_number: ['Revisa tu WhatsApp: solo números, espacios y +.', 'Check your WhatsApp: digits, spaces and + only.'],
     invalid_phone: ['Revisa el teléfono.', 'Check the phone number.'],
     invalid_public_email: ['Revisa el correo público.', 'Check the public email.'],
+    invalid_maps_url: ['El link de Google Maps debe empezar con https://', 'The Google Maps link must start with https://'],
+    slug_too_short: ['El link necesita al menos 3 letras o números.', 'The link needs at least 3 letters or numbers.'],
+    slug_too_long: ['El link es muy largo (máximo 40).', 'The link is too long (40 max).'],
+    slug_reserved: ['Ese nombre está reservado. Prueba con otro.', 'That name is reserved. Try another.'],
+    slug_taken: ['Ese link ya lo usa otra página. Prueba con otro.', 'That link is already used by another page. Try another.'],
     invalid_services: ['Hasta 8 etiquetas, de 40 letras cada una.', 'Up to 8 tags, 40 characters each.'],
     invalid_instagram: ['Instagram: escribe tu usuario (@tunegocio) o el link de tu perfil.', 'Instagram: type your handle (@yourbusiness) or your profile link.'],
     invalid_facebook: ['Facebook: escribe el nombre de tu página o el link de facebook.com.', 'Facebook: type your page name or its facebook.com link.'],
@@ -756,7 +790,7 @@
     location.href = pageUrl() + (miniState().state === 'active' ? '' : '?vista=1');
   }
 
-  function renderAll() { renderStatus(); renderLink(); renderServices(); renderAssets(); renderBot(); renderCrm(); renderAgenda(); renderList(); fillCard(); setTab(S.tab); }
+  function renderAll() { renderStatus(); renderLink(); renderSetup(); renderServices(); renderAssets(); renderBot(); renderCrm(); renderAgenda(); renderList(); fillCard(); setTab(S.tab); }
 
   function miniState() { return (S.plan && S.plan.mini) || { state: 'active', activeUntil: null }; }
   function renderStatus() {
@@ -949,7 +983,7 @@
   };
   async function refreshListings() {
     var ls = await api('/api/panel');
-    if (ls.ok) { S.listings = ls.data.listings || []; S.plan = ls.data.plan || S.plan; renderList(); renderStatus(); }
+    if (ls.ok) { S.listings = ls.data.listings || []; S.plan = ls.data.plan || S.plan; renderList(); renderSetup(); renderStatus(); }
   }
   $('pn-new').onclick = function () { openEditor(null); };
 
@@ -1026,7 +1060,7 @@
   }
   async function refreshServices() {
     var r = await api('/api/panel?resource=services');
-    if (r.ok) { S.services = r.data.services || []; S.svcLimit = r.data.limit || S.svcLimit; renderServices(); renderLink(); renderList(); }
+    if (r.ok) { S.services = r.data.services || []; S.svcLimit = r.data.limit || S.svcLimit; renderServices(); renderLink(); renderSetup(); renderList(); }
   }
   /* Swap two neighbours. Sort values are rewritten as 0,10,20… so the order stays stable whatever was there before. */
   async function moveService(i, j) {
@@ -1374,6 +1408,94 @@
     }).join('');
   }
 
+  /* ---------- change my link (api/_slug.js) ---------- */
+  var slugTimer = null;
+  $('pn-slug-open').onclick = function () {
+    $('pn-slug-host').textContent = location.host + '/';
+    $('pn-slug-in').value = (S.agency && S.agency.slug) || '';
+    msg($('pn-slug-msg'), ''); $('pn-slug-form').hidden = false; this.hidden = true; $('pn-slug-in').focus();
+  };
+  $('pn-slug-cancel').onclick = function () { $('pn-slug-form').hidden = true; $('pn-slug-open').hidden = false; };
+  $('pn-slug-in').addEventListener('input', function () {
+    var v = this.value; clearTimeout(slugTimer);
+    msg($('pn-slug-msg'), t('Revisando…', 'Checking…'));
+    slugTimer = setTimeout(async function () {
+      var r = await api('/api/panel?action=slug&slug=' + encodeURIComponent(v));
+      if (!r.ok) { msg($('pn-slug-msg'), errText(r.data.error), 'err'); return; }
+      if (r.data.available) msg($('pn-slug-msg'), r.data.current ? t('Este es tu link actual.', 'This is your current link.') : t('✓ Disponible: ', '✓ Available: ') + location.host + '/' + r.data.slug, 'ok');
+      else msg($('pn-slug-msg'), errText(r.data.reason || 'slug_taken'), 'err');
+    }, 350);
+  });
+  $('pn-slug-save').onclick = async function () {
+    this.disabled = true;
+    var r = await api('/api/panel?action=slug', jsonOpts('POST', { slug: $('pn-slug-in').value }));
+    this.disabled = false;
+    if (!r.ok) { msg($('pn-slug-msg'), errText(r.data.error), 'err'); return; }
+    S.agency.slug = r.data.slug; renderLink();
+    $('pn-slug-form').hidden = true; $('pn-slug-open').hidden = false;
+    msg($('pn-status-text'), '');
+  };
+
+  /* ---------- printable QR: a navy card with the owner's name, the QR and the link ---------- */
+  function wrapLines(g, text, maxW) {
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) { var test = cur ? cur + ' ' + w : w; if (g.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else cur = test; });
+    if (cur) lines.push(cur); return lines.slice(0, 3);
+  }
+  $('pn-qr-dl').onclick = async function () {
+    var url = pageUrl(), name = (S.agency && S.agency.name) || '', W = 1080, H = 1350;
+    try { await document.fonts.load('400 70px Fraunces'); await document.fonts.load('600 36px "Hanken Grotesk"'); } catch (e) {}
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+    g.fillStyle = '#0a1628'; g.fillRect(0, 0, W, H);
+    var glow = g.createRadialGradient(W * .85, 0, 0, W * .85, 0, 700); glow.addColorStop(0, 'rgba(201,169,110,.22)'); glow.addColorStop(1, 'rgba(201,169,110,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#c9a96e'; g.fillRect(W / 2 - 36, 110, 72, 3);
+    g.textAlign = 'center'; g.fillStyle = '#f0ede8'; g.font = '400 74px Fraunces, Georgia, serif';
+    var lines = wrapLines(g, name, 880), y = 215;
+    lines.forEach(function (l) { g.fillText(l, W / 2, y); y += 86; });
+    var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    var n = qr.getModuleCount(), box = 700, pad = 44, cell = Math.floor((box - pad * 2) / n), size = cell * n, bx = (W - box) / 2, by = Math.max(y + 30, 400);
+    g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect ? g.roundRect(bx, by, box, box, 36) : g.rect(bx, by, box, box); g.fill();
+    g.fillStyle = '#0a1628';
+    for (var r = 0; r < n; r++) for (var q = 0; q < n; q++) if (qr.isDark(r, q)) g.fillRect(bx + (box - size) / 2 + q * cell, by + (box - size) / 2 + r * cell, cell, cell);
+    g.fillStyle = '#c9a96e'; g.font = '600 40px "Hanken Grotesk", Arial, sans-serif';
+    g.fillText(isEn() ? 'SCAN TO SEE MY PAGE' : 'ESCANEA PARA VER MI PÁGINA', W / 2, by + box + 90);
+    g.fillStyle = '#f0ede8'; g.font = '500 34px "Hanken Grotesk", Arial, sans-serif';
+    g.fillText(url.replace(/^https?:\/\//, ''), W / 2, by + box + 150);
+    g.fillStyle = 'rgba(240,237,232,.45)'; g.font = '500 26px "Hanken Grotesk", Arial, sans-serif';
+    g.fillText('PropLync Mini', W / 2, H - 70);
+    c.toBlob(function (b) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'qr-' + ((S.agency && S.agency.slug) || 'mini') + '.png';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }, 'image/png');
+  };
+
+  /* ---------- "Tu página al X%": what is left, one button each ---------- */
+  function goTo(targetId) {
+    setTab('pagina');
+    var el = $(targetId); if (!el) return;
+    var box = el.closest('.pn-card') || el;
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    box.classList.remove('pn-flash'); void box.offsetWidth; box.classList.add('pn-flash');
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !el.disabled) setTimeout(function () { el.focus({ preventScroll: true }); }, 500);
+  }
+  function renderSetup() {
+    var card = $('pn-setup');
+    if (!S.agency) { card.hidden = true; return; }
+    var list = MINI_SETUP.items({ agency: S.agency, services: S.services, listings: S.listings, hasListings: type().hasListings });
+    var pct = MINI_SETUP.percent(list), left = list.filter(function (i) { return !i.done; });
+    card.hidden = false;
+    $('pn-setup-pct').textContent = pct + '%';
+    $('pn-setup-bar').style.width = pct + '%';
+    $('pn-setup-h').textContent = left.length ? t('Termina tu página: faltan ' + left.length, 'Finish your page: ' + left.length + ' to go')
+      : t('Tu página está completa ✓', 'Your page is complete ✓');
+    $('pn-setup-list').innerHTML = left.length ? left.map(function (i) {
+      return '<li class="pn-todo"><span class="pn-todo-ic" aria-hidden="true"></span><div class="pn-todo-t"><b>' + escapeHtml(t(i.es, i.en)) + '</b><small>' + escapeHtml(t(i.hint[0], i.hint[1])) + '</small></div>' +
+        '<button class="pn-btn pn-gold" type="button" data-todo="' + i.target + '">' + escapeHtml(t('Hacerlo', 'Do it')) + '</button></li>';
+    }).join('') : '<li class="pn-sub" style="padding:4px 2px">' + escapeHtml(t('Compártela por WhatsApp, imprime tu QR y pon el link en tu Instagram.', 'Share it on WhatsApp, print your QR and put the link in your Instagram.')) + '</li>';
+  }
+  $('pn-setup-list').addEventListener('click', function (e) { var b = e.target.closest('[data-todo]'); if (b) goTo(b.getAttribute('data-todo')); });
+
   /* ---------- tabs ---------- */
   function setTab(tab) {
     if (['pagina', 'agenda', 'clientes', 'whatsapp'].indexOf(tab) === -1) tab = 'pagina';
@@ -1634,7 +1756,7 @@
     var a = S.agency || {};
     $('c-name').value = a.name || ''; $('c-wa').value = a.whatsapp_number || ''; $('c-phone').value = a.phone || '';
     $('c-email').value = a.public_email || ''; $('c-bio').value = a.bio || ''; $('c-address').value = a.address || '';
-    $('c-services').value = (a.services || []).join(', ');
+    $('c-maps').value = a.maps_url || '';
     $('c-prof').value = a.profession || ''; $('c-ig').value = a.instagram || ''; $('c-fb').value = a.facebook || '';
     $('c-tt').value = a.tiktok || ''; $('c-web').value = a.website || '';
     $('c-type').innerHTML = MINI_TYPES.KEYS.map(function (k) {
@@ -1663,7 +1785,7 @@
       var body = {}; body[field] = url;
       var r = await api('/api/panel?resource=agency', jsonOpts('PATCH', body));
       if (!r.ok) { msg($('c-msg'), errText(r.data.error), 'err'); return; }
-      S.agency = r.data.agency; setPrev(prevId, url);
+      S.agency = r.data.agency; setPrev(prevId, url); renderSetup();
       msg($('c-msg'), t('Imagen guardada.', 'Image saved.'), 'ok');
     };
   }
@@ -1675,7 +1797,7 @@
     var body = {
       name: name, whatsapp_number: $('c-wa').value.trim() || null, phone: $('c-phone').value.trim() || null,
       public_email: $('c-email').value.trim() || null, bio: $('c-bio').value.trim() || null, address: $('c-address').value.trim() || null,
-      services: $('c-services').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8),
+      maps_url: $('c-maps').value.trim() || null,
       business_type: $('c-type').value,
       profession: $('c-prof').value.trim() || null, instagram: $('c-ig').value.trim() || null, facebook: $('c-fb').value.trim() || null,
       tiktok: $('c-tt').value.trim() || null, website: $('c-web').value.trim() || null,
@@ -1686,7 +1808,7 @@
     this.disabled = false;
     if (!r.ok) { msg($('c-msg'), errText(r.data.error), 'err'); return; }
     S.agency = r.data.agency;
-    renderLink(); renderServices(); renderList();
+    renderLink(); renderSetup(); renderServices(); renderList();
     msg($('c-msg'), t('Tarjeta guardada.', 'Card saved.'), 'ok');
   };
 
