@@ -22,6 +22,7 @@
  *       jobs per service, WhatsApp leads, totals (mini_cases, supabase/022; api/_cases.js).
  *   GET/PUT ?resource=agenda (&id=)  "Agendar cita": settings, appointments, confirm/decline
  *       (agencies.agenda, mini_appointments, supabase/024; rules in api/_agenda.js).
+ *   GET ?action=slug&slug= (is it free?) · POST ?action=slug { slug }  the owner's page link (api/_slug.js)
  *   POST ?action=bot-test  { messages, draft }  one reply from the assistant, for the
  *       panel's test chat, with unsaved training applied. Nothing is stored or sent.
  *   GET ?action=preview&slug=  the customer's own page as buyers will see it,
@@ -51,6 +52,7 @@ import { handleServices, PUBLIC_SERVICE_FIELDS } from './_services.js';
 import { handleAssets, ASSET_FIELDS, missingTable } from './_assets.js';
 import { cleanTraining, botDefaults, loadBotContext, botReply, BOT_FIELDS } from './_bot.js';
 import { handleCases } from './_cases.js';
+import { handleSlug } from './_slug.js';
 import { cleanAgenda, agendaConfig, APPOINTMENT_FIELDS, TIME_ZONES } from './_agenda.js';
 
 export const PAY_METHODS = ['transfer', 'deposit', 'oxxo', 'other'];
@@ -205,6 +207,7 @@ async function handleBot(req, res, { auth, svc }) {
 }
 export const handleBotRoute = ownRoute('bot', handleBot);
 export const handleCasesRoute = ownRoute('cases', handleCases);
+export const handleSlugRoute = ownRoute('slug', handleSlug);
 
 /** "Agendar cita", the owner's side: settings, the appointments, confirm / decline (mini_appointments, supabase/024). */
 async function handleAgenda(req, res, { auth, svc }) {
@@ -282,6 +285,7 @@ export default async function handler(req, res) {
   if (req.query && req.query.resource === 'assets') return handleAssetsRoute(req, res);
   if (req.query && req.query.resource === 'bot') return handleBotRoute(req, res);
   if (req.query && req.query.resource === 'cases') return handleCasesRoute(req, res);
+  if (req.query && req.query.action === 'slug') return handleSlugRoute(req, res);
   if (req.query && req.query.resource === 'agenda') return handleAgendaRoute(req, res);
   if (req.query && req.query.action === 'bot-test') return handleBotTest(req, res);
   if (req.query && req.query.action === 'paid-notice') return handlePaidNotice(req, res);
