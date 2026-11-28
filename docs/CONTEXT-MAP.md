@@ -68,6 +68,8 @@ PropLync Mini (self-serve "all your properties in one link"; its OWN Vercel proj
           "Agenda" (confirm/decline → WhatsApp to the client); a request is also a CRM lead (source 'agenda')
   easy   "Tu página al X%" checklist (mini/js/setup-checklist.js, panel top), own link (mini/api/_slug.js, panel ?action=slug),
           printable QR card (panel canvas), Google Maps link field; tests mini-easy
+  ai      free-tier helpers (mini/api/_ai.js, Groq, validated drafts): paste a price list → services (api/import kind:'services',
+          landing + panel), "Escribir por mí" for bio / service description, ES→EN translation (panel ?action=ai-write); tests mini-ai
   material infographics + PDFs: mini_assets (supabase/020), files in listing-photos/<agency_id>/asset-*, rows only for
           URLs inside that folder (mini/api/_assets.js, panel.js ?resource=assets); page section "Material e información"
   shared  mini/api/_proplync/ = generated copy of the api/ files Mini uses (scripts/sync-mini-shared.mjs; test/mini-shared fails on drift)
@@ -76,7 +78,7 @@ PropLync Mini (self-serve "all your properties in one link"; its OWN Vercel proj
   rules   api/_lib/listing-fields.js (shared validation), plans.js mini / pageActive / miniState; unpaid or lapsed pages
           hide listings everywhere (Mini page, PropLync search, /propiedad); Mini listings never get stock photos
   ops     scripts/mini.mjs list (shows payment notices) | activate <slug> [--periods n]; payment details: mini/js/pay-config.js
-  tests   mini-signup, mini-project, mini-services, mini-bot, mini-crm, mini-agenda, mini-easy, plans, extract-batch
+  tests   mini-signup, mini-project, mini-services, mini-bot, mini-crm, mini-agenda, mini-easy, mini-ai, plans, extract-batch
   main app /mini (mini.html) still live until the cutover PR redirects it to the Mini domain
   later   Mercado Pago, CRM for monthly, funnel events from the Mini pages
 ```

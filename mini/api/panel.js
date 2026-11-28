@@ -53,6 +53,7 @@ import { handleAssets, ASSET_FIELDS, missingTable } from './_assets.js';
 import { cleanTraining, botDefaults, loadBotContext, botReply, BOT_FIELDS } from './_bot.js';
 import { handleCases } from './_cases.js';
 import { handleSlug } from './_slug.js';
+import { handleAiWrite } from './_ai.js';
 import { cleanAgenda, agendaConfig, APPOINTMENT_FIELDS, TIME_ZONES } from './_agenda.js';
 
 export const PAY_METHODS = ['transfer', 'deposit', 'oxxo', 'other'];
@@ -208,6 +209,7 @@ async function handleBot(req, res, { auth, svc }) {
 export const handleBotRoute = ownRoute('bot', handleBot);
 export const handleCasesRoute = ownRoute('cases', handleCases);
 export const handleSlugRoute = ownRoute('slug', handleSlug);
+export const handleAiRoute = ownRoute('ai', (req, res) => handleAiWrite(req, res));
 
 /** "Agendar cita", the owner's side: settings, the appointments, confirm / decline (mini_appointments, supabase/024). */
 async function handleAgenda(req, res, { auth, svc }) {
@@ -286,6 +288,7 @@ export default async function handler(req, res) {
   if (req.query && req.query.resource === 'bot') return handleBotRoute(req, res);
   if (req.query && req.query.resource === 'cases') return handleCasesRoute(req, res);
   if (req.query && req.query.action === 'slug') return handleSlugRoute(req, res);
+  if (req.query && req.query.action === 'ai-write') return handleAiRoute(req, res);
   if (req.query && req.query.resource === 'agenda') return handleAgendaRoute(req, res);
   if (req.query && req.query.action === 'bot-test') return handleBotTest(req, res);
   if (req.query && req.query.action === 'paid-notice') return handlePaidNotice(req, res);

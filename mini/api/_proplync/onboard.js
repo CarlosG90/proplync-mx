@@ -96,7 +96,8 @@ export function miniServiceFields(x, i = 0) {
   if (price !== null && (!Number.isFinite(price) || price < 0 || price > 1e10)) throw new Error('invalid_service_price');
   let kind = PRICE_KINDS.includes(o.price_kind) ? o.price_kind : (price !== null ? 'fixed' : 'quote');
   if (kind === 'quote') price = null;
-  return { title_es: title, title_en: titleEn, price, price_kind: kind, currency: o.currency === 'USD' ? 'USD' : 'MXN', sort: i * 10, status: 'published' };
+  const desc = typeof o.description_es === 'string' && o.description_es.trim() ? o.description_es.trim().slice(0, 1200) : null;
+  return { title_es: title, title_en: titleEn, description_es: desc, price, price_kind: kind, currency: o.currency === 'USD' ? 'USD' : 'MXN', sort: i * 10, status: 'published' };
 }
 
 async function signedInUser(req, svc) {
