@@ -186,9 +186,11 @@ export default async function handler(req, res) {
         .eq('id', id)
         .eq('agency_id', auth.agencyId)
         .select('*')
-        .single();
+        .maybeSingle();
       if (error) throw error;
-      reindex(data && data.public_id);
+      // Another agency's id (or a deleted one) matches no row: say so, not a 500.
+      if (!data) { res.status(404).json({ error: 'not_found' }); return; }
+      reindex(data.public_id);
       res.status(200).json({ listing: data });
       return;
     }
@@ -201,6 +203,8 @@ export default async function handler(req, res) {
       }
       // Remember which listing it was, so search can retire it once it is gone.
       const { data: gone } = await db.from('listings').select('public_id').eq('id', id).eq('agency_id', auth.agencyId).maybeSingle();
+      // Not ours (or already gone): the delete below would match nothing, so don't answer "ok".
+      if (!gone) { res.status(404).json({ error: 'not_found' }); return; }
       const { error } = await db
         .from('listings')
         .delete()
