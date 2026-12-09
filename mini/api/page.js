@@ -38,6 +38,7 @@ import { typeFor } from './_business-types.js';
 
 export { AGENCY_FIELDS, LISTING_FIELDS, buildModel };
 import { logDegraded } from './_proplync/_lib/health.js';
+import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 
 const TEMPLATE = readFileSync(new URL('../p.html', import.meta.url), 'utf8');
 const PROPLYNC_SITE = (process.env.PROPLYNC_SITE_URL || 'https://proplync-mx.vercel.app').replace(/\/$/, '');
@@ -114,6 +115,10 @@ export function renderPage(template, model, { origin = '', focus = null, service
 
 export default async function handler(req, res, deps = {}) {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.status(405).json({ error: 'method_not_allowed' }); return; }
+  // Live pages are served from the CDN cache, so only misses reach here: unknown slugs (no-store) and
+  // previews. The limit stops one IP from walking slugs or hammering the database, and is high enough
+  // that link-preview bots (WhatsApp, Facebook) sharing an IP never hit it.
+  if (await (deps.enforceRateLimit || enforceRateLimit)(req, res, { bucket: 'mini-page', limit: 600, windowSec: 3600 })) return;
   const slug = String((req.query && req.query.slug) || '').toLowerCase();
   const focus = PUBLIC_ID.test(String(req.query && req.query.p || '')) ? String(req.query.p) : null;
   const service = /^[0-9a-f-]{36}$/i.test(String(req.query && req.query.s || '')) ? String(req.query.s) : null;

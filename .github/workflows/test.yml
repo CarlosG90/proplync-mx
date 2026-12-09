@@ -1,0 +1,33 @@
+# Proplync.mx · unit tests on every pull request
+#
+# WHY THIS EXISTS
+# `npm test` (Scout, search, Mini, Concierge…) only ran when someone remembered to run it
+# locally. This runs it on every PR and on main, so a red test blocks the merge instead of
+# reaching production. No secrets: the tests mock every external service.
+#
+# WHY NOT ALSO DEPLOY OR AUDIT HERE
+# Vercel already builds a preview per PR. `npm audit` fails on advisories we may have
+# judged not exploitable on Linux (e.g. Windows-only cross-spawn), so it stays a manual step.
+
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test

@@ -223,6 +223,18 @@ test('preview address: the server sends an empty private shell, never the page',
   assert.equal(live.location, '/nadia');
 });
 
+test('public page: over the per-IP limit it stops before touching the database', async () => {
+  let dbCalls = 0, opts = null;
+  const res = htmlRes();
+  await pageHandler({ method: 'GET', query: { slug: 'nadia' }, headers: {} }, res, {
+    enforceRateLimit: async (_req, r, o) => { opts = o; r.status(429).json({ error: 'rate_limited' }); return true; },
+    getServiceClient: () => { dbCalls++; return previewSvc(agency()); }
+  });
+  assert.equal(res.statusCode, 429);
+  assert.equal(dbCalls, 0);
+  assert.equal(opts.bucket, 'mini-page');
+});
+
 test('preview data: GET only, signed in, Mini only, own page only, drafts included', async () => {
   const unpaid = agency({ plan_expires_at: null });
   let res = fakeRes();
