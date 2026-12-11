@@ -779,6 +779,11 @@ __META__
         '<div class="mp-bk-msg" id="bk-msg" aria-live="polite"></div></div>';
     }
     html += '<p class="mp-bk-note">' + escapeHtml(t('Tu cita queda pendiente hasta que ' + (agency.name || 'el negocio') + ' la confirme.', 'Your appointment is pending until ' + (agency.name || 'the business') + ' confirms it.')) + '</p>';
+    // Short privacy notice where the client's name and WhatsApp are collected: the business is the controller,
+    // PropLync stores it on its behalf (mini/privacidad.html#clientes).
+    html += '<p class="mp-bk-note">' + escapeHtml(t((agency.name || 'El negocio') + ' recibe tu nombre, WhatsApp y comentario para atender tu cita; PropLync los guarda por su cuenta. ',
+      (agency.name || 'The business') + ' receives your name, WhatsApp and comment to handle your appointment; PropLync stores them on its behalf. ')) +
+      '<a href="/privacidad#clientes" target="_blank" rel="noopener">' + escapeHtml(t('Aviso de privacidad', 'Privacy notice')) + '</a></p>';
     bkShell(html);
   }
   function openBooking(serviceId) {
