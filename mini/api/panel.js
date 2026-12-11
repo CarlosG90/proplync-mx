@@ -12,6 +12,8 @@
  *       field validation (api/_lib/listing-fields.js), RLS and the search mirror
  *       are the same rules the PropLync dashboard runs.
  *   POST ?action=paid-notice  "Ya pagué": the customer reports a payment.
+ *   POST ?action=checkout { product: 'page'|'crm' }  a Mercado Pago Checkout Pro link; the webhook
+ *       (api/pay.js) activates on payment (api/_mercadopago.js).
  *   GET/POST/PUT/DELETE ?resource=services (&id=)  the services catalog
  *       (mini_services, supabase/019; rules in api/_services.js).
  *   GET/POST/PUT/DELETE ?resource=assets (&id=)  the owner's material: infographics
@@ -56,6 +58,7 @@ import { handleSlug } from './_slug.js';
 import { handleAiWrite } from './_ai.js';
 import { handleLook } from './_look.js';
 import { cleanAgenda, agendaConfig, APPOINTMENT_FIELDS, TIME_ZONES } from './_agenda.js';
+import { createCheckout, siteUrl } from './_mercadopago.js';
 
 export const PAY_METHODS = ['transfer', 'deposit', 'oxxo', 'other'];
 
@@ -113,6 +116,37 @@ export async function handlePaidNotice(req, res, deps = {}) {
   } catch (err) {
     logDegraded('mini:paid-notice', err);
     res.status(500).json({ error: 'paid_notice_failed', detail: safeDetail(err) });
+  }
+}
+
+/**
+ * "Pagar con Mercado Pago": a Checkout Pro link for the page (MXN 249 / 90 days) or the client list
+ * (MXN 149 / 30 days). The price comes from plans.js; the webhook (api/pay.js) does the activating.
+ */
+export async function handleCheckout(req, res, deps = {}) {
+  if (req.method !== 'POST') { res.status(405).json({ error: 'method_not_allowed' }); return; }
+  if (await (deps.enforceRateLimit || enforceRateLimit)(req, res, { bucket: 'mini-checkout', limit: 20, windowSec: 3600 })) return;
+
+  const auth = await (deps.requireAgencyUser || requireAgencyUser)(req);
+  if (!auth) { res.status(401).json({ error: 'unauthorized' }); return; }
+
+  const product = req.body && req.body.product === 'crm' ? 'crm' : req.body && req.body.product === 'page' ? 'page' : null;
+  if (!product) { res.status(400).json({ error: 'invalid_product' }); return; }
+  const token = (deps.env || process.env).MERCADOPAGO_ACCESS_TOKEN;
+  if (!token) { res.status(503).json({ error: 'payments_not_configured' }); return; }
+
+  const svc = (deps.getServiceClient || getServiceClient)();
+  try {
+    const { data: agency, error } = await svc.from('agencies').select('id, slug, plan').eq('id', auth.agencyId).maybeSingle();
+    if (error) throw error;
+    if (!agency || String(agency.plan || '').toLowerCase() !== 'mini') { res.status(400).json({ error: 'not_a_mini_page' }); return; }
+    const out = await (deps.createCheckout || createCheckout)({
+      agency, product, email: auth.user && auth.user.email, site: siteUrl(req), token
+    });
+    res.status(200).json({ url: out.url });
+  } catch (err) {
+    logDegraded('mini:checkout', err);
+    res.status(502).json({ error: 'checkout_failed', detail: safeDetail(err) });
   }
 }
 
@@ -295,6 +329,7 @@ export default async function handler(req, res) {
   if (req.query && req.query.resource === 'agenda') return handleAgendaRoute(req, res);
   if (req.query && req.query.action === 'bot-test') return handleBotTest(req, res);
   if (req.query && req.query.action === 'paid-notice') return handlePaidNotice(req, res);
+  if (req.query && req.query.action === 'checkout') return handleCheckout(req, res);
   if (req.query && req.query.action === 'preview') return handlePreview(req, res);
   return listingsHandler(req, res);
 }

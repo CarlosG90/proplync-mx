@@ -33,19 +33,15 @@
  */
 
 import { parseArgs, serviceClient, die } from './_lib.mjs';
-import { MINI_PERIOD_DAYS, MINI_PRICE_MXN, pageActive, CRM_PERIOD_DAYS, CRM_PRICE_MXN } from '../api/_lib/plans.js';
+import { MINI_PERIOD_DAYS, MINI_PRICE_MXN, pageActive, CRM_PERIOD_DAYS, CRM_PRICE_MXN, extendUntil, extendCrm } from '../api/_lib/plans.js';
+// Re-exported: the tests import them from here.
+export { extendUntil, extendCrm };
 import { provisionAgency } from '../api/_lib/agency.js';
 import { validateAgencyFields } from '../api/_lib/listing-fields.js';
 import { typeFor, BUSINESS_TYPE_KEYS } from '../mini/api/_business-types.js';
 
 const day = (iso) => (iso ? new Date(iso).toISOString().slice(0, 10) : '-');
 
-/** The new end of the paid period: from today, or from the current end if it is still running. */
-export function extendUntil(currentIso, periods = 1, now = Date.now()) {
-  const current = Date.parse(currentIso || '');
-  const from = Number.isFinite(current) && current > now ? current : now;
-  return new Date(from + periods * MINI_PERIOD_DAYS * 86400000).toISOString();
-}
 
 async function list(svc) {
   const { data, error } = await svc.from('agencies')
@@ -105,12 +101,6 @@ async function activate(svc, slug, periods) {
   console.log('    Tell the customer: their page is live, and the date it runs until.\n');
 }
 
-/** The new end of the CRM period: from today, or from the current end if it still runs. Pure, for tests. */
-export function extendCrm(currentIso, days = CRM_PERIOD_DAYS, now = Date.now()) {
-  const cur = currentIso ? Date.parse(currentIso) : NaN;
-  const from = Number.isFinite(cur) && cur > now ? cur : now;
-  return new Date(from + days * 864e5).toISOString();
-}
 
 async function crm(svc, slug, days) {
   const { data: agency, error } = await svc.from('agencies').select('id, name, slug, plan, crm_until').eq('slug', slug).maybeSingle();

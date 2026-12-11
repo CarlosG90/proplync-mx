@@ -710,6 +710,8 @@
   }
   function money(p) { return p.amount ? (p.currency || 'MXN') + ' $' + Number(p.amount).toLocaleString('en-US') + (p.operation === 'rental' ? t(' /mes', ' /mo') : '') : t('Sin precio', 'No price'); }
   var ERR = {
+    payments_not_configured: ['El pago en línea aún no está disponible. Usa «Pedir datos de pago».', 'Online payment is not available yet. Use “Request payment details”.'],
+    checkout_failed: ['No pudimos abrir Mercado Pago. Intenta de nuevo en un momento.', 'Could not open Mercado Pago. Try again shortly.'],
     unauthorized: ['Tu sesión terminó. Vuelve a entrar.', 'Your session ended. Sign in again.'],
     listing_limit_reached: ['Ya tienes el máximo de propiedades de tu plan (10). Elimina una para agregar otra.', 'You already have the most properties your plan allows (10). Delete one to add another.'],
     missing_operation: ['Elige venta o renta.', 'Choose sale or rent.'],
@@ -829,6 +831,18 @@
     var tabQ = q.get('tab'); if (tabQ) setTab(tabQ); else { try { var tl = localStorage.getItem('mini_panel_tab'); if (tl) setTab(tl); } catch (e) {} }
     if (q.get('preview')) { history.replaceState(null, '', location.pathname); openPreview(); return; }
     if (q.get('pay')) openPay();
+    // Back from Mercado Pago (back_urls in api/_mercadopago.js). The webhook activates; reload once to show it.
+    var mp = q.get('mp');
+    if (mp) {
+      history.replaceState(null, '', location.pathname);
+      $('pn-status-text').textContent = mp === 'ok'
+        ? t('Pago aprobado. Lo activamos en unos segundos; si no cambia, recarga la página.', 'Payment approved. We activate it in a few seconds; if nothing changes, reload the page.')
+        : mp === 'pending'
+          ? t('Tu pago está en proceso (por ejemplo, OXXO o SPEI). Lo activamos en cuanto Mercado Pago lo apruebe.', 'Your payment is in process (for example OXXO or SPEI). We activate it as soon as Mercado Pago approves it.')
+          : t('El pago no se completó. Puedes intentarlo de nuevo.', 'The payment was not completed. You can try again.');
+      miniTrack('mini_checkout_return', { result: mp });
+      if (mp === 'ok') setTimeout(load, 6000);
+    }
   }
 
   /* Before it is paid the public link shows "not available". /:slug?vista=1 shows the finished page, but only to
@@ -1723,6 +1737,7 @@
     };
   });
   $('crm-ask').onclick = async function () {
+    if (MINI_PAY.mercadoPago) return goCheckout('crm', this, $('crm-ask-msg'));
     this.disabled = true;
     var r = await api('/api/panel?action=paid-notice', jsonOpts('POST', { method: 'other', product: 'crm', note: t('Quiero activar el CRM de clientes', 'I want to activate the client CRM') }));
     this.disabled = false;
@@ -1949,14 +1964,32 @@
     msg($('c-msg'), t('Tarjeta guardada.', 'Card saved.'), 'ok');
   };
 
-  /* ---------- payment (manual until Mercado Pago) ---------- */
+  /* ---------- payment: Mercado Pago Checkout Pro when MINI_PAY.mercadoPago, else manual ---------- */
   function hasBank() { return !!(MINI_PAY.clabe && MINI_PAY.bank); }
+  /* Opens Mercado Pago's checkout for 'page' or 'crm'; the price is the server's (plans.js). */
+  async function goCheckout(product, btn, out) {
+    btn.disabled = true; msg(out, t('Abriendo Mercado Pago…', 'Opening Mercado Pago…'));
+    var r = await api('/api/panel?action=checkout', jsonOpts('POST', { product: product }));
+    if (r.ok && r.data.url) { miniTrack('mini_checkout_open', { product: product }); location.href = r.data.url; return; }
+    btn.disabled = false; msg(out, errText(r.data.error), 'err');
+  }
   function openPay() {
     var m = miniState();
     miniTrack('mini_pay_open', { state: m.state });
     $('pay-title').textContent = m.state === 'pending' ? t('Publicar tu página', 'Publish your page') : t('Renovar tu página', 'Renew your page');
     var ref = (S.agency && S.agency.slug) || '';
     var bank = hasBank();
+    if (MINI_PAY.mercadoPago) {
+      $('pay-lede').textContent = t('Paga MXN ' + MINI_PAY.amount + ' por ' + MINI_PAY.periodEs + ' con tarjeta, OXXO, SPEI o saldo de Mercado Pago. Tu página se publica sola en cuanto se aprueba el pago.',
+        'Pay MXN ' + MINI_PAY.amount + ' for ' + MINI_PAY.periodEn + ' by card, OXXO, SPEI or Mercado Pago balance. Your page goes live on its own as soon as the payment is approved.');
+      $('pay-details').hidden = true; $('pay-method-wrap').hidden = true; $('pay-ref-wrap').hidden = true;
+      $('pay-send').textContent = t('Pagar con Mercado Pago', 'Pay with Mercado Pago');
+      $('pay-send').dataset.kind = 'mp';
+      $('pay-send').disabled = false;
+      msg($('pay-msg'), '');
+      sheet('pay');
+      return;
+    }
     if (bank) {
       $('pay-lede').textContent = t('Transfiere MXN ' + MINI_PAY.amount + ' y avísanos aquí. Publicamos tu página en cuanto confirmemos el pago, normalmente el mismo día.',
         'Transfer MXN ' + MINI_PAY.amount + ' and let us know here. We publish your page as soon as the payment is confirmed, usually the same day.');
@@ -1978,6 +2011,7 @@
     sheet('pay');
   }
   $('pay-send').onclick = async function () {
+    if (this.dataset.kind === 'mp') return goCheckout('page', this, $('pay-msg'));
     var request = this.dataset.kind === 'request';
     var note = $('pay-note').value.trim();
     var body = request ? { method: 'other', reference: '', note: ('Pide datos de pago. ' + note).trim() }

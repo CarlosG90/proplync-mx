@@ -74,6 +74,19 @@ export function crmActive(agency, now = Date.now()) {
   return Number.isFinite(until) && until > now;
 }
 
+/* The new end of a paid period: from today, or from the current end if it still runs, so paying early never
+   loses days. Shared by the operator script (scripts/mini.mjs) and the Mercado Pago webhook (mini/api/pay.js). */
+export function extendUntil(currentIso, periods = 1, now = Date.now()) {
+  const current = Date.parse(currentIso || '');
+  const from = Number.isFinite(current) && current > now ? current : now;
+  return new Date(from + periods * MINI_PERIOD_DAYS * 86400000).toISOString();
+}
+export function extendCrm(currentIso, days = CRM_PERIOD_DAYS, now = Date.now()) {
+  const cur = currentIso ? Date.parse(currentIso) : NaN;
+  const from = Number.isFinite(cur) && cur > now ? cur : now;
+  return new Date(from + days * 864e5).toISOString();
+}
+
 /** Resolve a plan record from whatever the agency row carries. */
 export function planFor(agency) {
   const key = String((agency && agency.plan) || DEFAULT_PLAN).toLowerCase();
