@@ -22,6 +22,9 @@
     },
     "api/agenda.js": {
       "maxDuration": 10
+    },
+    "api/pay.js": {
+      "maxDuration": 15
     }
   },
   "redirects": [

@@ -1,4 +1,4 @@
-/* PropLync Mini · how customers pay (manual, until Mercado Pago is connected)
+/* PropLync Mini · how customers pay (Mercado Pago Checkout Pro when `mercadoPago` is on, else manual)
    ─────────────────────────────────────────────────────────────────
    WHY A FILE OF ITS OWN: these are the only business details the panel shows
    that change without a code change in logic. Fill them in and redeploy.
@@ -13,5 +13,8 @@ var MINI_PAY = {
   holder: '',           // account holder name
   bank: '',             // bank name
   clabe: '',            // 18-digit CLABE for SPEI transfers
-  whatsapp: ''          // optional: number customers can message about payments, digits with country code
+  whatsapp: '',         // optional: number customers can message about payments, digits with country code
+  // true once MERCADOPAGO_ACCESS_TOKEN and MERCADOPAGO_WEBHOOK_SECRET are set on Mini's Vercel project:
+  // the panel then offers "Pagar con Mercado Pago" (mini/api/_mercadopago.js) and activates on its own.
+  mercadoPago: false
 };
