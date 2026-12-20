@@ -9,6 +9,11 @@
  * with their stages. agencies.business_type (supabase/019) picks one; `general` is
  * the fallback for any trade that isn't listed, so nobody is turned away.
  *
+ * WHEN YOU CHANGE THIS FILE, bump the ?v= on its <script> tag in index.html,
+ * panel.html and p.html. /js/* is cached for an hour plus a day of
+ * stale-while-revalidate (vercel.json), so without a new URL returning visitors
+ * keep the old list: a new business type would not show up for them.
+ *
  * WHY A CLASSIC SCRIPT AND NOT AN ES MODULE
  * The Mini pages are plain <script> pages with no build step, and the functions
  * need the same list to validate a save. A classic script that sets
