@@ -259,6 +259,19 @@
   .mn-how-item p{color:var(--on-sand-dim);font-size:var(--text-sm);line-height:1.65}
 
   /* ── Pricing ── */
+  /* Real customer pages, shown as phones. Screenshots (img/examples/) rather than live iframes:
+     the landing stays fast and a customer's later edit can't break it. Refresh them by hand. */
+  .mn-ex{padding:var(--sp-16) 0}
+  .mn-ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4);max-width:760px;margin:0 auto}
+  .mn-ex-card{display:block;text-decoration:none;color:inherit}
+  .mn-ex-phone{border-radius:28px;padding:7px;background:#0a1628;box-shadow:0 18px 40px rgba(10,22,40,.22),0 0 0 1px rgba(201,169,110,.35);transition:transform .25s ease}
+  .mn-ex-card:hover .mn-ex-phone{transform:translateY(-4px)}
+  .mn-ex-phone img{display:block;width:100%;height:auto;aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:22px;background:#111}
+  .mn-ex-meta{margin-top:var(--sp-4);text-align:center}
+  .mn-ex-meta b{display:block;font-family:var(--display);font-weight:500;font-size:var(--text-lg);color:var(--ink)}
+  .mn-ex-meta small{display:block;margin-top:2px;font-size:var(--text-sm);color:var(--on-sand-dim)}
+  .mn-ex-meta span{display:inline-block;margin-top:var(--sp-2);font-family:var(--mono);font-size:var(--text-xs);letter-spacing:.08em;color:var(--gold)}
+  @media (min-width:720px){.mn-ex-grid{gap:var(--sp-10)}.mn-ex-phone{border-radius:38px;padding:10px}.mn-ex-phone img{border-radius:29px}}
   .mn-pricing{padding:var(--sp-16) 0}
   .mn-tiers{display:grid;gap:var(--sp-5);max-width:860px;margin:0 auto}
   .mn-tier{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--sp-7);box-shadow:var(--shadow-card);position:relative;display:flex;flex-direction:column}
@@ -538,6 +551,25 @@
       <div class="mn-how-item"><div class="k">01</div><h3 data-es="Elige tu negocio" data-en="Pick your business">Elige tu negocio</h3><p data-es="Te damos tus servicios ya escritos para tu tipo de negocio; quitas y agregas los tuyos. Si vendes propiedades, pegas tu inventario de WhatsApp o subes las fotos." data-en="We give you your services already written for your type of business; untick and add your own. If you sell property, paste your WhatsApp inventory or upload the photos.">Te damos tus servicios ya escritos para tu tipo de negocio; quitas y agregas los tuyos. Si vendes propiedades, pegas tu inventario de WhatsApp o subes las fotos.</p></div>
       <div class="mn-how-item"><div class="k">02</div><h3 data-es="Revisa tu página" data-en="Check your page">Revisa tu página</h3><p data-es="Ves tu página tal como quedará. Escribes tu nombre y tu WhatsApp; precios, fotos y logo los agregas cuando quieras." data-en="You see your page exactly as it will look. Add your name and WhatsApp; prices, photos and logo whenever you like.">Ves tu página tal como quedará. Escribes tu nombre y tu WhatsApp; precios, fotos y logo los agregas cuando quieras.</p></div>
       <div class="mn-how-item"><div class="k">03</div><h3 data-es="Mírala, paga y comparte" data-en="See it, pay, share">Mírala, paga y comparte</h3><p data-es="Confirmas tu correo con un código y ves tu página terminada antes de pagar. Al confirmar tu pago la publicamos y compartes un solo link." data-en="You confirm your email with a code and see your finished page before paying. Once your payment is confirmed we publish it and you share a single link.">Confirmas tu correo con un código y ves tu página terminada antes de pagar. Al confirmar tu pago la publicamos y compartes un solo link.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="mn-ex" id="ejemplos">
+  <div class="mn-wrap">
+    <div class="mn-sec-head">
+      <h2 data-es="Páginas reales de nuestros clientes" data-en="Real pages from our clients">Páginas reales de nuestros clientes</h2>
+      <p data-es="Negocios que ya comparten un solo link. Ábrelas y mira cómo las ven sus clientes." data-en="Businesses already sharing a single link. Open them and see what their clients see.">Negocios que ya comparten un solo link. Ábrelas y mira cómo las ven sus clientes.</p>
+    </div>
+    <div class="mn-ex-grid">
+      <a class="mn-ex-card" href="/raices-de-plata" target="_blank" rel="noopener">
+        <div class="mn-ex-phone"><img src="/img/examples/raices-de-plata.jpg" alt="Página de Raíces de Plata en WebListo" loading="lazy" width="390" height="700"></div>
+        <div class="mn-ex-meta"><b>Raíces de Plata</b><small data-es="Joyería · Tehuacán" data-en="Jewelry · Tehuacán">Joyería · Tehuacán</small><span data-es="Ver página →" data-en="See page →">Ver página →</span></div>
+      </a>
+      <a class="mn-ex-card" href="/gael-inmobiliaria" target="_blank" rel="noopener">
+        <div class="mn-ex-phone"><img src="/img/examples/gael-inmobiliaria.jpg" alt="Página de Gael Inmobiliaria en WebListo" loading="lazy" width="390" height="700"></div>
+        <div class="mn-ex-meta"><b>Gael Inmobiliaria</b><small data-es="Bienes raíces · Tehuacán" data-en="Real estate · Tehuacán">Bienes raíces · Tehuacán</small><span data-es="Ver página →" data-en="See page →">Ver página →</span></div>
+      </a>
     </div>
   </div>
 </section>
