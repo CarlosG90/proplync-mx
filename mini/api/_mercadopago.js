@@ -109,17 +109,36 @@ export async function createCheckout({ agency, product, email, site, token, fetc
  * "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" with the webhook secret. An
  * alphanumeric data.id (order ids are, e.g. ORD01...) is signed in lower case. Pure.
  */
-export function verifySignature({ signature, requestId, dataId, secret }) {
-  if (!signature || !secret || !dataId) return false;
+/**
+ * Which signed manifest matches x-signature, or null. Mercado Pago documents
+ * "id:<data.id, lower case if alphanumeric>;request-id:<x-request-id>;ts:<ts>;", but its panel's
+ * order simulator failed that form in production (2026-12-20), so the other forms it could use are
+ * tried too: the id as sent, the id from the body, and no request-id. Every form still needs the
+ * webhook secret, so accepting one of them lets nobody else in. The name of the form that matched is
+ * logged by pay.js, so the list can be cut down to the one Mercado Pago really uses.
+ */
+export function signatureMatch({ signature, requestId, dataId, bodyId, secret }) {
+  if (!signature || !secret || !dataId) return null;
   const parts = Object.fromEntries(String(signature).split(',').map((kv) => kv.split('=').map((x) => x.trim())));
-  if (!parts.ts || !parts.v1) return false;
-  const id = /^[a-z0-9]+$/i.test(String(dataId)) ? String(dataId).toLowerCase() : String(dataId);
-  let manifest = `id:${id};`;
-  if (requestId) manifest += `request-id:${requestId};`;
-  manifest += `ts:${parts.ts};`;
-  const want = createHmac('sha256', secret).update(manifest).digest('hex');
-  const a = Buffer.from(want), b = Buffer.from(String(parts.v1));
-  return a.length === b.length && timingSafeEqual(a, b);
+  if (!parts.ts || !parts.v1) return null;
+  const got = Buffer.from(String(parts.v1));
+  const lower = (x) => (/^[a-z0-9]+$/i.test(String(x)) ? String(x).toLowerCase() : String(x));
+  const ids = [['lower', lower(dataId)], ['as_sent', String(dataId)]];
+  if (bodyId && String(bodyId) !== String(dataId)) ids.push(['body_lower', lower(bodyId)], ['body_as_sent', String(bodyId)]);
+  for (const [name, id] of ids) {
+    const forms = requestId
+      ? [[name, `id:${id};request-id:${requestId};ts:${parts.ts};`], [`${name}_no_request_id`, `id:${id};ts:${parts.ts};`]]
+      : [[name, `id:${id};ts:${parts.ts};`]];
+    for (const [form, manifest] of forms) {
+      const want = Buffer.from(createHmac('sha256', secret).update(manifest).digest('hex'));
+      if (want.length === got.length && timingSafeEqual(want, got)) return form;
+    }
+  }
+  return null;
+}
+
+export function verifySignature(args) {
+  return signatureMatch(args) !== null;
 }
 
 export async function fetchOrder(id, token, fetchImpl = fetch) {

@@ -101,6 +101,12 @@ test('signature: the HMAC Mercado Pago sends passes; a wrong secret, id or missi
   // Order ids are alphanumeric: Mercado Pago signs them in lower case.
   const v2 = createHmac('sha256', SECRET).update(`id:${OID.toLowerCase()};request-id:${rid};ts:${ts};`).digest('hex');
   assert.equal(mp.verifySignature({ signature: `ts=${ts},v1=${v2}`, requestId: rid, dataId: OID, secret: SECRET }), true);
+  // Forms Mercado Pago's simulator may use instead: the id as sent, or no request-id. Still need the secret.
+  const v3 = createHmac('sha256', SECRET).update(`id:${OID};request-id:${rid};ts:${ts};`).digest('hex');
+  assert.equal(mp.signatureMatch({ signature: `ts=${ts},v1=${v3}`, requestId: rid, dataId: OID, secret: SECRET }), 'as_sent');
+  const v4 = createHmac('sha256', SECRET).update(`id:${OID.toLowerCase()};ts:${ts};`).digest('hex');
+  assert.equal(mp.signatureMatch({ signature: `ts=${ts},v1=${v4}`, requestId: rid, dataId: OID, secret: SECRET }), 'lower_no_request_id');
+  assert.equal(mp.signatureMatch({ signature: `ts=${ts},v1=${v3}`, requestId: rid, dataId: OID, secret: 'other' }), null);
 });
 
 test('checkOrder: only processed, MXN, fully paid at the exact price, and our reference', () => {

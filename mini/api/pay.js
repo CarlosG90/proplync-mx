@@ -24,7 +24,7 @@ import { getServiceClient } from './_proplync/_lib/supabase.js';
 import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
 import { notifyOperator } from './_proplync/_lib/notify.js';
-import { verifySignature, fetchOrder, checkOrder, applyOrder } from './_mercadopago.js';
+import { signatureMatch, fetchOrder, checkOrder, applyOrder } from './_mercadopago.js';
 
 const ORDER_TOPICS = new Set(['order', 'orders_v2']);
 
@@ -48,15 +48,19 @@ export default async function handler(req, res, deps = {}) {
   const dataId = q['data.id'] || (body.data && body.data.id) || q.id;
   if (!ORDER_TOPICS.has(String(type || '')) || !dataId) { trace(type, dataId, 200, 'not_an_order'); res.status(200).json({ ignored: 'not_an_order' }); return; }
 
-  const ok = verifySignature({ signature: req.headers['x-signature'], requestId: req.headers['x-request-id'], dataId, secret });
-  if (!ok) {
+  const bodyId = body.data && body.data.id;
+  const form = signatureMatch({ signature: req.headers['x-signature'], requestId: req.headers['x-request-id'], dataId, bodyId, secret });
+  if (!form) {
     // Logged as degraded: if Mercado Pago's own notifications fail here, paid pages never activate.
-    trace(type, dataId, 401, req.headers['x-signature'] ? (req.headers['x-request-id'] ? 'signature_mismatch' : 'signature_mismatch_no_request_id') : 'signature_missing');
+    // The shape of the request (never its values) says which part could differ from what we sign.
+    const shape = `query_id=${q['data.id'] ? 'yes' : 'no'} body_id=${bodyId ? (String(bodyId) === String(dataId) ? 'same' : 'different') : 'no'} request_id=${req.headers['x-request-id'] ? 'yes' : 'no'}`;
+    trace(type, dataId, 401, req.headers['x-signature'] ? `signature_mismatch ${shape}` : 'signature_missing');
     logDegraded('mini:mp-webhook', new Error('bad_signature'));
     res.status(401).json({ error: 'bad_signature' });
     return;
   }
 
+  console.log(`[mp-webhook] signature ok (${form})`);
   try {
     let order;
     try {
