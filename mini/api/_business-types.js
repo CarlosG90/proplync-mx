@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · business types for the functions
+ * WebListo · business types for the functions
  * -----------------------------------------------------------------------------
  * WHY THIS FILE
  * The templates live once, in mini/js/business-types.js, a classic script the

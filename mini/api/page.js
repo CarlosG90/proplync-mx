@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · the customer's public page (/:slug)
+ * WebListo · the customer's public page (/:slug)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * The page the agent shares is the product. It is rendered on the server so the
@@ -65,13 +65,13 @@ export function renderPage(template, model, { origin = '', focus = null, service
   const svcPick = !pick && service && (model.services || []).find((x) => x.id === service);
   let title, desc, image = '';
   if (model.state === 'not_found') {
-    title = 'Página no encontrada · PropLync Mini';
+    title = 'Página no encontrada · WebListo';
     desc = 'Esta página no existe o cambió de dirección.';
   } else if (model.state === 'paused') {
-    title = `${a.name} · PropLync Mini`;
+    title = `${a.name} · WebListo`;
     desc = 'Esta página no está disponible por ahora.';
   } else if (model.state === 'preview_private') {
-    title = 'Vista previa privada · PropLync Mini';
+    title = 'Vista previa privada · WebListo';
     desc = 'Esta vista previa solo la ve el dueño de la página.';
   } else if (svcPick) {
     const price = svcPick.price_kind === 'quote' || svcPick.price == null ? 'Precio a cotizar'

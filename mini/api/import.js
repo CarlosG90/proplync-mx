@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · paste import
+ * WebListo · paste import
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * The agent pastes their WhatsApp inventory on the landing page or in the panel,

@@ -1,4 +1,4 @@
-/* PropLync Mini · funnel events
+/* WebListo · funnel events
    ─────────────────────────────────────────────────────────────────
    WHY: to know where agents drop off (saw the page → built a preview → saved →
    paid) and whether buyers use the pages. Anonymous by design: a random id that

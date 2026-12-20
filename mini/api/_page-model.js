@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · what a public page shows (shared by api/page.js and api/panel.js)
+ * WebListo · what a public page shows (shared by api/page.js and api/panel.js)
  * -----------------------------------------------------------------------------
  * WHY A SEPARATE FILE
  * page.js reads the p.html template when it loads, which only its own function

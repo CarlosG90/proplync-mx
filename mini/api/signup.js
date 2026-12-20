@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · signup (?action=status | create)
+ * WebListo · signup (?action=status | create)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * The front door of the Mini project (mini/index.html). "status" says whether

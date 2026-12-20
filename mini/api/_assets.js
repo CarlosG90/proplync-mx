@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · the owner's material (mini_assets, supabase/020)
+ * WebListo · the owner's material (mini_assets, supabase/020)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * Service businesses already have their offer as infographics and PDFs (what an

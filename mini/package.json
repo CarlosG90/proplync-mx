@@ -1,8 +1,8 @@
 {
-  "name": "proplync-mini",
+  "name": "weblisto",
   "private": true,
   "type": "module",
-  "description": "PropLync Mini: the self-serve 'all your properties in one link' product, deployed as its own Vercel project (Root Directory mini). PropLync code it uses is copied into api/_proplync by scripts/sync-mini-shared.mjs.",
+  "description": "WebListo (formerly PropLync Mini): the self-serve 'all your properties in one link' product, deployed as its own Vercel project (Root Directory mini). PropLync code it uses is copied into api/_proplync by scripts/sync-mini-shared.mjs.",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
     "@supabase/supabase-js": "^2.45.0",

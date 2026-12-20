@@ -1,4 +1,6 @@
-# PropLync Mini
+# WebListo (formerly PropLync Mini)
+
+Renamed to **WebListo** on 2026-12-20 (target domain weblisto.mx). The Vercel project is still `proplync-mini`; context for Claude is in `CLAUDE.md`.
 
 "Your business in one link." A self-serve page sold from social ads. It started with real-estate agents
 (paste your WhatsApp inventory, see your page, confirm your email, pay MXN 249 for 3 months, share one link)

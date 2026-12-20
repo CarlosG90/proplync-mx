@@ -12,7 +12,7 @@ __META__
 <link rel="stylesheet" href="/css/tokens.css">
 <!--
   WHY THIS PAGE EXISTS
-  The page a PropLync Mini customer shares: their card and up to 10 properties, each
+  The page a WebListo customer shares: their card and up to 10 properties, each
   with a "Me interesa" button that opens WhatsApp with the property named. It is
   white-label (the agent's name, logo, cover and colour; PropLync only in a small
   footer badge), because the agent is the brand the buyer is talking to.
@@ -487,16 +487,16 @@ __META__
       (PREVIEW ? '<div class="mp-ribbon"><div class="mp-wrap"><span>' + escapeHtml(t('Vista previa · aún no es pública', 'Preview · not public yet')) + '</span>' +
         '<a href="/panel">' + escapeHtml(t('Volver al panel', 'Back to panel')) + '</a></div></div>' : '') +
       '<div class="mp-wrap">' +
-      '<a class="mp-brand" href="' + escapeHtml(PREVIEW ? location.pathname + location.search : pageLink()) + '">' + markHTML('mp-mark') + '<b>' + escapeHtml(agency.name || 'PropLync Mini') + '</b></a>' +
+      '<a class="mp-brand" href="' + escapeHtml(PREVIEW ? location.pathname + location.search : pageLink()) + '">' + markHTML('mp-mark') + '<b>' + escapeHtml(agency.name || 'WebListo') + '</b></a>' +
       '<div class="mp-lang" role="group" aria-label="Language"><button id="es" type="button">ES</button><button id="en" type="button">EN</button></div>' +
       '</div></header>';
   }
   function footHTML() {
     var mail = LIVE ? mailHref(agency.public_email) : '';
-    return '<footer class="mp-foot-site"><div class="mp-wrap"><span>© ' + new Date().getFullYear() + ' ' + escapeHtml(agency.name || 'PropLync Mini') +
+    return '<footer class="mp-foot-site"><div class="mp-wrap"><span>© ' + new Date().getFullYear() + ' ' + escapeHtml(agency.name || 'WebListo') +
       (mail ? ' · <a class="mp-foot-mail" href="' + mail + '">' + escapeHtml(agency.public_email) + '</a>' : '') + '</span>' +
       '<a class="mp-made" href="/?ref=badge"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.2l12.4 6.4v9.2c0 7.4-5.3 11.9-12.4 14-7.1-2.1-12.4-6.6-12.4-14V8.6L16 2.2z" fill="#c9a96e"/><path d="M10.6 18.4L16 13.2l5.4 5.2" stroke="#0a1628" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-        escapeHtml(t('Hecho con PropLync Mini · Crea la tuya', 'Made with PropLync Mini · Make yours')) + '</a></div></footer>';
+        escapeHtml(t('Hecho con WebListo · Crea la tuya', 'Made with WebListo · Make yours')) + '</a></div></footer>';
   }
 
   /* Social profile → its link (a handle or the stored https URL; validated on save, migration 023). */
@@ -781,8 +781,8 @@ __META__
     html += '<p class="mp-bk-note">' + escapeHtml(t('Tu cita queda pendiente hasta que ' + (agency.name || 'el negocio') + ' la confirme.', 'Your appointment is pending until ' + (agency.name || 'the business') + ' confirms it.')) + '</p>';
     // Short privacy notice where the client's name and WhatsApp are collected: the business is the controller,
     // PropLync stores it on its behalf (mini/privacidad.html#clientes).
-    html += '<p class="mp-bk-note">' + escapeHtml(t((agency.name || 'El negocio') + ' recibe tu nombre, WhatsApp y comentario para atender tu cita; PropLync los guarda por su cuenta. ',
-      (agency.name || 'The business') + ' receives your name, WhatsApp and comment to handle your appointment; PropLync stores them on its behalf. ')) +
+    html += '<p class="mp-bk-note">' + escapeHtml(t((agency.name || 'El negocio') + ' recibe tu nombre, WhatsApp y comentario para atender tu cita; WebListo los guarda por su cuenta. ',
+      (agency.name || 'The business') + ' receives your name, WhatsApp and comment to handle your appointment; WebListo stores them on its behalf. ')) +
       '<a href="/privacidad#clientes" target="_blank" rel="noopener">' + escapeHtml(t('Aviso de privacidad', 'Privacy notice')) + '</a></p>';
     bkShell(html);
   }
@@ -933,7 +933,7 @@ __META__
       t('Solo la ve el dueño de la página, con su sesión iniciada. Cuando la página se publique, la verás en su link.', 'Only the page owner can see it, signed in. Once the page is published you will see it at its link.'),
       '<a class="mp-btn mp-btn-main" href="/panel?preview=1">' + escapeHtml(t('Soy el dueño · Entrar', 'I am the owner · Sign in')) + '</a>') + footHTML();
     else if (data.state === 'paused') html = barHTML() + offHTML(t('Página en pausa', 'Page paused'), nameHTML(agency.name), t('Esta página no está disponible por ahora. Si buscas a este asesor, escríbele directamente.', 'This page is not available right now. If you are looking for this agent, contact them directly.')) + footHTML();
-    else html = offHTML('PropLync Mini', escapeHtml(t('Página no encontrada', 'Page not found')), t('Esta página no existe o cambió de dirección. Revisa el link que te compartieron.', 'This page does not exist or has moved. Check the link you were sent.')) + footHTML();
+    else html = offHTML('WebListo', escapeHtml(t('Página no encontrada', 'Page not found')), t('Esta página no existe o cambió de dirección. Revisa el link que te compartieron.', 'This page does not exist or has moved. Check the link you were sent.')) + footHTML();
     root.innerHTML = html;
     var car = document.getElementById('mp-carousel'), dots = document.getElementById('mp-dots');
     if (car && dots) car.addEventListener('scroll', function () {

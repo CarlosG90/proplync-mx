@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · AI that fills the page for the owner (free tier)
+ * WebListo · AI that fills the page for the owner (free tier)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * Typing is what makes people quit a page builder. Three helpers, all on Groq's free tier, all returning a DRAFT

@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · business types (templates)
+ * WebListo · business types (templates)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * Mini started as "all your properties in one link" for real-estate agents. Any

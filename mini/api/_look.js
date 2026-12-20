@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · the page's look: a theme and which sections show (agencies.look, supabase/026)
+ * WebListo · the page's look: a theme and which sections show (agencies.look, supabase/026)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * Owners want the page to feel theirs without a designer. Three palettes that stay inside PropLync's family (navy

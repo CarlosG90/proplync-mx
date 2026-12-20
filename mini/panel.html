@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title data-es="Mi página · PropLync Mini" data-en="My page · PropLync Mini">Mi página · PropLync Mini</title>
+<title data-es="Mi página · WebListo" data-en="My page · WebListo">Mi página · WebListo</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <!--
   WHY THIS PAGE EXISTS
-  A PropLync Mini customer's whole account: sign in with an email code, see whether
+  A WebListo customer's whole account: sign in with an email code, see whether
   the page is live, pay or renew, share the link, edit up to 10 properties with
   photos, and edit the card buyers see. It replaces the PropLync dashboard for Mini
   customers, which is built for agencies (marketing, Reels, leads) and confused them.
@@ -35,6 +35,7 @@
   .pn-brand{display:flex;align-items:center;gap:9px;color:var(--on-ink);text-decoration:none;font-weight:600;font-size:.95rem}
   .pn-brand svg{width:26px;height:26px}
   .pn-brand em{font-style:normal;color:var(--gold)}
+  .pn-brand span{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.12rem;letter-spacing:-.01em}
   .pn-tools{display:flex;align-items:center;gap:8px}
   .pn-lang{display:flex;border:1px solid rgba(255,255,255,.16);border-radius:999px;overflow:hidden}
   .pn-lang button{background:none;border:0;color:var(--on-ink-dim);font:600 .66rem var(--mono);letter-spacing:.08em;padding:7px 10px;cursor:pointer}
@@ -205,9 +206,9 @@
 
 <header class="pn-bar">
   <div class="pn-wrap">
-    <a class="pn-brand" href="/" aria-label="PropLync Mini">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2.2l12.4 6.4v9.2c0 7.4-5.3 11.9-12.4 14-7.1-2.1-12.4-6.6-12.4-14V8.6L16 2.2z" fill="#c9a96e"/><path d="M10.6 18.4L16 13.2l5.4 5.2" stroke="#0a1628" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.6 23.4h10.8" stroke="#0a1628" stroke-width="2.3" stroke-linecap="round" opacity=".45"/></svg>
-      <span>PropLync <em>Mini</em></span>
+    <a class="pn-brand" href="/" aria-label="WebListo">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="wl-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcc28e"/><stop offset="1" stop-color="#b48d4f"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="8" fill="url(#wl-g)"/><path d="M6.5 12l4.25 10 4.25-7.5 4.25 7.5L26.5 7.5" stroke="#0a1628" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Web<em>Listo</em></span>
     </a>
     <div class="pn-tools">
       <div class="pn-lang" role="group" aria-label="Language">
@@ -243,7 +244,7 @@
     <!-- signed in, but no Mini page on this account -->
     <section class="pn-card pn-center" id="pn-none" hidden>
       <h1 data-es="Aún no tienes una página" data-en="You don't have a page yet">Aún no tienes una página</h1>
-      <p class="pn-sub" data-es="Este correo no tiene una página de PropLync Mini. Crea la tuya en minutos." data-en="This email has no PropLync Mini page. Make yours in minutes.">Este correo no tiene una página de PropLync Mini. Crea la tuya en minutos.</p>
+      <p class="pn-sub" data-es="Este correo no tiene una página de WebListo. Crea la tuya en minutos." data-en="This email has no WebListo page. Make yours in minutes.">Este correo no tiene una página de WebListo. Crea la tuya en minutos.</p>
       <div class="pn-row" style="justify-content:center"><a class="pn-btn pn-gold" href="/#app" data-es="Crear mi página" data-en="Create my page">Crear mi página</a></div>
     </section>
 
@@ -1614,7 +1615,7 @@
     g.fillStyle = '#f0ede8'; g.font = '500 34px "Hanken Grotesk", Arial, sans-serif';
     g.fillText(url.replace(/^https?:\/\//, ''), W / 2, by + box + 150);
     g.fillStyle = 'rgba(240,237,232,.45)'; g.font = '500 26px "Hanken Grotesk", Arial, sans-serif';
-    g.fillText('PropLync Mini', W / 2, H - 70);
+    g.fillText('WebListo', W / 2, H - 70);
     c.toBlob(function (b) {
       var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'qr-' + ((S.agency && S.agency.slug) || 'mini') + '.png';
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);

@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · WhatsApp webhook (Meta WhatsApp Cloud API)
+ * WebListo · WhatsApp webhook (Meta WhatsApp Cloud API)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * A Mini customer's clients write to the business's WhatsApp number. Meta posts

@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · "Agendar cita" for clients (public)
+ * WebListo · "Agendar cita" for clients (public)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * The Mini page's "Agendar cita": a client sees the free days and times and asks

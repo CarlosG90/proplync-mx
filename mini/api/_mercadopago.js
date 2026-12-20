@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · Mercado Pago Checkout Pro: create a checkout, check a payment, activate once
+ * WebListo · Mercado Pago Checkout Pro: create a checkout, check a payment, activate once
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * Until now a customer paid by hand and an operator ran `scripts/mini.mjs activate`.
@@ -37,8 +37,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** What each product costs and buys. Prices live in plans.js; this only names them. */
 export const PRODUCTS = {
-  page: { amount: MINI_PRICE_MXN, days: MINI_PERIOD_DAYS, title: 'PropLync Mini · página por 3 meses' },
-  crm: { amount: CRM_PRICE_MXN, days: CRM_PERIOD_DAYS, title: 'PropLync Mini · lista de clientes por 1 mes' }
+  page: { amount: MINI_PRICE_MXN, days: MINI_PERIOD_DAYS, title: 'WebListo · página por 3 meses' },
+  crm: { amount: CRM_PRICE_MXN, days: CRM_PERIOD_DAYS, title: 'WebListo · lista de clientes por 1 mes' }
 };
 
 /** "mini:<agency uuid>:<product>": the only link between a payment and a page. Pure. */
@@ -69,7 +69,7 @@ export function buildPreference({ agency, product, email, site }) {
     },
     auto_return: 'approved',
     notification_url: `${site}/api/pay`,
-    statement_descriptor: 'PROPLYNC',
+    statement_descriptor: 'WEBLISTO',
     metadata: { slug: agency.slug, product }
   };
 }
