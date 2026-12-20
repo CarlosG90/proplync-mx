@@ -647,7 +647,7 @@
   var TYPE = null;        // a key of TYPES once chosen
   var svcs = [];          // [{ title_es, title_en, on }]
   var TIPO = { inmobiliaria: 'real_estate', 'bienes-raices': 'real_estate', profesional: 'professional', profesionistas: 'professional',
-               oficios: 'trades', hogar: 'trades', belleza: 'beauty', bienestar: 'beauty', servicios: 'general', otro: 'general' };
+               oficios: 'trades', hogar: 'trades', belleza: 'beauty', bienestar: 'beauty', comercio: 'commerce', comercios: 'commerce', pymes: 'commerce', negocio: 'commerce', servicios: 'general', otro: 'general' };
   function pair(p) { return document.documentElement.lang === 'en' ? p[1] : p[0]; }
   function isRE() { return TYPE === 'real_estate'; }
   /* Set a bilingual element: its data-es/data-en (so i18n.js keeps it on a language switch) and its current text. */
@@ -673,7 +673,10 @@
       'What you do, what you charge and where you work, on one page. Clients message you on WhatsApp with the service they need.'],
     beauty: ['WebListo · para belleza y bienestar', 'WebListo · for beauty and wellness', 'Un link. <em>Todos</em> tus servicios.', 'One link. <em>All</em> your services.',
       'Tu menú de servicios con precios y duración, en una página con tu marca. Tus clientas agendan por WhatsApp desde el servicio que quieren.',
-      'Your service menu with prices and duration, on one branded page. Clients book on WhatsApp from the service they want.']
+      'Your service menu with prices and duration, on one branded page. Clients book on WhatsApp from the service they want.'],
+    commerce: ['WebListo · para comercios y pymes', 'WebListo · for shops and small businesses', 'Un link. <em>Todo</em> tu catálogo.', 'One link. <em>Your whole</em> catalog.',
+      'Tus productos, tus precios y tus promociones en una página con tu marca. Tus clientes te hacen el pedido por WhatsApp desde lo que quieren comprar.',
+      'Your products, prices and deals on one branded page. Customers order on WhatsApp straight from what they want to buy.']
   };
   function renderHero() {
     var h = HERO[TYPE] || HERO.any;
@@ -682,9 +685,10 @@
     else { $('hero-n1').textContent = '20'; setBi($('hero-s1'), 'servicios con precio y descripción', 'services with price and description'); setBi($('hero-n2'), '3 min', '3 min'); setBi($('hero-s2'), 'para tener tu página lista', 'to have your page ready'); }
   }
   function renderTypes() {
+    // "Otro" spans the row only when it would otherwise sit alone in the 2-column grid.
     $('mn-types').innerHTML = MINI_TYPES.KEYS.map(function (k) {
       var ty = TYPES[k];
-      return '<button type="button" role="radio" data-type="' + k + '" aria-checked="' + (TYPE === k) + '"' + (k === 'general' ? ' class="wide"' : '') + '>' +
+      return '<button type="button" role="radio" data-type="' + k + '" aria-checked="' + (TYPE === k) + '"' + (k === 'general' && MINI_TYPES.KEYS.length % 2 ? ' class="wide"' : '') + '>' +
         '<b>' + escapeHtml(pair(ty.label)) + '</b><small>' + escapeHtml(pair(ty.hint)) + '</small></button>';
     }).join('');
   }
@@ -805,6 +809,7 @@
   var DEMO_SVC = { professional: ['Lic. Andrea Ruiz', [['Consulta inicial', 'MXN $500'], ['Trámite o gestión', 'A cotizar'], ['Asesoría', 'Desde MXN $1,200']]],
                    trades: ['Plomería Hernández', [['Visita y diagnóstico', 'MXN $250'], ['Reparación de fugas', 'Desde MXN $450'], ['Instalación de boiler', 'Desde MXN $1,800']]],
                    beauty: ['Estudio Valeria', [['Corte y peinado', 'Desde MXN $350'], ['Manicure y pedicure', 'MXN $480'], ['Masaje relajante · 60 min', 'MXN $650']]],
+                   commerce: ['Abarrotes La Esquina', [['Despensa básica', 'Desde MXN $350'], ['Envío a domicilio', 'MXN $40'], ['Caja de refrescos · mayoreo', 'MXN $210']]],
                    general: ['Ana López · Fotografía', [['Sesión de retrato', 'MXN $1,500'], ['Boda completa', 'Desde MXN $12,000'], ['Evento por hora', 'MXN $900']]] };
   function renderDemo() {
     // No type yet: the generic hero, so the generic example (a photographer). Real estate keeps the houses.

@@ -1,7 +1,7 @@
 # WebListo (this folder, `mini/`) — project context for Claude
 
 **WebListo** (formerly "PropLync Mini") is its own product: a one-link web page for **any service business**
-in Mexico (real estate, professionals, trades, beauty, other). The owner signs up with an email code, fills
+in Mexico (real estate, professionals, trades, beauty, shops and small businesses, other). The owner signs up with an email code, fills
 the page in minutes (AI can paste a price list, write and translate), previews it, pays, and shares
 `/<slug>`. Clients contact the owner on WhatsApp, book appointments and land in a small CRM ("Clientes").
 

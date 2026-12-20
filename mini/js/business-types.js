@@ -114,6 +114,32 @@
       ],
       botFaq: ['¿Cómo agendo una cita?', '¿Cuál es su horario?', '¿Qué formas de pago aceptan?', '¿Tienen estacionamiento?']
     },
+    /* Shops and small businesses: they sell products more than hours of work, so the
+       wording is about a catalog and orders, and the case CRM follows an order. As in
+       every template, cases[i] goes with services[i] (_cases.js stagesFor). */
+    commerce: {
+      key: 'commerce',
+      label: ['Comercios y pymes', 'Shops and small businesses'],
+      hint: ['Tienda, restaurante, distribuidora, pequeña empresa', 'Store, restaurant, distributor, small company'],
+      eyebrow: ['Productos y servicios', 'Products and services'],
+      hasListings: false,
+      greeting: ['Hola, vi tu página y quiero hacer un pedido.', 'Hi, I saw your page and would like to place an order.'],
+      services: [
+        s('Catálogo de productos', 'Product catalog', 'from'),
+        s('Pedidos por WhatsApp', 'Orders on WhatsApp'),
+        s('Envío a domicilio', 'Home delivery', 'from'),
+        s('Ventas de mayoreo', 'Wholesale'),
+        s('Promociones del mes', 'Monthly deals')
+      ],
+      cases: [
+        c('Venta', ['Pedido recibido', 'Confirmado', 'Pagado', 'Entregado']),
+        c('Pedido', ['Recibido', 'Confirmado', 'Preparando', 'Enviado o entregado', 'Pagado']),
+        c('Envío', ['Pedido listo', 'En camino', 'Entregado', 'Pagado']),
+        c('Cotización de mayoreo', ['Solicitud', 'Cotización enviada', 'Anticipo', 'Entregado', 'Pagado']),
+        c('Promoción', ['Interesado', 'Apartado', 'Pagado', 'Entregado'])
+      ],
+      botFaq: ['¿Cuál es su horario?', '¿Hacen envíos a domicilio? ¿A qué zonas?', '¿Qué formas de pago aceptan?', '¿Venden por mayoreo? ¿Dan factura?']
+    },
     general: {
       key: 'general',
       label: ['Otro servicio', 'Other service'],
@@ -129,7 +155,7 @@
     }
   };
 
-  var KEYS = ['real_estate', 'professional', 'trades', 'beauty', 'general'];
+  var KEYS = ['real_estate', 'professional', 'trades', 'beauty', 'commerce', 'general'];
   /** The template for a stored business_type; anything unknown is `general`, except a missing one (old rows) which is real estate. */
   function typeFor(key) {
     if (key == null || key === '') return TYPES.real_estate;

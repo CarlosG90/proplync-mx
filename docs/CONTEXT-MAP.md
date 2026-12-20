@@ -55,7 +55,7 @@ PropLync Mini (self-serve "all your properties in one link"; its OWN Vercel proj
   pages   mini/index.html (landing + paste → preview → email code → saved unpaid), mini/panel.html (account: status,
           pay/renew, link+QR, services, properties, card), mini/p.html (public page /:slug, rendered by mini/api/page.js), legal drafts
   types   any service business (supabase/019): agencies.business_type picks a template in mini/js/business-types.js
-          (real_estate | professional | trades | beauty | general: labels, suggested services, case types + stages);
+          (real_estate | professional | trades | beauty | commerce | general: labels, suggested services, case types + stages);
           the catalog is mini_services (mini/api/_services.js, panel.js ?resource=services); listings only for real_estate
   bot     WhatsApp assistant: mini_bot + mini_bot_messages (supabase/021); brain mini/api/_bot.js (Groq free tier, JSON,
           rules from .claude/skills/whatsapp-ai-agent); webhook mini/api/whatsapp.js (Meta Cloud API, signed, reply-only,

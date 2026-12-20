@@ -5,7 +5,7 @@ Renamed to **WebListo** on 2026-12-20 (domain https://weblisto.app since 2026-12
 "Your business in one link." A self-serve page sold from social ads. It started with real-estate agents
 (paste your WhatsApp inventory, see your page, confirm your email, pay MXN 249 for 3 months, share one link)
 and now serves anyone who sells services: `agencies.business_type` picks a template from `js/business-types.js`
-(real estate, professional services, trades, beauty, or general), and the page shows a services catalog
+(real estate, professional services, trades, beauty, shops and small businesses, or general), and the page shows a services catalog
 (`mini_services`, migration 019) with or without properties.
 
 It runs as **its own Vercel project** (Root Directory `mini`), so it has its own domain, deploys and
