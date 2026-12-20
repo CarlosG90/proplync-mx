@@ -192,6 +192,13 @@
     .mn-tiers{grid-template-columns:repeat(2,1fr)}
     .mn-pv-grid{grid-template-columns:repeat(2,1fr)}
   }
+  /* WHY: at 390 px the "Ya tengo página" button pushed the ES/EN switch off screen; phones get the short label. */
+  .nav-login .nl-short{display:none}
+  @media (max-width:430px){
+    .nav-login .nl-long{display:none}
+    .nav-login .nl-short{display:inline}
+    .navtools .nav-login{padding:7px 12px !important}
+  }
   @media (max-width:560px){
     .mn-hero{padding:var(--sp-12) 0 var(--sp-10)}
     .mn-card{padding:var(--sp-5)}
@@ -212,7 +219,7 @@
       <span class="wordmark">PropLync<span class="accent">.mx</span></span>
     </a>
     <div class="navtools">
-      <a class="btn btn-ghost" href="/login" style="font-size:.78rem;padding:8px 14px" data-es="Ya tengo página" data-en="I have a page">Ya tengo página</a>
+      <a class="btn btn-ghost nav-login" href="/login" style="font-size:.78rem;padding:8px 14px"><span class="nl-long" data-es="Ya tengo página" data-en="I have a page">Ya tengo página</span><span class="nl-short" data-es="Entrar" data-en="Sign in">Entrar</span></a>
       <div class="lang" role="group" aria-label="Language">
         <button id="es" class="on" onclick="setLang('es')">ES</button>
         <button id="en" onclick="setLang('en')">EN</button>
