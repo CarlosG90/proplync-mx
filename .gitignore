@@ -7,3 +7,12 @@ node_modules/
 .gstack/
 even-terminal-*.log
 supabase/.temp/
+
+# Private business documents: kept local, never pushed (the repo is public)
+AGENT-COMMUNICATION-PLAN.md
+BUSINESS-MODEL.md
+BUSINESS-PLAN.md
+LANDING-PAGES-PLAN.md
+MODELO-DE-NEGOCIO-Y-TECNOLOGIA.md
+# Old nested clone of this repo
+/proplync-mx/
