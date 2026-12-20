@@ -5,6 +5,7 @@ section{padding:0}
 .lg-bar a{display:flex;align-items:center;gap:9px;max-width:760px;margin:0 auto;height:58px;padding:0 var(--gutter);color:var(--on-ink);text-decoration:none;font-weight:600}
 .lg-bar svg{width:26px;height:26px}
 .lg-bar em{font-style:normal;color:var(--gold)}
+.lg-bar span{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:1.12rem;letter-spacing:-.01em}
 .lg-wrap{max-width:760px;margin:0 auto;padding:28px var(--gutter) 64px}
 .lg-draft{background:rgba(201,169,110,.18);border:1px solid rgba(201,169,110,.5);border-radius:12px;padding:12px 14px;font-size:.84rem;color:#6b4e16;margin-bottom:22px}
 .lg-wrap h1{font-family:var(--display);font-weight:300;font-size:clamp(1.8rem,6vw,2.4rem);margin:0 0 6px}

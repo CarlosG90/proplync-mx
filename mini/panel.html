@@ -35,6 +35,7 @@
   .pn-brand{display:flex;align-items:center;gap:9px;color:var(--on-ink);text-decoration:none;font-weight:600;font-size:.95rem}
   .pn-brand svg{width:26px;height:26px}
   .pn-brand em{font-style:normal;color:var(--gold)}
+  .pn-brand span{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:1.12rem;letter-spacing:-.01em}
   .pn-tools{display:flex;align-items:center;gap:8px}
   .pn-lang{display:flex;border:1px solid rgba(255,255,255,.16);border-radius:999px;overflow:hidden}
   .pn-lang button{background:none;border:0;color:var(--on-ink-dim);font:600 .66rem var(--mono);letter-spacing:.08em;padding:7px 10px;cursor:pointer}
@@ -206,7 +207,7 @@
 <header class="pn-bar">
   <div class="pn-wrap">
     <a class="pn-brand" href="/" aria-label="WebListo">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="#c9a96e"/><path d="M9.5 16.6l4.6 4.6 8.4-9.4" stroke="#0a1628" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="wl-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcc28e"/><stop offset="1" stop-color="#b48d4f"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="8" fill="url(#wl-g)"/><path d="M6.5 12l4.25 10 4.25-7.5 4.25 7.5L26.5 7.5" stroke="#0a1628" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Web<em>Listo</em></span>
     </a>
     <div class="pn-tools">

@@ -37,7 +37,8 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
 ## Brand
 
 - Name: **WebListo** (one word, capital W and L). Wordmark: "Web" in light text + "Listo" in gold.
-- Mark: gold rounded tile with a navy check (`favicon.svg`). Colors: navy `#0a1628`, gold `#c9a96e`.
+- Mark: gold rounded tile (gradient `#dcc28e`→`#b48d4f`) with a navy "W" whose last stroke rises into a check (`favicon.svg`).
+  Wordmark in Fraunces (serif). Exports for social profiles in `img/brand/`. Colors: navy `#0a1628`, gold `#c9a96e`.
 - Spanish first, tutear, professional (no flattery). Phone width 390 px is the main viewport.
 
 ## Launch state (2026-12-20)
