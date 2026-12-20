@@ -449,7 +449,7 @@
           <label><span data-es="Profesión o cargo" data-en="Profession or title">Profesión o cargo</span> <small data-es="Aparece bajo tu nombre. Ej.: Valuador certificado" data-en="Shown under your name. E.g. Certified appraiser">Aparece bajo tu nombre. Ej.: Valuador certificado</small><input class="pn-in" id="c-prof" maxlength="80"></label>
           <label><span data-es="Tipo de negocio" data-en="Type of business">Tipo de negocio</span> <small data-es="Cambia los textos de tu página y los servicios que te sugerimos." data-en="Changes your page's wording and the services we suggest.">Cambia los textos de tu página y los servicios que te sugerimos.</small><select class="pn-in" id="c-type"></select></label>
           <div class="pn-grid2">
-            <label><span>WhatsApp</span><input class="pn-in" id="c-wa" inputmode="tel" placeholder="+52 998 123 4567"></label>
+            <label><span>WhatsApp</span><input class="pn-in" id="c-wa" inputmode="tel" autocomplete="tel-national" placeholder="998 123 4567"></label>
             <label><span data-es="Teléfono" data-en="Phone">Teléfono</span><input class="pn-in" id="c-phone" inputmode="tel"></label>
           </div>
           <label><span data-es="Correo público" data-en="Public email">Correo público</span><input class="pn-in" id="c-email" type="email"></label>
@@ -691,6 +691,7 @@
 <script src="/js/supabase-client.js"></script>
 <script src="/js/pay-config.js"></script>
 <script src="/js/track.js"></script>
+<script src="/js/phone.js?v=2026-12-21"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
 <script src="/js/setup-checklist.js"></script>
 <script>
@@ -701,6 +702,8 @@
   function type() { return MINI_TYPES.typeFor(S.agency && S.agency.business_type); }
   function pair(p) { return isEn() ? p[1] : p[0]; }
   function $(id) { return document.getElementById(id); }
+  // Country picker on the WhatsApp field (js/phone.js); see index.html for why.
+  var waField = WL_PHONE.mount($('c-wa'));
   function isEn() { return document.documentElement.lang === 'en'; }
   function t(es, en) { return isEn() ? en : es; }
   function msg(el, text, kind) { el.textContent = text || ''; el.className = 'pn-msg' + (kind ? ' ' + kind : ''); }
@@ -716,7 +719,7 @@
     unauthorized: ['Tu sesión terminó. Vuelve a entrar.', 'Your session ended. Sign in again.'],
     listing_limit_reached: ['Ya tienes el máximo de propiedades de tu plan (10). Elimina una para agregar otra.', 'You already have the most properties your plan allows (10). Delete one to add another.'],
     missing_operation: ['Elige venta o renta.', 'Choose sale or rent.'],
-    invalid_whatsapp_number: ['Revisa tu WhatsApp: solo números, espacios y +.', 'Check your WhatsApp: digits, spaces and + only.'],
+    invalid_whatsapp_number: ['Revisa tu WhatsApp: elige tu país y escribe tu número.', 'Check your WhatsApp: pick your country and type your number.'],
     invalid_phone: ['Revisa el teléfono.', 'Check the phone number.'],
     invalid_public_email: ['Revisa el correo público.', 'Check the public email.'],
     invalid_theme: ['Elige uno de los colores de la lista.', 'Pick one of the colours in the list.'],
@@ -1907,7 +1910,7 @@
   /* ---------- the agent's card ---------- */
   function fillCard() {
     var a = S.agency || {};
-    $('c-name').value = a.name || ''; $('c-wa').value = a.whatsapp_number || ''; $('c-phone').value = a.phone || '';
+    $('c-name').value = a.name || ''; waField.set(a.whatsapp_number); $('c-phone').value = a.phone || '';
     $('c-email').value = a.public_email || ''; $('c-bio').value = a.bio || ''; $('c-address').value = a.address || '';
     $('c-maps').value = a.maps_url || '';
     $('c-prof').value = a.profession || ''; $('c-ig').value = a.instagram || ''; $('c-fb').value = a.facebook || '';
@@ -1948,7 +1951,7 @@
     var name = $('c-name').value.trim();
     if (!name) { msg($('c-msg'), t('Escribe tu nombre.', 'Enter your name.'), 'err'); return; }
     var body = {
-      name: name, whatsapp_number: $('c-wa').value.trim() || null, phone: $('c-phone').value.trim() || null,
+      name: name, whatsapp_number: waField.value() || null, phone: $('c-phone').value.trim() || null,
       public_email: $('c-email').value.trim() || null, bio: $('c-bio').value.trim() || null, address: $('c-address').value.trim() || null,
       maps_url: $('c-maps').value.trim() || null,
       business_type: $('c-type').value,

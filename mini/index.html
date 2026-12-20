@@ -468,8 +468,8 @@
       <div class="mn-prop-grid">
         <label class="wide"><span data-es="Tu nombre o el de tu negocio" data-en="Your name or your business's">Tu nombre o el de tu negocio</span>
           <input class="mn-in" id="mn-name" maxlength="120" autocomplete="organization" placeholder="Nadia Domínguez · Asesora inmobiliaria"></label>
-        <label class="wide"><span data-es="Tu WhatsApp, con lada" data-en="Your WhatsApp, with country code">Tu WhatsApp, con lada</span>
-          <input class="mn-in" id="mn-wa" type="tel" maxlength="25" autocomplete="tel" placeholder="+52 998 123 4567"></label>
+        <label class="wide"><span data-es="Tu WhatsApp" data-en="Your WhatsApp">Tu WhatsApp</span>
+          <input class="mn-in" id="mn-wa" type="tel" maxlength="25" autocomplete="tel-national" placeholder="998 123 4567"></label>
         <label class="wide" id="mn-addr-wrap" hidden><span data-es="¿Quieres mostrar la dirección de tu negocio? (opcional)" data-en="Do you want to show your business address? (optional)">¿Quieres mostrar la dirección de tu negocio? (opcional)</span>
           <input class="mn-in" id="mn-addr" maxlength="200" autocomplete="street-address" placeholder="Déjalo vacío si atiendes a domicilio o en línea"></label>
       </div>
@@ -639,6 +639,7 @@
 <script src="/js/i18n.js"></script>
 <script src="/js/supabase-client.js"></script>
 <script src="/js/track.js"></script>
+<script src="/js/phone.js?v=2026-12-21"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
 <script>
 (function () {
@@ -647,6 +648,10 @@
   var MAX_PHOTOS = 6;    // per property, here; the dashboard allows the plan's 10
   var PHOTO_PX = 1600;   // longest side after downscaling: enough for a phone screen, small enough to upload on 4G
   function $(id) { return document.getElementById(id); }
+  // The WhatsApp field gets a country picker (js/phone.js): owners type the number as they share it and
+  // we save it with its country code, so wa.me never reads the first digits as a country.
+  var waField = WL_PHONE.mount($('mn-wa'));
+  function waOk() { var n = waField.value().replace(/[^0-9]/g, ''); return n.length >= 8 && n.length <= 15; }
   function t(es, en) { return document.documentElement.lang === 'en' ? en : es; }
   function msg(el, text, kind) { el.textContent = text || ''; el.classList.toggle('err', kind === 'err'); el.classList.toggle('ok', kind === 'ok'); }
   function setStep(id) {
@@ -1139,7 +1144,7 @@
   function reviewProblem() {
     if (!isRE()) {
       if (!$('mn-name').value.trim()) return t('Escribe tu nombre o el de tu negocio.', 'Write your name or your business\'s.');
-      if (!/^[0-9+()\-\s]{6,25}$/.test($('mn-wa').value.trim())) return t('Revisa tu WhatsApp: solo números, con lada.', 'Check your WhatsApp: numbers only, with country code.');
+      if (!waOk()) return t('Revisa tu WhatsApp: elige tu país y escribe tu número.', 'Check your WhatsApp: pick your country and type your number.');
       return '';
     }
     var chosen = chosenProps();
@@ -1149,7 +1154,7 @@
       if (!chosen[i].currency) return t('Elige la moneda de cada precio (MXN o USD).', 'Pick the currency of each price (MXN or USD).');
     }
     if (!$('mn-name').value.trim()) return t('Escribe tu nombre o el de tu inmobiliaria.', 'Write your name or your agency\'s.');
-    if (!/^[0-9+()\-\s]{6,25}$/.test($('mn-wa').value.trim())) return t('Revisa tu WhatsApp: solo números, con lada.', 'Check your WhatsApp: numbers only, with country code.');
+    if (!waOk()) return t('Revisa tu WhatsApp: elige tu país y escribe tu número.', 'Check your WhatsApp: pick your country and type your number.');
     return '';
   }
 
@@ -1257,7 +1262,7 @@
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           agencyName: $('mn-name').value.trim(),
-          whatsapp_number: $('mn-wa').value.trim(),
+          whatsapp_number: waField.value(),
           business_type: TYPE,
           services: isRE() ? [] : chosenSvcs().map(function (x) { return { title_es: x.title_es, title_en: x.title_en, price: x.price, price_kind: x.price_kind, currency: x.currency, description_es: x.description_es }; }),
           address: isRE() ? undefined : ($('mn-addr').value.trim() || undefined),

@@ -418,6 +418,9 @@ __META__
   function pageLink(p) { return location.origin + '/' + encodeURIComponent(agency.slug || '') + (p ? '?p=' + encodeURIComponent(p.public_id) : ''); }
   function waLink(text) {
     var n = digits(agency.whatsapp_number);
+    // Saved before the country picker without a code: 10 digits is a Mexican number, and wa.me would
+    // otherwise read its first digits as a country ("238 …" became Cape Verde).
+    if (n.length === 10 && String(agency.whatsapp_number).trim().charAt(0) !== '+') n = '52' + n;
     return n ? safeUrl('https://wa.me/' + n + '?text=' + encodeURIComponent(text)) : '';
   }
   function interestText(p) {
