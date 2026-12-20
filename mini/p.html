@@ -587,7 +587,7 @@ __META__
         '<div class="mp-qr-cap">' + escapeHtml(t('Escanea para abrir esta página', 'Scan to open this page')) + '</div>' : '') +
       '<div class="mp-signature">' + escapeHtml(agency.name || '') + '</div>' +
 
-      '<a class="mp-cta-g mp-gold" href="/?ref=badge&tipo=' + encodeURIComponent(type().key === 'real_estate' ? 'inmobiliaria' : type().key === 'professional' ? 'profesional' : type().key === 'trades' ? 'oficios' : type().key === 'beauty' ? 'belleza' : 'otro') + '">' +
+      '<a class="mp-cta-g mp-gold" href="/?ref=badge&tipo=' + encodeURIComponent(type().key === 'real_estate' ? 'inmobiliaria' : type().key === 'professional' ? 'profesional' : type().key === 'trades' ? 'oficios' : type().key === 'beauty' ? 'belleza' : type().key === 'commerce' ? 'comercio' : 'otro') + '">' +
         escapeHtml(t('Quiero una página así', 'I want a page like this')) + '</a>' +
       '</div></section>';
   }

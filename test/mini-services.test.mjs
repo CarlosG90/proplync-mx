@@ -14,7 +14,8 @@ const { BUSINESS_TYPE_KEYS: FIELD_KEYS, validateAgencyFields } = await import('.
 const { handleMiniSignup, miniServiceFields } = await import('../api/onboard.js');
 
 const TEMPLATE = readFileSync(new URL('../mini/p.html', import.meta.url), 'utf8');
-const SQL = readFileSync(new URL('../supabase/019_business_pages.sql', import.meta.url), 'utf8');
+// The latest migration that redefines agencies_business_type_check (019 made it, 029 added commerce).
+const SQL = readFileSync(new URL('../supabase/029_business_type_commerce.sql', import.meta.url), 'utf8');
 const FUTURE = new Date(Date.now() + 30 * 864e5).toISOString();
 const agency = (over = {}) => ({
   id: 'a1', name: 'Gestoria Ejemplo', slug: 'gestoria', plan: 'mini', plan_expires_at: FUTURE, whatsapp_number: '+52 238 000 0000',
@@ -43,17 +44,20 @@ test('every template is bilingual and every case type has at least two stages', 
     for (const c of ty.cases) assert.ok(c.name && c.stages.length >= 2, `${k}: ${c.name}`);
   }
   assert.equal(BUSINESS_TYPES.real_estate.services.length, 8, 'the eight services of the first customer');
+  assert.equal(BUSINESS_TYPE_KEYS.at(-1), 'general', '"Otro" stays last (the wide button in the picker)');
 });
 
 test('typeFor: an old row with no type is real estate; an unknown type falls back to general', () => {
   assert.equal(typeFor(null).key, 'real_estate');
   assert.equal(typeFor('').key, 'real_estate');
   assert.equal(typeFor('beauty').key, 'beauty');
+  assert.equal(typeFor('commerce').key, 'commerce');
   assert.equal(typeFor('circus').key, 'general');
 });
 
 test('the agency card accepts only a known business type', () => {
   assert.equal(validateAgencyFields({ business_type: 'trades' }).business_type, 'trades');
+  assert.equal(validateAgencyFields({ business_type: 'commerce' }).business_type, 'commerce');
   assert.throws(() => validateAgencyFields({ business_type: 'circus' }), /invalid_business_type/);
   assert.throws(() => validateAgencyFields({ business_type: null }), /invalid_business_type/);
 });

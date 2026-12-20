@@ -28,6 +28,7 @@ test('stagesFor: the service\'s own steps, else its template twin\'s (Gael\'s 8 
   assert.deepEqual(stagesFor({ title_es: 'Planos', stages: ['A', 'B'] }, 'real_estate'), ['A', 'B']);
   assert.deepEqual(stagesFor({ title_es: 'Algo propio' }, 'real_estate'), GENERIC_STAGES);
   assert.deepEqual(stagesFor(null, 'trades'), GENERIC_STAGES);
+  assert.deepEqual(stagesFor({ title_es: 'Pedidos por WhatsApp' }, 'commerce'), ['Recibido', 'Confirmado', 'Preparando', 'Enviado o entregado', 'Pagado']);
 });
 
 test('cleanStages: 2 to 12 short, distinct steps', () => {

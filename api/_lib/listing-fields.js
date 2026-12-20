@@ -27,7 +27,7 @@ export const AGENCY_SELECT = 'id, name, slug, logo_url, cover_url, primary_color
 // The same closed list as the agencies_business_type_check constraint (019) and
 // the templates in mini/js/business-types.js. Written out because this file has
 // no imports; test/mini-services.test.mjs fails if the three disagree.
-export const BUSINESS_TYPE_KEYS = ['real_estate', 'professional', 'trades', 'beauty', 'general'];
+export const BUSINESS_TYPE_KEYS = ['real_estate', 'professional', 'trades', 'beauty', 'commerce', 'general'];
 
 export function pickAgencyWritable(body) {
   const out = {};
