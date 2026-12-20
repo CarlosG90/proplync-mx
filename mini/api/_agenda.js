@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · "Agendar cita": the owner's settings, the free times, one request
+ * WebListo · "Agendar cita": the owner's settings, the free times, one request
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * Clients book from the Mini page (mini/api/agenda.js); the owner approves in the

@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · the owner's client CRM ("Clientes"): jobs per service, fed by WhatsApp
+ * WebListo · the owner's client CRM ("Clientes"): jobs per service, fed by WhatsApp
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * The owner tracks each client and job by service: which step it's on, what was

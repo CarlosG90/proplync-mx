@@ -1,4 +1,4 @@
-/* PropLync Mini · how customers pay (Mercado Pago Checkout Pro when `mercadoPago` is on, else manual)
+/* WebListo · how customers pay (Mercado Pago Checkout Pro when `mercadoPago` is on, else manual)
    ─────────────────────────────────────────────────────────────────
    WHY A FILE OF ITS OWN: these are the only business details the panel shows
    that change without a code change in logic. Fill them in and redeploy.

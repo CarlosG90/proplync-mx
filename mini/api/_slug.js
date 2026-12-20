@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · the owner's page link (slug)
+ * WebListo · the owner's page link (slug)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * The link is generated from the name at signup ("estudio-valeria-2"). Owners print it on cards and QR codes,
@@ -13,7 +13,7 @@
  */
 export const RESERVED_SLUGS = new Set(['api', 'panel', 'privacidad', 'terminos', 'pago', 'pagina', 'mini', 'css', 'js', 'img', 'favicon',
   'index', 'login', 'signup', 'admin', 'www', 'agencia', 'propiedad', 'propiedades', 'invitacion', 'search', 'static', 'assets', 'legal',
-  'robots', 'sitemap', 'proplync', 'soporte', 'ayuda', 'help', 'app', 'null', 'undefined']);
+  'robots', 'sitemap', 'proplync', 'weblisto', 'soporte', 'ayuda', 'help', 'app', 'null', 'undefined']);
 
 /** What the owner typed → a clean slug, or { error }. Pure, for tests. */
 export function cleanSlug(input) {

@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · Mercado Pago webhook (payment notifications)
+ * WebListo · Mercado Pago webhook (payment notifications)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * When a customer pays on Mercado Pago's checkout (mini/api/panel.js ?action=checkout),

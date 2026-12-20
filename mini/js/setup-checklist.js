@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · "Tu página al X%": what is left to make the page look complete
+ * WebListo · "Tu página al X%": what is left to make the page look complete
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * A new page starts with a name, a WhatsApp and some services; the rest (logo, cover, a photo, a few words about

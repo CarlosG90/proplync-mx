@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · the owner's WhatsApp assistant: training, knowledge and one reply
+ * WebListo · the owner's WhatsApp assistant: training, knowledge and one reply
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * A Mini customer's clients write on WhatsApp at any hour. This writes the reply

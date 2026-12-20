@@ -1,0 +1,47 @@
+# WebListo (this folder, `mini/`) — project context for Claude
+
+**WebListo** (formerly "PropLync Mini") is its own product: a one-link web page for **any service business**
+in Mexico (real estate, professionals, trades, beauty, other). The owner signs up with an email code, fills
+the page in minutes (AI can paste a price list, write and translate), previews it, pays, and shares
+`/<slug>`. Clients contact the owner on WhatsApp, book appointments and land in a small CRM ("Clientes").
+
+**Work on WebListo stays in this folder.** PropLync.mx (the repo root: agencies SaaS, Scout, Concierge,
+search) is a separate product that is on hold. Don't edit root files for a WebListo task.
+
+## Which file is what
+
+| What | File |
+|---|---|
+| Landing (live at https://proplync-mini.vercel.app/, future weblisto.mx) | `index.html`: multi-business ("¿A qué te dedicas?"), hero per type in `HERO` |
+| Owner panel | `panel.html` + `api/panel.js` |
+| Public page `/:slug` | `p.html` rendered by `api/page.js` (model in `api/_page-model.js`) |
+| Sign-up | `api/signup.js` |
+| Payments (Mercado Pago Checkout Pro) | `api/_mercadopago.js`, webhook `api/pay.js`, switch `js/pay-config.js` |
+| Agenda, CRM, assets, look, AI, WhatsApp bot | `api/_agenda.js`, `_cases.js`, `_assets.js`, `_look.js`, `_ai.js`, `_bot.js` / `whatsapp.js` |
+| Business types (templates) | `js/business-types.js`, `api/_business-types.js` |
+| Legal | `privacidad.html`, `terminos.html` (still have `[CONFIRMAR]` blanks for the owner/lawyer) |
+
+**Not WebListo:** the root `mini.html` is the old real-estate-only `/mini` page of the PropLync app. Don't edit it.
+
+## How it runs
+
+- Vercel project `proplync-mini`, Root Directory `mini`, its own function budget (`api/*.js` here).
+- It shares PropLync's Supabase database, auth and storage. Agencies with `plan = 'mini'` are WebListo customers.
+- `api/_proplync/` is a **generated copy** of root `api/` files WebListo uses (plans, validation, signup, import).
+  Never edit it by hand; after changing root `api/`, run `node scripts/sync-mini-shared.mjs`
+  (`test/mini-shared.test.mjs` fails if the copy drifts). Internal names that say "proplync"
+  (`_proplync/`, `PROPLYNC_SITE_URL`, localStorage `proplync_lang`) are plumbing, not branding: keep them.
+- Tests: `npm test` at the repo root (`test/mini-*.test.mjs`).
+- Operator script: `node scripts/mini.mjs list | activate <slug> | login-link <email>`.
+
+## Brand
+
+- Name: **WebListo** (one word, capital W and L). Wordmark: "Web" in light text + "Listo" in gold.
+- Mark: gold rounded tile with a navy check (`favicon.svg`). Colors: navy `#0a1628`, gold `#c9a96e`.
+- Spanish first, tutear, professional (no flattery). Phone width 390 px is the main viewport.
+
+## Launch state (2026-12-20)
+
+- Domain weblisto.mx not bought yet; links still use proplync-mini.vercel.app (`MINI_SITE_URL` sets the public address).
+- Migration `supabase/028_mini_payments.sql` not applied; Mercado Pago env vars not set; `mercadoPago: false`.
+- Supabase Auth emails (sign-in code) are shared with PropLync and still say "PropLync".

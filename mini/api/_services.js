@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · the services catalog (mini_services, supabase/019)
+ * WebListo · the services catalog (mini_services, supabase/019)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * A Mini page now serves any business that sells services, not only properties.

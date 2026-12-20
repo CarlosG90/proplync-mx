@@ -214,7 +214,7 @@ test('preview address: the server sends an empty private shell, never the page',
   assert.doesNotMatch(res.body, /Nadia Secreta|Casa Escondida|\+52 998|n@x\.com/);
   assert.match(res.body, /"state":"preview_private"/);
   assert.match(res.body, /<meta name="robots" content="noindex">/);
-  assert.match(res.body, /<title>Vista previa privada · PropLync Mini<\/title>/);
+  assert.match(res.body, /<title>Vista previa privada · WebListo<\/title>/);
   assert.doesNotMatch(res.body, /og:image|rel="canonical"/);
   // a paid page drops ?vista and goes to its clean address
   const live = htmlRes();

@@ -1,5 +1,5 @@
 /**
- * PropLync Mini · the customer's panel API
+ * WebListo · the customer's panel API
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * mini/panel.html is where a Mini customer edits their page: their card, up to
