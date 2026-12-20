@@ -99,7 +99,8 @@ __META__
   .mp-kind{font-family:var(--display);font-style:italic;font-size:.95rem;color:var(--mp-accent-hi);margin-top:6px}
   .mp-diamond{width:7px;height:7px;background:var(--mp-accent);transform:rotate(45deg);margin:16px auto 0;opacity:.9}
   .mp-card-hero .mp-bio{margin:14px auto 0;font-size:.95rem;max-width:44ch}
-  .mp-rows{display:grid;gap:10px;margin-top:24px;text-align:left}
+  /* minmax(0,1fr): a grid column otherwise grows to its longest unbreakable text (a long email), pushing every row off a phone screen. */
+  .mp-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:24px;text-align:left}
   .mp-row{display:flex;align-items:center;gap:14px;background:#f4eee3;color:var(--ink);border-radius:16px;padding:12px 14px;text-decoration:none;
     box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 24px -18px rgba(0,0,0,.7);transition:transform .15s ease}
   .mp-row:active{transform:scale(.985)}
@@ -107,7 +108,7 @@ __META__
   .mp-row-ic svg{width:18px;height:18px}
   .mp-row-t{flex:1;min-width:0}
   .mp-row-t b{display:block;font:600 .78rem var(--body);letter-spacing:.16em;text-transform:uppercase}
-  .mp-row-t small{display:block;font-size:.8rem;color:#6b604f;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mp-row-t small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:.8rem;line-height:1.35;color:#6b604f;margin-top:2px;overflow:hidden;overflow-wrap:anywhere}
   .mp-row-go{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid #c9b48a;display:flex;align-items:center;justify-content:center;color:#7a5a1c;font-size:1rem;line-height:1}
   .mp-gold{background:linear-gradient(135deg,#efdcae 0%,#d6b878 38%,#b8924f 72%,#d9bd82 100%);color:#1d1608;
     box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 8px 20px -12px rgba(0,0,0,.6)}
