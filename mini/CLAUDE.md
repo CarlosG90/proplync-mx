@@ -12,7 +12,7 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
 
 | What | File |
 |---|---|
-| Landing (live at https://proplync-mini.vercel.app/, future weblisto.mx) | `index.html`: multi-business ("¿A qué te dedicas?"), hero per type in `HERO` |
+| Landing (live at https://weblisto.app) | `index.html`: multi-business ("¿A qué te dedicas?"), hero per type in `HERO` |
 | Owner panel | `panel.html` + `api/panel.js` |
 | Public page `/:slug` | `p.html` rendered by `api/page.js` (model in `api/_page-model.js`) |
 | Sign-up | `api/signup.js` |
@@ -25,7 +25,7 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
 
 ## How it runs
 
-- Vercel project `proplync-mini`, Root Directory `mini`, its own function budget (`api/*.js` here).
+- Vercel project `weblisto` (renamed from `proplync-mini` on 2026-12-20), Root Directory `mini`, its own function budget (`api/*.js` here).
 - It shares PropLync's Supabase database, auth and storage. Agencies with `plan = 'mini'` are WebListo customers.
 - `api/_proplync/` is a **generated copy** of root `api/` files WebListo uses (plans, validation, signup, import).
   Never edit it by hand; after changing root `api/`, run `node scripts/sync-mini-shared.mjs`
@@ -43,6 +43,10 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
 
 ## Launch state (2026-12-20)
 
-- Domain weblisto.mx not bought yet; links still use proplync-mini.vercel.app (`MINI_SITE_URL` sets the public address).
+- Domain **weblisto.app** (Vercel, team carlosg90s-projects, Vercel DNS) on project `weblisto`; `www` and the old
+  `proplync-mini.vercel.app` redirect to it (308, path kept; host rule in `vercel.json`). `MINI_SITE_URL=https://weblisto.app`.
+  weblisto.mx is not owned.
+- Email: `*@weblisto.app` is forwarded by ImprovMX (MX mx1/mx2.improvmx.com, SPF `include:spf.improvmx.com`,
+  DMARC `p=none`, all in Vercel DNS). Sending as @weblisto.app needs SMTP (Resend), not set up yet.
 - Migration `supabase/028_mini_payments.sql` not applied; Mercado Pago env vars not set; `mercadoPago: false`.
 - Supabase Auth emails (sign-in code) are shared with PropLync and still say "PropLync".

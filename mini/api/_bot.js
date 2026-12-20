@@ -267,7 +267,7 @@ export function botDefaults(row) {
  * published services, material and properties, and the training. `override`
  * lets the panel's test chat try unsaved training.
  */
-export async function loadBotContext(svc, agencyId, { siteUrl = process.env.MINI_SITE_URL || 'https://proplync-mini.vercel.app', override = null } = {}) {
+export async function loadBotContext(svc, agencyId, { siteUrl = process.env.MINI_SITE_URL || 'https://weblisto.app', override = null } = {}) {
   const [ag, bt, sv, as, ls] = await Promise.all([
     svc.from('agencies').select('id, name, slug, business_type, bio, address, phone, public_email, plan, plan_expires_at').eq('id', agencyId).maybeSingle(),
     svc.from('mini_bot').select(BOT_FIELDS).eq('agency_id', agencyId).maybeSingle(),
