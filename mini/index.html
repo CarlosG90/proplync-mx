@@ -266,7 +266,14 @@
   .mn-ex-card{display:block;text-decoration:none;color:inherit}
   .mn-ex-phone{border-radius:28px;padding:7px;background:#0a1628;box-shadow:0 18px 40px rgba(10,22,40,.22),0 0 0 1px rgba(201,169,110,.35);transition:transform .25s ease}
   .mn-ex-card:hover .mn-ex-phone{transform:translateY(-4px)}
-  .mn-ex-phone img{display:block;width:100%;height:auto;aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:22px;background:#111}
+  /* While a screenshot loads (lazy, so on a slow phone that can take seconds) the screen shows that page's own
+     colours with a soft moving sheen, not a black box that looks broken. --ex-a/--ex-b are set per page below. */
+  .mn-ex-phone img{display:block;width:100%;height:auto;aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:22px;
+    background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.16) 50%,transparent 70%) 0 0/250% 100%,
+               linear-gradient(180deg,var(--ex-a,#1d2a3f) 0 26%,var(--ex-b,#0a1628) 26%);
+    animation:mn-ex-sheen 1.6s linear 8}
+  @keyframes mn-ex-sheen{from{background-position:120% 0,0 0}to{background-position:-120% 0,0 0}}
+  @media (prefers-reduced-motion:reduce){.mn-ex-phone img{animation:none}}
   .mn-ex-meta{margin-top:var(--sp-4);text-align:center}
   .mn-ex-meta b{display:block;font-family:var(--display);font-weight:500;font-size:var(--text-lg);color:var(--ink)}
   .mn-ex-meta small{display:block;margin-top:2px;font-size:var(--text-sm);color:var(--on-sand-dim)}
@@ -563,11 +570,11 @@
     </div>
     <div class="mn-ex-grid">
       <a class="mn-ex-card" href="/raices-de-plata" target="_blank" rel="noopener">
-        <div class="mn-ex-phone"><img src="/img/examples/raices-de-plata.jpg" alt="Página de Raíces de Plata en WebListo" loading="lazy" width="390" height="700"></div>
+        <div class="mn-ex-phone"><img style="--ex-a:#ef8a74;--ex-b:#1c1c22" src="/img/examples/raices-de-plata.jpg" alt="Página de Raíces de Plata en WebListo" loading="lazy" width="390" height="700"></div>
         <div class="mn-ex-meta"><b>Raíces de Plata</b><small data-es="Joyería · Tehuacán" data-en="Jewelry · Tehuacán">Joyería · Tehuacán</small><span data-es="Ver página →" data-en="See page →">Ver página →</span></div>
       </a>
       <a class="mn-ex-card" href="/gael-inmobiliaria" target="_blank" rel="noopener">
-        <div class="mn-ex-phone"><img src="/img/examples/gael-inmobiliaria.jpg" alt="Página de Gael Inmobiliaria en WebListo" loading="lazy" width="390" height="700"></div>
+        <div class="mn-ex-phone"><img style="--ex-a:#1f5f6b;--ex-b:#0c1a2e" src="/img/examples/gael-inmobiliaria.jpg" alt="Página de Gael Inmobiliaria en WebListo" loading="lazy" width="390" height="700"></div>
         <div class="mn-ex-meta"><b>Gael Inmobiliaria</b><small data-es="Bienes raíces · Tehuacán" data-en="Real estate · Tehuacán">Bienes raíces · Tehuacán</small><span data-es="Ver página →" data-en="See page →">Ver página →</span></div>
       </a>
     </div>
