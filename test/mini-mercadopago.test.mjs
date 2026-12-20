@@ -207,6 +207,10 @@ test('webhook: an order Mercado Pago does not know (their "Simular notificación
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.ignored, 'order_not_found');
 
+  const r400 = fakeRes();
+  await payHook(hookReq(), r400, { env, enforceRateLimit: noLimit, fetchOrder: async () => { throw new Error('mercadopago_order_read_400'); } });
+  assert.equal(r400.statusCode, 200);
+
   const r2 = fakeRes();
   await payHook(hookReq(), r2, { env, enforceRateLimit: noLimit, fetchOrder: async () => { throw new Error('mercadopago_order_read_502'); } });
   assert.equal(r2.statusCode, 500);
