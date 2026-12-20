@@ -16,7 +16,7 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
 | Owner panel | `panel.html` + `api/panel.js` |
 | Public page `/:slug` | `p.html` rendered by `api/page.js` (model in `api/_page-model.js`) |
 | Sign-up | `api/signup.js` |
-| Payments (Mercado Pago Checkout Pro) | `api/_mercadopago.js`, webhook `api/pay.js`, switch `js/pay-config.js` |
+| Payments (Mercado Pago Checkout Pro, **Orders API**) | `api/_mercadopago.js`, webhook `api/pay.js` (event "Order"), switch `js/pay-config.js` |
 | Agenda, CRM, assets, look, AI, WhatsApp bot | `api/_agenda.js`, `_cases.js`, `_assets.js`, `_look.js`, `_ai.js`, `_bot.js` / `whatsapp.js` |
 | Business types (templates) | `js/business-types.js`, `api/_business-types.js` |
 | Legal | `privacidad.html`, `terminos.html` (still have `[CONFIRMAR]` blanks for the owner/lawyer) |
@@ -48,5 +48,8 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
   weblisto.mx is not owned.
 - Email: `*@weblisto.app` is forwarded by ImprovMX (MX mx1/mx2.improvmx.com, SPF `include:spf.improvmx.com`,
   DMARC `p=none`, all in Vercel DNS). Sending as @weblisto.app needs SMTP (Resend), not set up yet.
-- Migration `supabase/028_mini_payments.sql` not applied; Mercado Pago env vars not set; `mercadoPago: false`.
+- Mercado Pago: app **WebListo** (Application 8892847710720287, formerly "PropLync Mini"), Checkout Pro + **Orders API**
+  (not Preferences, which MP calls legacy). Webhook `https://weblisto.app/api/pay`, event "Order (Mercado Pago)" only,
+  in test and production. Each mode has its own token AND webhook secret: switch both together.
+- Migration `supabase/028_mini_payments.sql` (keyed by `mp_order_id`) not applied; Mercado Pago env vars not set; `mercadoPago: false`.
 - Supabase Auth emails (sign-in code) are shared with PropLync and still say "PropLync".

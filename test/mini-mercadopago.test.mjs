@@ -1,5 +1,5 @@
-// Mercado Pago Checkout Pro for Mini (mini/api/_mercadopago.js, mini/api/pay.js, panel.js ?action=checkout):
-// a payment is believed only after it is read back from Mercado Pago, must match plans.js, and activates once.
+// Mercado Pago Checkout Pro (Orders API) for WebListo (mini/api/_mercadopago.js, mini/api/pay.js, panel.js ?action=checkout):
+// an order is believed only after it is read back from Mercado Pago, must be fully paid at the plans.js price, and activates once.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
@@ -17,7 +17,7 @@ function fakeRes() {
 }
 const noLimit = async () => false;
 
-/* Just the Supabase calls applyPayment makes, with a unique index on mini_payments.mp_payment_id. */
+/* Just the Supabase calls applyOrder makes, with a unique index on mini_payments.mp_order_id. */
 function fakeSvc(seed) {
   const db = JSON.parse(JSON.stringify(seed));
   const calls = [];
@@ -27,7 +27,7 @@ function fakeSvc(seed) {
     const run = () => {
       calls.push([table, st.op]);
       if (st.op === 'insert') {
-        if (table === 'mini_payments' && db[table].some((r) => r.mp_payment_id === st.row.mp_payment_id)) return { error: { code: '23505' } };
+        if (table === 'mini_payments' && db[table].some((r) => r.mp_order_id === st.row.mp_order_id)) return { error: { code: '23505' } };
         (db[table] = db[table] || []).push({ ...st.row }); return { error: null };
       }
       if (st.op === 'update') { rows().forEach((r) => Object.assign(r, st.patch)); return { error: null }; }
@@ -50,21 +50,44 @@ const seed = () => ({
   listings: [{ agency_id: AG, status: 'draft' }, { agency_id: AG, status: 'published' }],
   mini_payments: [], events: []
 });
-const approved = (over = {}) => ({ id: 987, status: 'approved', currency_id: 'MXN', transaction_amount: 249, external_reference: `mini:${AG}:page`, live_mode: true, ...over });
+const OID = 'ORD01JQ4S4KY8HWQ6NA5PXB65B3D3';
+const paidOrder = (over = {}) => ({
+  id: OID, status: 'processed', status_detail: 'accredited', currency: 'MXN', total_amount: '249.00', total_paid_amount: '249.00',
+  external_reference: `mini_${AG}_page`, live_mode: true,
+  transactions: { payments: [{ id: 'PAY01JQ4S4KY8HWQ6NA5PXB65B3D4', status: 'processed', amount: '249.00', paid_amount: '249.00' }] }, ...over
+});
 
 test('reference: round-trips, and refuses anything that is not ours', () => {
   assert.deepEqual(mp.parseReference(mp.makeReference(AG, 'crm')), { agencyId: AG, product: 'crm' });
-  for (const bad of ['', 'mini:abc:page', `mini:${AG}:vip`, `other:${AG}:page`, `mini:${AG}:page:x`]) assert.equal(mp.parseReference(bad), null, bad);
+  assert.match(mp.makeReference(AG, 'page'), /^[A-Za-z0-9_-]{1,64}$/, 'Orders: max 64 chars, letters/digits/-/_');
+  for (const bad of ['', 'mini_abc_page', `mini_${AG}_vip`, `other_${AG}_page`, `mini_${AG}_page_x`, `mini:${AG}:page`]) assert.equal(mp.parseReference(bad), null, bad);
 });
 
-test('preference: price from plans.js, MXN, our reference, webhook and return URLs on our site', () => {
-  const p = mp.buildPreference({ agency: { id: AG, slug: 'qa' }, product: 'page', email: 'a@b.co', site: 'https://mini.example' });
-  assert.equal(p.items[0].unit_price, 249);
-  assert.equal(p.items[0].currency_id, 'MXN');
-  assert.equal(p.external_reference, `mini:${AG}:page`);
-  assert.equal(p.notification_url, 'https://mini.example/api/pay');
-  assert.equal(p.back_urls.success, 'https://mini.example/panel?mp=ok');
-  assert.equal(mp.buildPreference({ agency: { id: AG }, product: 'crm', site: 'x' }).items[0].unit_price, 149);
+test('order: Orders API body with the plans.js price as strings, our reference, payer email and return URLs on our site', () => {
+  const o = mp.buildOrder({ agency: { id: AG, slug: 'qa' }, product: 'page', email: 'a@b.co', site: 'https://mini.example' });
+  assert.equal(o.type, 'online');
+  assert.equal(o.processing_mode, 'manual');
+  assert.equal(o.total_amount, '249.00');
+  assert.equal(o.items[0].unit_price, '249.00');
+  assert.equal(o.items[0].quantity, 1);
+  assert.equal(o.external_reference, `mini_${AG}_page`);
+  assert.equal(o.payer.email, 'a@b.co');
+  assert.equal(o.config.online.success_url, 'https://mini.example/panel?mp=ok');
+  assert.equal(o.config.online.auto_return, 'approved');
+  assert.equal(mp.buildOrder({ agency: { id: AG }, product: 'crm', email: 'a@b.co', site: 'x' }).total_amount, '149.00');
+});
+
+test('createCheckout: POST /v1/orders with an idempotency key, returns checkout_url; no email or no URL → error', async () => {
+  let call = null;
+  const fetchImpl = async (url, init) => { call = { url, init }; return { ok: true, status: 201, json: async () => ({ id: OID, checkout_url: 'https://www.mercadopago.com.mx/checkout/v1/redirect?x=1' }) }; };
+  const out = await mp.createCheckout({ agency: { id: AG }, product: 'page', email: 'a@b.co', site: 'https://s', token: 'tok', fetchImpl });
+  assert.equal(call.url, 'https://api.mercadopago.com/v1/orders');
+  assert.ok(call.init.headers['x-idempotency-key']);
+  assert.equal(out.url, 'https://www.mercadopago.com.mx/checkout/v1/redirect?x=1');
+  assert.equal(out.orderId, OID);
+  await assert.rejects(mp.createCheckout({ agency: { id: AG }, product: 'page', email: '', site: 's', token: 't', fetchImpl }), /payer_email_missing/);
+  const bad = async () => ({ ok: false, status: 400, json: async () => ({ message: 'bad' }) });
+  await assert.rejects(mp.createCheckout({ agency: { id: AG }, product: 'page', email: 'a@b.co', site: 's', token: 't', fetchImpl: bad }), /mercadopago_order_400/);
 });
 
 test('signature: the HMAC Mercado Pago sends passes; a wrong secret, id or missing header fails', () => {
@@ -75,56 +98,66 @@ test('signature: the HMAC Mercado Pago sends passes; a wrong secret, id or missi
   assert.equal(mp.verifySignature({ signature, requestId: rid, dataId: '988', secret: SECRET }), false);
   assert.equal(mp.verifySignature({ signature, requestId: rid, dataId: '987', secret: 'other' }), false);
   assert.equal(mp.verifySignature({ signature: undefined, requestId: rid, dataId: '987', secret: SECRET }), false);
+  // Order ids are alphanumeric: Mercado Pago signs them in lower case.
+  const v2 = createHmac('sha256', SECRET).update(`id:${OID.toLowerCase()};request-id:${rid};ts:${ts};`).digest('hex');
+  assert.equal(mp.verifySignature({ signature: `ts=${ts},v1=${v2}`, requestId: rid, dataId: OID, secret: SECRET }), true);
 });
 
-test('checkPayment: only approved, MXN, the exact price and our reference', () => {
-  assert.equal(mp.checkPayment(approved()).ok, true);
-  assert.equal(mp.checkPayment(approved({ status: 'pending' })).reason, 'status_pending');
-  assert.equal(mp.checkPayment(approved({ currency_id: 'USD' })).reason, 'wrong_currency');
-  assert.equal(mp.checkPayment(approved({ transaction_amount: 1 })).reason, 'wrong_amount');
-  assert.equal(mp.checkPayment(approved({ external_reference: 'someone-else' })).reason, 'foreign_reference');
-  assert.equal(mp.checkPayment(approved({ external_reference: `mini:${AG}:crm`, transaction_amount: 149 })).product, 'crm');
+test('checkOrder: only processed, MXN, fully paid at the exact price, and our reference', () => {
+  assert.equal(mp.checkOrder(paidOrder()).ok, true);
+  assert.equal(mp.checkOrder(paidOrder({ status: 'action_required' })).reason, 'status_action_required');
+  assert.equal(mp.checkOrder(paidOrder({ currency: 'USD' })).reason, 'wrong_currency');
+  assert.equal(mp.checkOrder(paidOrder({ total_amount: '1.00', total_paid_amount: '1.00' })).reason, 'wrong_amount');
+  assert.equal(mp.checkOrder(paidOrder({ total_paid_amount: '100.00' })).reason, 'not_fully_paid');
+  assert.equal(mp.checkOrder(paidOrder({ external_reference: 'someone-else' })).reason, 'foreign_reference');
+  assert.equal(mp.checkOrder(paidOrder({ external_reference: `mini_${AG}_crm`, total_amount: '149.00', total_paid_amount: '149.00' })).product, 'crm');
+  // Without total_paid_amount, the processed payments are summed (a failed attempt does not count).
+  const noTotal = paidOrder({ total_paid_amount: undefined, transactions: { payments: [{ id: 'P1', status: 'failed', amount: '249.00' }, { id: 'P2', status: 'processed', paid_amount: '249.00' }] } });
+  assert.equal(mp.checkOrder(noTotal).ok, true);
 });
 
-test('applyPayment: activates the page 90 days, publishes drafts, and a repeat notification does nothing', async () => {
+test('applyOrder: activates the page 90 days, publishes drafts, and a repeat notification does nothing', async () => {
   const svc = fakeSvc(seed());
-  const pay = approved();
-  const out = await mp.applyPayment(svc, pay, mp.checkPayment(pay), NOW);
+  const order = paidOrder();
+  const out = await mp.applyOrder(svc, order, mp.checkOrder(order), NOW);
   assert.equal(out.applied, true);
   assert.equal(svc.db.agencies[0].plan_expires_at, '2027-03-11T12:00:00.000Z');
   assert.ok(svc.db.listings.every((l) => l.status === 'published'));
   assert.ok(svc.db.mini_payments[0].applied_at);
+  assert.equal(svc.db.mini_payments[0].mp_order_id, OID);
+  assert.equal(svc.db.mini_payments[0].mp_payment_id, 'PAY01JQ4S4KY8HWQ6NA5PXB65B3D4');
   assert.equal(svc.db.events[0].name, 'mini_activated');
-  const again = await mp.applyPayment(svc, pay, mp.checkPayment(pay), NOW);
+  const again = await mp.applyOrder(svc, order, mp.checkOrder(order), NOW);
   assert.deepEqual(again, { duplicate: true });
   assert.equal(svc.db.agencies[0].plan_expires_at, '2027-03-11T12:00:00.000Z', 'not extended twice');
 });
 
-test('applyPayment: the client list gets 30 days; a non-Mini agency keeps the payment row for the operator', async () => {
+test('applyOrder: the client list gets 30 days; a non-Mini agency keeps the payment row for the operator', async () => {
   const svc = fakeSvc(seed());
-  const pay = approved({ id: 5, external_reference: `mini:${AG}:crm`, transaction_amount: 149 });
-  await mp.applyPayment(svc, pay, mp.checkPayment(pay), NOW);
+  const order = paidOrder({ id: 'ORD5', external_reference: `mini_${AG}_crm`, total_amount: '149.00', total_paid_amount: '149.00' });
+  await mp.applyOrder(svc, order, mp.checkOrder(order), NOW);
   assert.equal(svc.db.agencies[0].crm_until, '2027-01-10T12:00:00.000Z');
 
   const s2 = seed(); s2.agencies[0].plan = 'pro';
   const svc2 = fakeSvc(s2);
-  const out = await mp.applyPayment(svc2, approved(), mp.checkPayment(approved()), NOW);
+  const out = await mp.applyOrder(svc2, paidOrder(), mp.checkOrder(paidOrder()), NOW);
   assert.equal(out.reason, 'not_a_mini_page');
   assert.equal(svc2.db.mini_payments.length, 1);
   assert.equal(svc2.db.agencies[0].plan_expires_at, null);
 });
 
-function hookReq({ id = '987', signed = true } = {}) {
+function hookReq({ id = OID, signed = true, type = 'order' } = {}) {
   const ts = '1765454400', rid = 'req-9';
-  const v1 = createHmac('sha256', SECRET).update(`id:${id};request-id:${rid};ts:${ts};`).digest('hex');
-  return { method: 'POST', query: { type: 'payment', 'data.id': id }, body: {}, headers: signed ? { 'x-signature': `ts=${ts},v1=${v1}`, 'x-request-id': rid } : {} };
+  const v1 = createHmac('sha256', SECRET).update(`id:${id.toLowerCase()};request-id:${rid};ts:${ts};`).digest('hex');
+  return { method: 'POST', query: { 'data.id': id, type }, body: { type, action: 'order.processed', data: { id } },
+    headers: signed ? { 'x-signature': `ts=${ts},v1=${v1}`, 'x-request-id': rid } : {} };
 }
 const env = { MERCADOPAGO_ACCESS_TOKEN: 'tok', MERCADOPAGO_WEBHOOK_SECRET: SECRET };
 
 test('webhook: unsigned → 401 and Mercado Pago is never called', async () => {
   let fetched = 0;
   const res = fakeRes();
-  await payHook(hookReq({ signed: false }), res, { env, enforceRateLimit: noLimit, fetchPayment: async () => { fetched++; } });
+  await payHook(hookReq({ signed: false }), res, { env, enforceRateLimit: noLimit, fetchOrder: async () => { fetched++; } });
   assert.equal(res.statusCode, 401);
   assert.equal(fetched, 0);
 });
@@ -133,7 +166,7 @@ test('webhook: signed + approved → activates, tells the operator; not configur
   const svc = fakeSvc(seed());
   const notes = [];
   const res = fakeRes();
-  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, fetchPayment: async () => approved(), getServiceClient: () => svc, notifyOperator: async (m) => notes.push(m) });
+  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, fetchOrder: async () => paidOrder(), getServiceClient: () => svc, notifyOperator: async (m) => notes.push(m) });
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.applied, true);
   assert.ok(svc.db.agencies[0].plan_expires_at);
@@ -144,13 +177,22 @@ test('webhook: signed + approved → activates, tells the operator; not configur
   assert.equal(r2.statusCode, 503);
 });
 
-test('webhook: a pending payment is acknowledged (200) without touching the database', async () => {
+test('webhook: an unpaid order is acknowledged (200) without touching the database', async () => {
   const svc = fakeSvc(seed());
   const res = fakeRes();
-  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, fetchPayment: async () => approved({ status: 'pending' }), getServiceClient: () => svc, notifyOperator: async () => {} });
+  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, fetchOrder: async () => paidOrder({ status: 'action_required' }), getServiceClient: () => svc, notifyOperator: async () => {} });
   assert.equal(res.statusCode, 200);
-  assert.equal(res.body.ignored, 'status_pending');
+  assert.equal(res.body.ignored, 'status_action_required');
   assert.equal(svc.calls.length, 0);
+});
+
+test('webhook: a legacy "payment" notification is acknowledged (200) and never read back', async () => {
+  let fetched = 0;
+  const res = fakeRes();
+  await payHook(hookReq({ id: '987', type: 'payment' }), res, { env, enforceRateLimit: noLimit, fetchOrder: async () => { fetched++; } });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.ignored, 'not_an_order');
+  assert.equal(fetched, 0);
 });
 
 test('checkout: signed-in Mini owner gets a Mercado Pago link; no token → 503; bad product → 400', async () => {
