@@ -29,6 +29,17 @@
   },
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "proplync-mini.vercel.app"
+        }
+      ],
+      "destination": "https://weblisto.app/:path*",
+      "permanent": true
+    },
+    {
       "source": "/pago",
       "destination": "/panel?pay=1",
       "permanent": false

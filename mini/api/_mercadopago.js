@@ -52,7 +52,7 @@ export function siteUrl(req) {
   const env = (process.env.MINI_SITE_URL || '').replace(/\/$/, '');
   if (env) return env;
   const host = req && req.headers && (req.headers['x-forwarded-host'] || req.headers.host);
-  return host ? `https://${host}` : 'https://proplync-mini.vercel.app';
+  return host ? `https://${host}` : 'https://weblisto.app';
 }
 
 /** The Checkout Pro preference for one product. Pure, for tests. */
