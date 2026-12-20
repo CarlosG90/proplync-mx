@@ -51,5 +51,5 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
 - Mercado Pago: app **WebListo** (Application 8892847710720287, formerly "PropLync Mini"), Checkout Pro + **Orders API**
   (not Preferences, which MP calls legacy). Webhook `https://weblisto.app/api/pay`, event "Order (Mercado Pago)" only,
   in test and production. Each mode has its own token AND webhook secret: switch both together.
-- Migration `supabase/028_mini_payments.sql` (keyed by `mp_order_id`) not applied; Mercado Pago env vars not set; `mercadoPago: false`.
+- Live since 2026-12-20: migration `028_mini_payments.sql` applied (keyed by `mp_order_id`); production `MERCADOPAGO_ACCESS_TOKEN` + `MERCADOPAGO_WEBHOOK_SECRET` set (Sensitive) on Vercel `weblisto`; `mercadoPago: true`. Every notification logs one `[mp-webhook] type=… id=… -> status reason` line in Vercel; a `bad_signature` is also logged as degraded. Turn payments off with `mercadoPago: false` in `mini/js/pay-config.js`.
 - Supabase Auth emails (sign-in code) are shared with PropLync and still say "PropLync".

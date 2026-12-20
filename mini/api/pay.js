@@ -28,6 +28,13 @@ import { verifySignature, fetchOrder, checkOrder, applyOrder } from './_mercadop
 
 const ORDER_TOPICS = new Set(['order', 'orders_v2']);
 
+// One line per notification, so the Vercel log shows what Mercado Pago sent and what we answered
+// without a screenshot of their panel. Only the topic, the order id, the status and a reason:
+// no headers, no signature, no payer data.
+function trace(type, dataId, status, reason) {
+  console.log(`[mp-webhook] type=${String(type || '-').slice(0, 20)} id=${String(dataId || '-').slice(0, 40)} -> ${status} ${reason}`);
+}
+
 export default async function handler(req, res, deps = {}) {
   if (req.method !== 'POST') { res.status(405).json({ error: 'method_not_allowed' }); return; }
   if (await (deps.enforceRateLimit || enforceRateLimit)(req, res, { bucket: 'mini-mp-hook', limit: 600, windowSec: 3600 })) return;
@@ -39,13 +46,28 @@ export default async function handler(req, res, deps = {}) {
   const q = req.query || {}, body = req.body && typeof req.body === 'object' ? req.body : {};
   const type = q.type || q.topic || body.type;
   const dataId = q['data.id'] || (body.data && body.data.id) || q.id;
-  if (!ORDER_TOPICS.has(String(type || '')) || !dataId) { res.status(200).json({ ignored: 'not_an_order' }); return; }
+  if (!ORDER_TOPICS.has(String(type || '')) || !dataId) { trace(type, dataId, 200, 'not_an_order'); res.status(200).json({ ignored: 'not_an_order' }); return; }
 
   const ok = verifySignature({ signature: req.headers['x-signature'], requestId: req.headers['x-request-id'], dataId, secret });
-  if (!ok) { res.status(401).json({ error: 'bad_signature' }); return; }
+  if (!ok) {
+    // Logged as degraded: if Mercado Pago's own notifications fail here, paid pages never activate.
+    trace(type, dataId, 401, req.headers['x-signature'] ? (req.headers['x-request-id'] ? 'signature_mismatch' : 'signature_mismatch_no_request_id') : 'signature_missing');
+    logDegraded('mini:mp-webhook', new Error('bad_signature'));
+    res.status(401).json({ error: 'bad_signature' });
+    return;
+  }
 
   try {
-    const order = await (deps.fetchOrder || fetchOrder)(dataId, token);
+    let order;
+    try {
+      order = await (deps.fetchOrder || fetchOrder)(dataId, token);
+    } catch (err) {
+      // An order Mercado Pago does not know (their panel's "Simular notificación" sends a made-up id)
+      // is acknowledged: answering 500 would make them retry it for days. Any other read error is
+      // still a 500 so a real notification is retried.
+      if (/_404$/.test(String(err && err.message))) { trace(type, dataId, 200, 'order_not_found'); res.status(200).json({ ignored: 'order_not_found' }); return; }
+      throw err;
+    }
     const checked = checkOrder(order);
     if (!checked.ok) {
       // A real but unusable paid order (wrong amount, someone else's reference) needs a person.
@@ -53,12 +75,13 @@ export default async function handler(req, res, deps = {}) {
         await (deps.notifyOperator || notifyOperator)({ subject: 'WebListo: pago de Mercado Pago sin aplicar',
           text: `Orden ${order.id} pagada pero no aplicada (${checked.reason}).\nReferencia: ${order.external_reference || '-'}\nMonto: ${order.total_paid_amount || order.total_amount} ${order.currency || ''}` });
       }
+      trace(type, dataId, 200, checked.reason);
       res.status(200).json({ ignored: checked.reason });
       return;
     }
     const svc = (deps.getServiceClient || getServiceClient)();
     const out = await applyOrder(svc, order, checked);
-    if (out.duplicate) { res.status(200).json({ ok: true, duplicate: true }); return; }
+    if (out.duplicate) { trace(type, dataId, 200, 'duplicate'); res.status(200).json({ ok: true, duplicate: true }); return; }
     const a = out.agency || {};
     await (deps.notifyOperator || notifyOperator)({
       subject: out.applied ? `WebListo: pago recibido (${a.name || a.slug || checked.agencyId})` : 'WebListo: pago de Mercado Pago sin aplicar',
@@ -66,8 +89,10 @@ export default async function handler(req, res, deps = {}) {
         ? `${a.name} pagó MXN ${checked.amount} por Mercado Pago (orden ${order.id}).\n${checked.product === 'page' ? 'Página activa' : 'Lista de clientes activa'} hasta ${out.until.slice(0, 10)}. No hace falta hacer nada.`
         : `Orden ${order.id} (MXN ${checked.amount}) para ${checked.agencyId}: ${out.reason}. Revísalo a mano.`
     });
+    trace(type, dataId, 200, out.applied ? 'applied' : `not_applied_${out.reason}`);
     res.status(200).json({ ok: true, applied: !!out.applied });
   } catch (err) {
+    trace(type, dataId, 500, 'error');
     logDegraded('mini:mp-webhook', err);
     res.status(500).json({ error: 'payment_webhook_failed', detail: safeDetail(err) });
   }
