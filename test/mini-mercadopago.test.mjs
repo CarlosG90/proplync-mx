@@ -195,6 +195,17 @@ test('webhook: a legacy "payment" notification is acknowledged (200) and never r
   assert.equal(fetched, 0);
 });
 
+test('webhook: an order Mercado Pago does not know (their "Simular notificación") → 200, not retried; other read errors → 500', async () => {
+  const res = fakeRes();
+  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, fetchOrder: async () => { throw new Error('mercadopago_order_read_404'); } });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.ignored, 'order_not_found');
+
+  const r2 = fakeRes();
+  await payHook(hookReq(), r2, { env, enforceRateLimit: noLimit, fetchOrder: async () => { throw new Error('mercadopago_order_read_502'); } });
+  assert.equal(r2.statusCode, 500);
+});
+
 test('checkout: signed-in Mini owner gets a Mercado Pago link; no token → 503; bad product → 400', async () => {
   const svc = fakeSvc(seed());
   const auth = async () => ({ agencyId: AG, user: { email: 'o@x.co' } });

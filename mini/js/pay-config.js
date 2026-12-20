@@ -14,7 +14,8 @@ var MINI_PAY = {
   bank: '',             // bank name
   clabe: '',            // 18-digit CLABE for SPEI transfers
   whatsapp: '',         // optional: number customers can message about payments, digits with country code
-  // true once MERCADOPAGO_ACCESS_TOKEN and MERCADOPAGO_WEBHOOK_SECRET are set on the weblisto Vercel project and a test order has activated a page:
-  // the panel then offers "Pagar con Mercado Pago" (mini/api/_mercadopago.js) and activates on its own.
-  mercadoPago: false
+  // On: the panel offers "Pagar con Mercado Pago" (mini/api/_mercadopago.js) and the webhook activates on its own.
+  // Needs MERCADOPAGO_ACCESS_TOKEN and MERCADOPAGO_WEBHOOK_SECRET (production, set 2026-12-20) on the weblisto Vercel project.
+  // Set false to go back to manual payment (transfer + operator activation) without a code change elsewhere.
+  mercadoPago: true
 };
