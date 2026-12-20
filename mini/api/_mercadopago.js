@@ -1,5 +1,5 @@
 /**
- * WebListo · Mercado Pago Checkout Pro: create a checkout, check a payment, activate once
+ * WebListo · Mercado Pago Checkout Pro (Orders API): create an order, check it, activate once
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * Until now a customer paid by hand and an operator ran `scripts/mini.mjs activate`.
@@ -9,18 +9,26 @@
  *
  *   createCheckout   the panel's "Pagar con Mercado Pago" (mini/api/panel.js ?action=checkout)
  *   verifySignature  the webhook's x-signature check (HMAC-SHA256 with the webhook secret)
- *   checkPayment     pure: is this payment approved, in MXN, for the right amount and a known product?
- *   applyPayment     record it once (mini_payments, supabase/028) and extend the paid period
+ *   checkOrder       pure: is this order paid, in MXN, for the right amount and a known product?
+ *   applyOrder       record it once (mini_payments, supabase/028) and extend the paid period
+ *
+ * WHY ORDERS AND NOT PREFERENCES
+ * Mercado Pago labels the Preferences API "legacy": still supported, but new features only
+ * ship on Orders and new integrations are told to use it (developers docs, Checkout Pro
+ * overview, read 2026-12-20). WebListo had not charged anyone yet, so it starts on Orders:
+ * POST /v1/orders (type "online"), the buyer pays at checkout_url, the webhook topic is
+ * "order" and data.id is the order id (ORD...). The app's webhook URL and its "Order"
+ * event are set in Mercado Pago's panel (Your integrations → WebListo → Webhooks).
  *
  * WHY THE WEBHOOK BODY IS NEVER TRUSTED
- * The notification only says "payment <id> changed". We read the payment back from
+ * The notification only says "order <id> changed". We read the order back from
  * Mercado Pago's API with our own token, and the amount and product come from
  * api/_lib/plans.js, not from anything the browser sent. The signature check stops
  * strangers from making us call the API; the API read is what we believe.
  *
  * WHY A PAYMENT ACTIVATES ONCE
- * Mercado Pago retries notifications and sends several per payment. mini_payments has
- * a unique mp_payment_id: the insert is the lock. A second notification hits the unique
+ * Mercado Pago retries notifications and sends several per order (one per status change).
+ * mini_payments has a unique mp_order_id: the insert is the lock. A second notification hits the unique
  * index (23505) and does nothing. If the activation fails after the insert, the row is
  * removed so Mercado Pago's next retry tries again.
  *
@@ -41,10 +49,13 @@ export const PRODUCTS = {
   crm: { amount: CRM_PRICE_MXN, days: CRM_PERIOD_DAYS, title: 'WebListo · lista de clientes por 1 mes' }
 };
 
-/** "mini:<agency uuid>:<product>": the only link between a payment and a page. Pure. */
-export function makeReference(agencyId, product) { return `mini:${agencyId}:${product}`; }
+/**
+ * "mini_<agency uuid>_<product>": the only link between an order and a page. Orders allow
+ * at most 64 characters of letters, digits, "-" and "_" (46 here). Pure.
+ */
+export function makeReference(agencyId, product) { return `mini_${agencyId}_${product}`; }
 export function parseReference(ref) {
-  const m = /^mini:([0-9a-f-]{36}):(page|crm)$/i.exec(String(ref || ''));
+  const m = /^mini_([0-9a-f-]{36})_(page|crm)$/i.exec(String(ref || ''));
   return m && UUID.test(m[1]) ? { agencyId: m[1].toLowerCase(), product: m[2] } : null;
 }
 
@@ -55,40 +66,48 @@ export function siteUrl(req) {
   return host ? `https://${host}` : 'https://weblisto.app';
 }
 
-/** The Checkout Pro preference for one product. Pure, for tests. */
-export function buildPreference({ agency, product, email, site }) {
+const money = (n) => Number(n).toFixed(2);
+
+/** The Checkout Pro order for one product (Orders API body). Pure, for tests. */
+export function buildOrder({ agency, product, email, site }) {
   const p = PRODUCTS[product];
   return {
-    items: [{ id: `mini-${product}`, title: p.title, quantity: 1, unit_price: p.amount, currency_id: 'MXN' }],
-    payer: email ? { email } : undefined,
+    type: 'online',
+    processing_mode: 'manual',
+    total_amount: money(p.amount),
     external_reference: makeReference(agency.id, product),
-    back_urls: {
-      success: `${site}/panel?mp=ok`,
-      pending: `${site}/panel?mp=pending`,
-      failure: `${site}/panel?mp=fail`
-    },
-    auto_return: 'approved',
-    notification_url: `${site}/api/pay`,
-    statement_descriptor: 'WEBLISTO',
-    metadata: { slug: agency.slug, product }
+    description: p.title,
+    payer: { email },
+    items: [{ title: p.title, quantity: 1, unit_price: money(p.amount), external_code: `mini-${product}` }],
+    config: {
+      online: {
+        success_url: `${site}/panel?mp=ok`,
+        pending_url: `${site}/panel?mp=pending`,
+        failure_url: `${site}/panel?mp=fail`,
+        auto_return: 'approved'
+      }
+    }
   };
 }
 
-/** Create the checkout and return the URL the customer goes to. */
+/** Create the order and return the URL the customer goes to. Orders require the payer's email. */
 export async function createCheckout({ agency, product, email, site, token, fetchImpl = fetch }) {
-  const r = await fetchImpl(`${API}/checkout/preferences`, {
+  if (!email) throw new Error('mercadopago_payer_email_missing');
+  const r = await fetchImpl(`${API}/v1/orders`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', 'x-idempotency-key': randomUUID() },
-    body: JSON.stringify(buildPreference({ agency, product, email, site }))
+    body: JSON.stringify(buildOrder({ agency, product, email, site }))
   });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok || !data.init_point) throw new Error(`mercadopago_preference_${r.status}`);
-  return { url: data.init_point, preferenceId: data.id };
+  const url = data.checkout_url || (data.config && data.config.online && data.config.online.checkout_url);
+  if (!r.ok || !url) throw new Error(`mercadopago_order_${r.status}`);
+  return { url, orderId: data.id };
 }
 
 /**
  * Mercado Pago's webhook signature: x-signature "ts=<ts>,v1=<hex>" is the HMAC-SHA256 of
- * "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" with the webhook secret. Pure.
+ * "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" with the webhook secret. An
+ * alphanumeric data.id (order ids are, e.g. ORD01...) is signed in lower case. Pure.
  */
 export function verifySignature({ signature, requestId, dataId, secret }) {
   if (!signature || !secret || !dataId) return false;
@@ -103,33 +122,52 @@ export function verifySignature({ signature, requestId, dataId, secret }) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export async function fetchPayment(id, token, fetchImpl = fetch) {
-  const r = await fetchImpl(`${API}/v1/payments/${encodeURIComponent(id)}`, { headers: { authorization: `Bearer ${token}` } });
-  if (!r.ok) throw new Error(`mercadopago_payment_${r.status}`);
+export async function fetchOrder(id, token, fetchImpl = fetch) {
+  const r = await fetchImpl(`${API}/v1/orders/${encodeURIComponent(id)}`, { headers: { authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new Error(`mercadopago_order_read_${r.status}`);
   return r.json();
 }
 
-/** Is this an approved payment we know how to apply? → { ok, agencyId, product, amount } or { ok:false, reason }. Pure. */
-export function checkPayment(pay) {
-  if (!pay || pay.id == null) return { ok: false, reason: 'no_payment' };
-  if (pay.status !== 'approved') return { ok: false, reason: 'status_' + (pay.status || 'unknown') };
-  const ref = parseReference(pay.external_reference);
+/** The order's accredited payments (transactions.payments with status "processed"). Pure. */
+export function paidPayments(order) {
+  const list = (order && order.transactions && Array.isArray(order.transactions.payments)) ? order.transactions.payments : [];
+  return list.filter((x) => x && x.status === 'processed');
+}
+
+/** What the order actually collected: total_paid_amount, or the sum of its processed payments. Pure. */
+export function paidAmount(order) {
+  if (order && order.total_paid_amount != null && order.total_paid_amount !== '') return Number(order.total_paid_amount);
+  return paidPayments(order).reduce((s, x) => s + Number(x.paid_amount != null ? x.paid_amount : x.amount || 0), 0);
+}
+
+/**
+ * Is this a paid order we know how to apply? → { ok, agencyId, product, amount } or { ok:false, reason }.
+ * Paid = order status "processed" (Mercado Pago: "pago aprobado y acreditado") and the money
+ * collected equals the price in plans.js. Pure.
+ */
+export function checkOrder(order) {
+  if (!order || order.id == null) return { ok: false, reason: 'no_order' };
+  if (order.status !== 'processed') return { ok: false, reason: 'status_' + (order.status || 'unknown') };
+  const ref = parseReference(order.external_reference);
   if (!ref) return { ok: false, reason: 'foreign_reference' };
-  if (pay.currency_id !== 'MXN') return { ok: false, reason: 'wrong_currency' };
+  if (order.currency && order.currency !== 'MXN') return { ok: false, reason: 'wrong_currency' };
   const want = PRODUCTS[ref.product].amount;
-  if (!(Math.abs(Number(pay.transaction_amount) - want) < 0.01)) return { ok: false, reason: 'wrong_amount' };
+  if (!(Math.abs(Number(order.total_amount) - want) < 0.01)) return { ok: false, reason: 'wrong_amount' };
+  if (!(Math.abs(paidAmount(order) - want) < 0.01)) return { ok: false, reason: 'not_fully_paid' };
   return { ok: true, agencyId: ref.agencyId, product: ref.product, amount: want };
 }
 
 /**
- * Record an approved payment once and extend the period. Returns
+ * Record a paid order once and extend the period. Returns
  * { applied: true, until } · { duplicate: true } · { applied: false, reason } (kept for the operator).
  */
-export async function applyPayment(svc, pay, checked, now = Date.now()) {
-  const id = String(pay.id);
+export async function applyOrder(svc, order, checked, now = Date.now()) {
+  const id = String(order.id);
+  const pay = paidPayments(order)[0];
   const { error: insErr } = await svc.from('mini_payments').insert({
-    mp_payment_id: id, agency_id: checked.agencyId, product: checked.product,
-    amount: checked.amount, currency: 'MXN', status: pay.status, live_mode: pay.live_mode !== false
+    mp_order_id: id, mp_payment_id: pay && pay.id != null ? String(pay.id) : null,
+    agency_id: checked.agencyId, product: checked.product,
+    amount: checked.amount, currency: 'MXN', status: order.status, live_mode: order.live_mode !== false
   });
   if (insErr) {
     if (insErr.code === '23505') return { duplicate: true };
@@ -139,7 +177,7 @@ export async function applyPayment(svc, pay, checked, now = Date.now()) {
     const { data: agency, error } = await svc.from('agencies')
       .select('id, name, slug, plan, plan_expires_at, crm_until').eq('id', checked.agencyId).maybeSingle();
     if (error) throw error;
-    // Money arrived for something that is no longer a Mini page: keep the row, the operator sorts it out.
+    // Money arrived for something that is no longer a WebListo page: keep the row, the operator sorts it out.
     if (!agency || String(agency.plan || '').toLowerCase() !== 'mini') return { applied: false, reason: 'not_a_mini_page', agency };
 
     let until;
@@ -154,16 +192,16 @@ export async function applyPayment(svc, pay, checked, now = Date.now()) {
       const { error: e1 } = await svc.from('agencies').update({ crm_until: until }).eq('id', agency.id);
       if (e1) throw e1;
     }
-    await svc.from('mini_payments').update({ applied_at: new Date(now).toISOString() }).eq('mp_payment_id', id);
+    await svc.from('mini_payments').update({ applied_at: new Date(now).toISOString() }).eq('mp_order_id', id);
     // For the funnel (scripts/funnel.mjs), the same event names the operator script writes.
     await svc.from('events').insert({
       name: checked.product === 'page' ? 'mini_activated' : 'mini_crm_activated', page: 'mercadopago', session: agency.id,
-      props: { slug: agency.slug, until, mp_payment_id: id }
+      props: { slug: agency.slug, until, mp_order_id: id }
     });
     return { applied: true, until, agency };
   } catch (err) {
     // Let Mercado Pago's retry try again from a clean slate.
-    await svc.from('mini_payments').delete().eq('mp_payment_id', id);
+    await svc.from('mini_payments').delete().eq('mp_order_id', id);
     throw err;
   }
 }

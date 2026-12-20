@@ -1,9 +1,10 @@
--- 028 · PropLync Mini: payments received through Mercado Pago
+-- 028 · WebListo (formerly PropLync Mini): payments received through Mercado Pago (Orders API)
 -- -----------------------------------------------------------------------------
 -- WHY THIS EXISTS
--- Mercado Pago notifies the webhook (mini/api/pay.js) several times per payment and retries
--- on any error. One row per Mercado Pago payment id, unique, makes a payment activate a page
--- (or the client list) exactly once: the insert is the lock (mini/api/_mercadopago.js).
+-- Mercado Pago notifies the webhook (mini/api/pay.js) several times per order and retries
+-- on any error. One row per Mercado Pago order id (ORD...), unique, makes a paid order activate
+-- a page (or the client list) exactly once: the insert is the lock (mini/api/_mercadopago.js).
+-- mp_payment_id keeps the order's payment id (PAY...) for support and refunds.
 -- It is also the record of what was paid, for support and taxes.
 --
 -- WHY ON DELETE RESTRICT
@@ -15,7 +16,8 @@
 
 create table if not exists mini_payments (
   id uuid primary key default gen_random_uuid(),
-  mp_payment_id text not null unique,
+  mp_order_id text not null unique,
+  mp_payment_id text,
   agency_id uuid not null references agencies(id) on delete restrict,
   product text not null check (product in ('page', 'crm')),
   amount numeric(10, 2) not null check (amount > 0),
