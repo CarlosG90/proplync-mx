@@ -66,10 +66,11 @@ export default async function handler(req, res, deps = {}) {
     try {
       order = await (deps.fetchOrder || fetchOrder)(dataId, token);
     } catch (err) {
-      // An order Mercado Pago does not know (their panel's "Simular notificación" sends a made-up id)
+      // An order Mercado Pago does not know (their panel's "Simular notificación" sends a made-up id,
+      // which their API answers with 400 for a malformed id or 404 for an unknown one)
       // is acknowledged: answering 500 would make them retry it for days. Any other read error is
       // still a 500 so a real notification is retried.
-      if (/_404$/.test(String(err && err.message))) { trace(type, dataId, 200, 'order_not_found'); res.status(200).json({ ignored: 'order_not_found' }); return; }
+      if (/_(400|404)$/.test(String(err && err.message))) { trace(type, dataId, 200, 'order_not_found'); res.status(200).json({ ignored: 'order_not_found' }); return; }
       throw err;
     }
     const checked = checkOrder(order);
