@@ -1,6 +1,6 @@
 # WebListo (formerly PropLync Mini)
 
-Renamed to **WebListo** on 2026-12-20 (domain https://weblisto.app since 2026-12-20; the old proplync-mini.vercel.app redirects there). The Vercel project is still `proplync-mini`; context for Claude is in `CLAUDE.md`.
+Renamed to **WebListo** on 2026-12-20 (domain https://weblisto.app since 2026-12-20; the old proplync-mini.vercel.app redirects there). The Vercel project is `weblisto` (formerly `proplync-mini`); context for Claude is in `CLAUDE.md`.
 
 "Your business in one link." A self-serve page sold from social ads. It started with real-estate agents
 (paste your WhatsApp inventory, see your page, confirm your email, pay MXN 249 for 3 months, share one link)
@@ -31,7 +31,7 @@ the CRM (`api/_cases.js`) and the assistant's training and test chat (`api/_bot.
 `/:slug?vista=1` is an empty shell that loads the page with the owner's own session, so a shared preview link shows nothing.
 
 ## Set up the Vercel project (once)
-1. Vercel project `proplync-mini` (created 2026-11-20): this repo, **Root Directory `mini`**, framework "Other".
+1. Vercel project `weblisto` (created 2026-11-20 as `proplync-mini`, renamed 2026-12-20): this repo, **Root Directory `mini`**, framework "Other".
    Production: https://weblisto.app (the old https://proplync-mini.vercel.app redirects there, path kept)
 2. Environment variables (Production and Preview): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
    `SUPABASE_ANON_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `KV_REST_API_URL`, `KV_REST_API_TOKEN`,
@@ -42,7 +42,7 @@ the CRM (`api/_cases.js`) and the assistant's training and test chat (`api/_bot.
 
 ## WhatsApp assistant: connecting a number (once per customer)
 1. The customer creates a Meta Business account; their number goes on the WhatsApp Cloud API (coexistence keeps their app).
-2. On proplync-mini set `WHATSAPP_APP_SECRET`, `WHATSAPP_TOKEN`, `WHATSAPP_VERIFY_TOKEN` (and optionally `WHATSAPP_GRAPH_VERSION`).
+2. On the `weblisto` project set `WHATSAPP_APP_SECRET`, `WHATSAPP_TOKEN`, `WHATSAPP_VERIFY_TOKEN` (and optionally `WHATSAPP_GRAPH_VERSION`).
 3. Subscribe `https://weblisto.app/api/whatsapp` (field `messages`) in the Meta app with the verify token.
 4. Save their `phone_number_id` in `mini_bot.wa_phone_number_id` for their agency. Until then the panel says "Sin conectar".
 
