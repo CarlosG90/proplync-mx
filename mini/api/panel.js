@@ -60,6 +60,16 @@ import { handleLook } from './_look.js';
 import { cleanAgenda, agendaConfig, APPOINTMENT_FIELDS, TIME_ZONES } from './_agenda.js';
 import { createCheckout, siteUrl } from './_mercadopago.js';
 
+/* The shared PropLync listings handler answers any origin (Access-Control-Allow-Origin: *).
+   WebListo's panel is only ever called from weblisto.app itself, so the panel drops that header
+   here instead of editing the generated copy in _proplync/. Without it, a browser refuses to hand
+   another site the response, even if that site somehow had a valid token. */
+export function withoutCors(res) {
+  const set = res.setHeader.bind(res);
+  res.setHeader = (name, value) => (String(name).toLowerCase() === 'access-control-allow-origin' ? res : set(name, value));
+  return res;
+}
+
 export const PAY_METHODS = ['transfer', 'deposit', 'oxxo', 'other'];
 
 /** The customer's report → a clean notice, or an error code. Pure, for tests. */
@@ -331,5 +341,5 @@ export default async function handler(req, res) {
   if (req.query && req.query.action === 'paid-notice') return handlePaidNotice(req, res);
   if (req.query && req.query.action === 'checkout') return handleCheckout(req, res);
   if (req.query && req.query.action === 'preview') return handlePreview(req, res);
-  return listingsHandler(req, res);
+  return listingsHandler(req, withoutCors(res));
 }
