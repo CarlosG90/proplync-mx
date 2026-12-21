@@ -182,3 +182,13 @@ test('operator crm: extends from the current end while it runs, else from today'
   assert.equal(extendCrm('2026-12-10T00:00:00Z', 30, now), '2027-01-09T00:00:00.000Z');
   assert.equal(extendCrm('2026-11-01T00:00:00Z', 30, now), '2026-12-28T12:00:00.000Z', 'lapsed: from today');
 });
+
+test('panel drops the shared handler\'s Access-Control-Allow-Origin: * (same-origin only)', async () => {
+  const { withoutCors } = await import('../mini/api/panel.js');
+  const headers = {};
+  const res = withoutCors({ setHeader(k, v) { headers[k.toLowerCase()] = v; return this; } });
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Content-Type', 'application/json');
+  assert.equal(headers['access-control-allow-origin'], undefined);
+  assert.equal(headers['content-type'], 'application/json');
+});
