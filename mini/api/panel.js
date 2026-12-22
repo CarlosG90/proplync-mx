@@ -24,6 +24,7 @@
  *       jobs per service, WhatsApp leads, totals (mini_cases, supabase/022; api/_cases.js).
  *   GET/PUT ?resource=agenda (&id=)  "Agendar cita": settings, appointments, confirm/decline
  *       (agencies.agenda, mini_appointments, supabase/024; rules in api/_agenda.js).
+ *   GET ?action=analytics[&days=&tests=1]  the private funnel for /analiticas; allowlisted emails only (api/_analytics.js)
  *   GET ?action=slug&slug= (is it free?) · POST ?action=slug { slug }  the owner's page link (api/_slug.js)
  *   POST ?action=bot-test  { messages, draft }  one reply from the assistant, for the
  *       panel's test chat, with unsaved training applied. Nothing is stored or sent.
@@ -55,6 +56,7 @@ import { handleAssets, ASSET_FIELDS, missingTable } from './_assets.js';
 import { cleanTraining, botDefaults, loadBotContext, botReply, BOT_FIELDS } from './_bot.js';
 import { handleCases } from './_cases.js';
 import { handleSlug } from './_slug.js';
+import { handleAnalytics } from './_analytics.js';
 import { handleAiWrite } from './_ai.js';
 import { handleLook } from './_look.js';
 import { cleanAgenda, agendaConfig, APPOINTMENT_FIELDS, TIME_ZONES } from './_agenda.js';
@@ -333,6 +335,7 @@ export default async function handler(req, res) {
   if (req.query && req.query.resource === 'assets') return handleAssetsRoute(req, res);
   if (req.query && req.query.resource === 'bot') return handleBotRoute(req, res);
   if (req.query && req.query.resource === 'cases') return handleCasesRoute(req, res);
+  if (req.query && req.query.action === 'analytics') return handleAnalytics(req, res);
   if (req.query && req.query.action === 'slug') return handleSlugRoute(req, res);
   if (req.query && req.query.resource === 'look') return handleLookRoute(req, res);
   if (req.query && req.query.action === 'ai-write') return handleAiRoute(req, res);
