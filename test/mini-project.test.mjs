@@ -167,6 +167,7 @@ test('events: fixed names, anonymous session, contact-looking values dropped', (
 
 test('Mini events endpoint: only Mini names, POST only, payment steps are server-side only', async () => {
   assert.ok(!MINI_EVENTS.has('mini_paid_notice') && !MINI_EVENTS.has('mini_activated'));
+  assert.ok(MINI_EVENTS.has('mini_checkout_open') && MINI_EVENTS.has('mini_checkout_return'));
   const inserts = [];
   const deps = { enforceRateLimit: async () => false, getServiceClient: () => ({ from: () => ({ insert: async (r) => { inserts.push(r); return { error: null }; } }) }) };
   let res = fakeRes();

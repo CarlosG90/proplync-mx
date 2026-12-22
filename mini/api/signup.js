@@ -21,10 +21,10 @@ import { getServiceClient } from './_proplync/_lib/supabase.js';
 import { safeDetail } from './_proplync/_lib/health.js';
 
 /* The Mini funnel (scripts/funnel.mjs, "Mini"): a fixed list, so the events table can't be filled with
-   arbitrary names. Anonymous tab ids only (api/_lib/events.js). mini_paid_notice and mini_activated are
+   arbitrary names. Anonymous tab ids only (api/_lib/events.js). mini_checkout_open / mini_checkout_return come from the panel (they feed the Meta pixel too). mini_paid_notice and mini_activated are
    written by the server and the operator script, not accepted from browsers. */
 export const MINI_EVENTS = new Set([
-  'mini_view', 'mini_type', 'mini_preview', 'mini_signup', 'mini_panel_view', 'mini_pay_open', 'mini_page_view', 'mini_interest', 'mini_page_preview', 'mini_asset_open', 'mini_service_open', 'mini_book_open', 'mini_book_request', 'mini_services_menu', 'mini_paste_services'
+  'mini_view', 'mini_type', 'mini_preview', 'mini_signup', 'mini_panel_view', 'mini_pay_open', 'mini_checkout_open', 'mini_checkout_return', 'mini_page_view', 'mini_interest', 'mini_page_preview', 'mini_asset_open', 'mini_service_open', 'mini_book_open', 'mini_book_request', 'mini_services_menu', 'mini_paste_services'
 ]);
 
 export async function handleEvent(req, res, deps = {}) {
