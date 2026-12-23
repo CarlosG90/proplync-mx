@@ -65,7 +65,7 @@
     label.textContent = t('Cuéntanos qué tipo de página te gustaría construir o pregúntanos tus dudas',
       'Tell us what kind of page you would like to build, or ask us your questions');
     title.textContent = t('Asistente de WebListo', 'WebListo assistant');
-    sub.textContent = t('Respuestas automáticas · una persona por WhatsApp', 'Automatic replies · a person on WhatsApp');
+    sub.textContent = t('Pide hablar con una persona por WhatsApp si quieres', 'Ask to talk to a person on WhatsApp if you like');
     input.placeholder = t('Escribe tu pregunta…', 'Type your question…');
     send.textContent = t('Enviar', 'Send');
   }
