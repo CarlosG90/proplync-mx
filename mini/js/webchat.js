@@ -22,15 +22,15 @@
   function save(list) { try { sessionStorage.setItem(KEY, JSON.stringify(list.slice(-MAX))); } catch (e) {} }
 
   var css = [
-    '.wlc-btn{position:fixed;right:16px;bottom:16px;z-index:9000;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 16px;background:linear-gradient(135deg,#dcc28e,#b48d4f);color:#0a1628;font:600 15px/1 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 10px 30px rgba(10,22,40,.3);cursor:pointer}',
+    '.wlc-btn{position:fixed;right:16px;bottom:calc(16px + var(--wlc-lift,0px));z-index:9000;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 16px;background:linear-gradient(135deg,#dcc28e,#b48d4f);color:#0a1628;font:600 15px/1 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 10px 30px rgba(10,22,40,.3);cursor:pointer}',
     '.wlc-btn svg{width:20px;height:20px;flex:none}',
     '.wlc-btn span{text-align:left;line-height:1.25}',
     '.wlc-btn{max-width:min(300px,calc(100vw - 32px));border-radius:22px}',
-    '.wlc-panel{position:fixed;right:16px;bottom:16px;z-index:9001;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 32px));display:none;flex-direction:column;background:#f8f5f0;border:1px solid rgba(201,169,110,.45);border-radius:18px;overflow:hidden;box-shadow:0 24px 64px -16px rgba(10,22,40,.45);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1a2438}',
+    '.wlc-panel{position:fixed;right:16px;bottom:calc(16px + var(--wlc-lift,0px));z-index:9001;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 32px - var(--wlc-lift,0px)));display:none;flex-direction:column;background:#f8f5f0;border:1px solid rgba(201,169,110,.45);border-radius:18px;overflow:hidden;box-shadow:0 24px 64px -16px rgba(10,22,40,.45);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1a2438}',
     '.wlc-open .wlc-panel{display:flex}.wlc-open .wlc-btn{display:none}',
-    '@media (max-width:480px){.wlc-panel{right:12px;left:12px;bottom:12px;width:auto;height:calc(100dvh - 24px)}',
+    '@media (max-width:480px){.wlc-panel{right:12px;left:12px;bottom:calc(12px + var(--wlc-lift,0px));width:auto;height:calc(100dvh - 24px - var(--wlc-lift,0px))}',
     // Opened by itself, it is a card at the bottom that leaves the headline visible; full height once the visitor engages.
-    '.wlc-auto .wlc-panel{height:min(62dvh,calc(100dvh - 24px))}}',
+    '.wlc-auto .wlc-panel{height:min(62dvh,calc(100dvh - 24px - var(--wlc-lift,0px)))}}',
     '.wlc-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0a1628;color:#f0ede8}',
     '.wlc-head b{display:block;font-size:15px}.wlc-head small{color:#8d95a3;font-size:12px}',
     '.wlc-x{margin-left:auto;background:none;border:0;color:#f0ede8;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}',
@@ -161,6 +161,16 @@
       engage();
       ask(v.slice(0, 1000));
     });
+    // The ad-measurement bar (js/meta-pixel.js, id wl-consent) sits at the bottom of the screen: keep the chat above it
+    // while it is there, so the input is never hidden behind it.
+    function lift() {
+      var bar = document.getElementById('wl-consent');
+      root.style.setProperty('--wlc-lift', bar ? (bar.offsetHeight + 12) + 'px' : '0px');
+    }
+    lift();
+    new MutationObserver(lift).observe(document.body, { childList: true });
+    window.addEventListener('resize', lift);
+    document.addEventListener('langchange', function () { setTimeout(lift, 0); });
     // Opens by itself so the visitor notices it at once: after a beat, once per tab session, and never
     // grabbing the keyboard (input is not focused) or reopening after the visitor closed it.
     var closed = false; try { closed = sessionStorage.getItem(CLOSED) === '1'; } catch (e) {}
