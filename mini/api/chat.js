@@ -37,12 +37,16 @@ import { loadBotContext, botReply } from './_bot.js';
 // slug → the WhatsApp number (digits, with country code) a handoff sends the visitor to.
 export const WEB_CHAT = { weblisto: { whatsapp: '353851647172' } };
 
-/** The handoff message for the web: points to WhatsApp. Pure, for tests. */
+/**
+ * The handoff message for the web: points to WhatsApp. Short on purpose: enforceRules appends it unless
+ * the reply already carries 80% of its words, and the model paraphrases it ("si prefieres hablar con una
+ * persona, escríbenos por WhatsApp con el botón de abajo"); a longer line was appended twice (preview
+ * test, 2026-12-23). Pure, for tests.
+ */
 export function webHandoffText(agency = {}, bot = {}) {
-  const name = agency.name || 'el negocio';
   return bot.tone === 'tu'
-    ? `Para que una persona de ${name} te atienda, escríbenos por WhatsApp con el botón de abajo.`
-    : `Para que una persona de ${name} le atienda, escríbanos por WhatsApp con el botón de abajo.`;
+    ? 'Escríbenos por WhatsApp con el botón de abajo y te atiende una persona.'
+    : 'Escríbanos por WhatsApp con el botón de abajo y le atiende una persona.';
 }
 
 /** The visitor's turns → a clean history, or null when the last turn isn't the visitor's. Pure, for tests. */

@@ -8,7 +8,7 @@ process.env.SUPABASE_URL ||= 'http://localhost';
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test';
 
 const { default: handler, cleanHistory, webHandoffText, WEB_CHAT } = await import('../mini/api/chat.js');
-const { systemPrompt } = await import('../mini/api/_bot.js');
+const { systemPrompt, enforceRules } = await import('../mini/api/_bot.js');
 
 const res = () => ({ statusCode: 0, body: null, headers: {}, status(c) { this.statusCode = c; return this; },
   json(b) { this.body = b; return this; }, setHeader(k, v) { this.headers[k] = v; } });
@@ -33,6 +33,15 @@ test('webHandoffText points to WhatsApp, in the bot\'s tone, and never promises 
   assert.match(webHandoffText({ name: 'WebListo' }, { tone: 'tu' }), /escríbenos por WhatsApp/);
   assert.match(webHandoffText({ name: 'WebListo' }, { tone: 'usted' }), /escríbanos por WhatsApp/);
   assert.doesNotMatch(webHandoffText({ name: 'WebListo' }, { tone: 'tu' }), /le paso|te responde/i);
+});
+
+test('a paraphrased web handoff is not appended a second time (real preview reply, 2026-12-23)', () => {
+  const bot = { tone: 'tu', handoff: webHandoffText({}, { tone: 'tu' }) };
+  const reply = 'No emitimos factura. Si prefieres hablar con una persona, escríbenos por WhatsApp con el botón de abajo.';
+  const out = enforceRules({ reply, handoff: true }, { agency: { name: 'WebListo' }, bot, history: [{ role: 'bot', body: 'x' }] });
+  assert.equal(out.reply, reply);
+  const bare = enforceRules({ reply: 'No emitimos factura.', handoff: true }, { agency: { name: 'WebListo' }, bot, history: [{ role: 'bot', body: 'x' }] });
+  assert.ok(bare.reply.endsWith(bot.handoff), 'still appended when the reply lacks it');
 });
 
 test('systemPrompt: the web channel says it is the website chat; WhatsApp stays the default', () => {
