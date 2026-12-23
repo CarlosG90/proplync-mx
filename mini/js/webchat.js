@@ -64,17 +64,23 @@
     send.textContent = t('Enviar', 'Send');
   }
 
+  function greeting() {
+    return t('Hola, soy el asistente automático de WebListo. Pregúntame lo que quieras sobre tu página: precio, cómo funciona o qué incluye.',
+      'Hi, I am WebListo’s automatic assistant. Ask me anything about your page: price, how it works or what it includes.');
+  }
+
   function render() {
     log.textContent = '';
     var list = load();
-    if (!list.length) bubble('bot', t('Hola, soy el asistente automático de WebListo. Pregúntame lo que quieras sobre tu página: precio, cómo funciona o qué incluye.',
-      'Hi, I am WebListo’s automatic assistant. Ask me anything about your page: price, how it works or what it includes.'));
+    if (!list.length) bubble('bot', greeting());
     list.forEach(function (m) { bubble(m.role, m.body); });
   }
 
   function ask(text) {
     if (busy) return;
     var list = load();
+    // The greeting on screen goes into the history, so the assistant knows it already introduced itself.
+    if (!list.length) list.push({ role: 'bot', body: greeting() });
     list.push({ role: 'user', body: text });
     save(list);
     bubble('user', text);
