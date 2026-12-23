@@ -14,6 +14,7 @@
 (function () {
   var SLUG = 'weblisto';
   var KEY = 'wl_chat';
+  var CLOSED = 'wl_chat_closed';
   var MAX = 12;
   function isEs() { try { return (localStorage.getItem('proplync_lang') || 'es') !== 'en'; } catch (e) { return true; } }
   function t(es, en) { return isEs() ? es : en; }
@@ -22,10 +23,14 @@
 
   var css = [
     '.wlc-btn{position:fixed;right:16px;bottom:16px;z-index:9000;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 16px;background:linear-gradient(135deg,#dcc28e,#b48d4f);color:#0a1628;font:600 15px/1 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 10px 30px rgba(10,22,40,.3);cursor:pointer}',
-    '.wlc-btn svg{width:20px;height:20px}',
+    '.wlc-btn svg{width:20px;height:20px;flex:none}',
+    '.wlc-btn span{text-align:left;line-height:1.25}',
+    '.wlc-btn{max-width:min(300px,calc(100vw - 32px));border-radius:22px}',
     '.wlc-panel{position:fixed;right:16px;bottom:16px;z-index:9001;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 32px));display:none;flex-direction:column;background:#f8f5f0;border:1px solid rgba(201,169,110,.45);border-radius:18px;overflow:hidden;box-shadow:0 24px 64px -16px rgba(10,22,40,.45);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#1a2438}',
     '.wlc-open .wlc-panel{display:flex}.wlc-open .wlc-btn{display:none}',
-    '@media (max-width:480px){.wlc-panel{right:12px;left:12px;bottom:12px;width:auto;height:calc(100dvh - 24px)}}',
+    '@media (max-width:480px){.wlc-panel{right:12px;left:12px;bottom:12px;width:auto;height:calc(100dvh - 24px)}',
+    // Opened by itself, it is a card at the bottom that leaves the headline visible; full height once the visitor engages.
+    '.wlc-auto .wlc-panel{height:min(62dvh,calc(100dvh - 24px))}}',
     '.wlc-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0a1628;color:#f0ede8}',
     '.wlc-head b{display:block;font-size:15px}.wlc-head small{color:#8d95a3;font-size:12px}',
     '.wlc-x{margin-left:auto;background:none;border:0;color:#f0ede8;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}',
@@ -57,7 +62,8 @@
   function note(text) { log.appendChild(el('div', 'wlc-note', text)); scroll(); }
 
   function texts() {
-    label.textContent = t('¿Dudas? Pregunta', 'Questions? Ask');
+    label.textContent = t('Cuéntanos qué tipo de página te gustaría construir o pregúntanos tus dudas',
+      'Tell us what kind of page you would like to build, or ask us your questions');
     title.textContent = t('Asistente de WebListo', 'WebListo assistant');
     sub.textContent = t('Respuestas automáticas · una persona por WhatsApp', 'Automatic replies · a person on WhatsApp');
     input.placeholder = t('Escribe tu pregunta…', 'Type your question…');
@@ -65,8 +71,8 @@
   }
 
   function greeting() {
-    return t('Hola, soy el asistente automático de WebListo. Pregúntame lo que quieras sobre tu página: precio, cómo funciona o qué incluye.',
-      'Hi, I am WebListo’s automatic assistant. Ask me anything about your page: price, how it works or what it includes.');
+    return t('Hola, soy el asistente automático de WebListo. Cuéntame qué tipo de página te gustaría construir, o pregúntame lo que quieras: precio, cómo funciona o qué incluye.',
+      'Hi, I am WebListo’s automatic assistant. Tell me what kind of page you would like to build, or ask me anything: price, how it works or what it includes.');
   }
 
   function render() {
@@ -137,18 +143,31 @@
     texts(); render();
     panel.setAttribute('aria-label', title.textContent);
 
+    function engage() { root.classList.remove('wlc-auto'); }
     btn.addEventListener('click', function () {
-      root.classList.add('wlc-open'); scroll(); input.focus();
+      engage(); root.classList.add('wlc-open'); scroll(); input.focus();
       if (window.miniTrack) window.miniTrack('mini_chat_open');
     });
-    x.addEventListener('click', function () { root.classList.remove('wlc-open'); });
+    x.addEventListener('click', function () {
+      root.classList.remove('wlc-open', 'wlc-auto');
+      try { sessionStorage.setItem(CLOSED, '1'); } catch (e) {}   // closed by the visitor: stays closed in this tab
+    });
+    input.addEventListener('focus', engage);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = input.value.trim();
       if (!v) return;
       input.value = '';
+      engage();
       ask(v.slice(0, 1000));
     });
+    // Opens by itself so the visitor notices it at once: after a beat, once per tab session, and never
+    // grabbing the keyboard (input is not focused) or reopening after the visitor closed it.
+    var closed = false; try { closed = sessionStorage.getItem(CLOSED) === '1'; } catch (e) {}
+    if (!closed) setTimeout(function () {
+      if (root.classList.contains('wlc-open')) return;
+      root.classList.add('wlc-open', 'wlc-auto'); scroll();
+    }, 1200);
     document.addEventListener('langchange', function () { texts(); if (!load().length) render(); });
   }
 
