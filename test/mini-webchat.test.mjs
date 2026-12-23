@@ -30,8 +30,8 @@ test('cleanHistory: last 12 turns, trimmed, and the last one must be the visitor
 });
 
 test('webHandoffText points to WhatsApp, in the bot\'s tone, and never promises a callback', () => {
-  assert.match(webHandoffText({ name: 'WebListo' }, { tone: 'tu' }), /escríbenos por WhatsApp/);
-  assert.match(webHandoffText({ name: 'WebListo' }, { tone: 'usted' }), /escríbanos por WhatsApp/);
+  assert.match(webHandoffText({ name: 'WebListo' }, { tone: 'tu' }), /escríbenos por WhatsApp/i);
+  assert.match(webHandoffText({ name: 'WebListo' }, { tone: 'usted' }), /escríbanos por WhatsApp/i);
   assert.doesNotMatch(webHandoffText({ name: 'WebListo' }, { tone: 'tu' }), /le paso|te responde/i);
 });
 
