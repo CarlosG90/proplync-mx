@@ -23,6 +23,9 @@
     "api/agenda.js": {
       "maxDuration": 10
     },
+    "api/chat.js": {
+      "maxDuration": 20
+    },
     "api/pay.js": {
       "maxDuration": 15
     }

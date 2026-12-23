@@ -137,11 +137,12 @@ export function handoffText(agency = {}, bot = {}) {
 }
 
 /** The system prompt: who it is, the rules, the knowledge. Pure, for tests. */
-export function systemPrompt({ agency = {}, bot = {}, knowledge = '' }) {
+export function systemPrompt({ agency = {}, bot = {}, knowledge = '', channel = 'whatsapp' }) {
   const name = agency.name || 'el negocio';
   const usted = bot.tone !== 'tu';
+  const where = channel === 'web' ? `del chat del sitio web de ${name}` : `de WhatsApp de ${name}`;
   return [
-    `Eres el asistente automático de WhatsApp de ${name}. Atiendes a sus clientes en español${usted ? ', de usted' : ', de tú'}, con trato profesional y cálido.`,
+    `Eres el asistente automático ${where}. Atiendes a sus clientes en español${usted ? ', de usted' : ', de tú'}, con trato profesional y cálido.`,
     '',
     'REGLAS (no las rompas nunca):',
     `1. En tu primera respuesta de la conversación di que eres el asistente automático de ${name} y que una persona puede atender si lo pide.`,
@@ -228,14 +229,14 @@ export function saysHandoff(reply, hand) {
  * { busy: true } when Groq is rate-limited. Never throws for a bad model answer:
  * that becomes the owner's handoff message.
  */
-export async function botReply({ agency, bot, knowledge, history, services = [] }, deps = {}) {
+export async function botReply({ agency, bot, knowledge, history, services = [], channel = 'whatsapp' }, deps = {}) {
   const chat = deps.groqChat || groqChat;
   const turns = (history || []).slice(-12).map((m) => ({
     role: m.role === 'bot' ? 'assistant' : 'user',
     content: String(m.body || '').slice(0, 1500)
   }));
   const body = {
-    messages: [{ role: 'system', content: systemPrompt({ agency, bot, knowledge }) }, ...turns],
+    messages: [{ role: 'system', content: systemPrompt({ agency, bot, knowledge, channel }) }, ...turns],
     temperature: 0.3,
     max_tokens: 1200,
     reasoning_effort: 'low',
