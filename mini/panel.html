@@ -111,11 +111,12 @@
   .pn-tabs button[aria-selected=true]{background:var(--white);color:var(--ink);box-shadow:var(--shadow-sm)}
   /* client CRM */
   .pn-plans{border:0;margin:0;padding:0;min-width:0;display:grid;gap:10px}
-  .pn-plans label{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--white);cursor:pointer}
+  .pn-pay .pn-plans label{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--white);cursor:pointer}
   .pn-plans label:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
   .pn-plans input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink)}
-  .pn-plans b{display:block;color:var(--ink);font-size:.98rem;line-height:1.3}
-  .pn-plans small{display:block;color:var(--on-sand);font-size:.84rem;line-height:1.45;margin-top:3px}
+  .pn-pay:has(.pn-plans){display:block;background:none;border:0;padding:0}
+  .pn-pay .pn-plans b{display:block;font:600 .98rem/1.3 var(--body);color:var(--ink);text-align:left;word-break:normal}
+  .pn-pay .pn-plans small{display:block;color:var(--on-sand);font-size:.84rem;line-height:1.45;margin-top:3px}
   .pn-plans strong{color:var(--ink);font-size:1.1rem;line-height:1.3}
   .pn-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .pn-crm-sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
