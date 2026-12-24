@@ -120,34 +120,44 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-price-line b{color:#fff;font-weight:600}
 
   /* the page in a phone, and the chat where it is shared */
-  .mn-visual{position:relative;justify-self:center;width:min(360px,100%);height:590px}
-  .mn-phone{position:absolute;right:6px;top:6px;width:min(290px,80%);background:linear-gradient(145deg,#1b2a42,#050b15 40%);border-radius:44px;padding:9px;box-shadow:0 0 0 1px rgba(240,237,232,.2),0 50px 90px -30px rgba(0,0,0,.8);transform:rotate(3deg)}
-.mn-screen{background:#f8f5f0;border-radius:36px;overflow:hidden;height:640px}
-.dm-head{background:radial-gradient(90% 90% at 100% 0,var(--tone),transparent 75%),var(--ink);color:var(--on-ink);padding:44px 18px 20px}
-.dm-logo{width:46px;height:46px;border-radius:13px;background:var(--metal);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:400;font-size:1.4rem}
-  .dm-eye{font-size:.76rem;color:var(--cta);margin-top:12px}
-  .dm-name{font-family:var(--display);font-weight:400;font-size:1.45rem;line-height:1.12;margin-top:2px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .dm-acts{display:flex;gap:6px;margin-top:14px}
-  .dm-acts span{font-size:.76rem;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid rgba(240,237,232,.35)}
-  .dm-acts span:first-child{background:var(--metal);color:var(--ink);border-color:var(--cta)}
-  .dm-list{padding:12px;display:grid;gap:9px}
-  .dm-card{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-  .dm-card img{display:block;width:100%;height:104px;object-fit:cover}
-  .dm-card div{padding:9px 11px 11px}
-  .dm-card small{font-size:.7rem;color:var(--on-sand-dim)}
-  .dm-card b,.dm-svc b{display:block;font-weight:600;font-size:.9rem;line-height:1.25;color:var(--ink)}
-.dm-svc{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 10px;display:grid;grid-template-columns:44px 1fr;gap:11px;align-items:center;box-shadow:var(--shadow-card)}
-  .dm-svc .ic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,#fff)}
-  .dm-svc .ic svg{width:23px;height:23px}
-  .dm-card p,.dm-svc p{display:flex;justify-content:space-between;align-items:center;margin:5px 0 0;font-size:.82rem;color:var(--on-sand-dim)}
-  .dm-svc p{gap:6px;white-space:nowrap;letter-spacing:-.01em}
-  .dm-card p i,.dm-svc p i{font-style:normal;font-size:.72rem;font-weight:600;background:var(--metal);color:var(--ink);padding:5px 11px;border-radius:999px}
-  .dm-book b{display:block;font-weight:600;font-size:.9rem;color:var(--ink);margin:6px 0 8px}
-  .dm-book div{display:flex;gap:6px}
-  .dm-book span{flex:1;text-align:center;font-size:.8rem;font-weight:600;padding:8px 0;border:1px solid var(--sand-3);border-radius:9px;color:var(--ink);background:#fff}
+  .mn-visual{--s:.68;position:relative;justify-self:center;width:min(380px,100%);height:calc(844px * var(--s) + 46px)}
+  .mn-phone{position:absolute;right:8px;top:6px;width:calc(390px * var(--s) + 18px);height:calc(844px * var(--s) + 18px);background:linear-gradient(145deg,#2a3a55,#050b15 38%,#050b15 70%,#24344e);border-radius:calc(55px * var(--s) + 9px);box-shadow:0 0 0 1.5px rgba(240,237,232,.28),0 50px 90px -30px rgba(0,0,0,.8);transform:rotate(3deg)}
+  /* side buttons: action and volume on the left, power on the right */
+  .mn-phone::before,.mn-phone::after{content:"";position:absolute;width:3px;background:#2a3a55}
+  .mn-phone::before{left:-4px;top:17%;height:5%;border-radius:3px 0 0 3px;box-shadow:0 52px 0 2px #2a3a55,0 108px 0 2px #2a3a55}
+  .mn-phone::after{right:-4px;top:26%;height:13%;border-radius:0 3px 3px 0}
+  .mn-screen{position:absolute;left:9px;top:9px;width:390px;height:844px;transform:scale(var(--s));transform-origin:0 0;background:#f8f5f0;border-radius:55px;overflow:hidden;display:flex;flex-direction:column;line-height:1.35}
+  .ip-bar{flex:none;position:relative;height:50px;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0;font-size:17px;font-weight:600;color:#fff}
+  .ip-bar i{position:absolute;left:50%;top:11px;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000}
+  .ip-bar svg{width:66px;height:13px;fill:currentColor}
+  .ip-home{position:absolute;left:50%;bottom:8px;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#0a1628}
+  .dm-head{flex:none;background:var(--ink);color:var(--on-ink);padding:14px 22px 22px}
+  .dm-top{background:radial-gradient(110% 150% at 100% 0,var(--tone),transparent 70%),var(--ink)}
+  .dm-logo{width:58px;height:58px;border-radius:16px;background:var(--metal);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.75rem}
+  .dm-eye{font-size:.9rem;color:var(--cta);margin-top:14px}
+  .dm-name{font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1.12;margin-top:2px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dm-acts{display:flex;gap:8px;margin-top:16px}
+  .dm-acts span{font-size:.92rem;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid rgba(240,237,232,.35)}
+  .dm-acts span:first-child{background:var(--metal);color:var(--ink);border-color:transparent}
+  .dm-list{flex:1;min-height:0;overflow:hidden;padding:16px 16px 0;display:flex;flex-direction:column;gap:11px}
+  .dm-card{flex:none;background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
+  .dm-card img{display:block;width:100%;height:150px;object-fit:cover}
+  .dm-card div{padding:11px 14px 13px}
+  .dm-card small{font-size:.8rem;color:var(--on-sand-dim)}
+  .dm-card b,.dm-svc b{display:block;font-weight:600;font-size:1.03rem;line-height:1.25;color:var(--ink)}
+  .dm-svc{flex:none;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 12px;display:grid;grid-template-columns:54px 1fr;gap:13px;align-items:center;box-shadow:var(--shadow-card)}
+  .dm-svc .ic{width:54px;height:54px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,#fff)}
+  .dm-svc .ic svg{width:28px;height:28px}
+  .dm-card p,.dm-svc p{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0 0;font-size:.95rem;color:var(--on-sand-dim);white-space:nowrap}
+  .dm-card p i,.dm-svc p i{font-style:normal;font-size:.85rem;font-weight:600;background:var(--metal);color:var(--ink);padding:6px 15px;border-radius:999px}
+  .dm-book{flex:none}
+  .dm-book b{display:block;font-weight:600;font-size:1.03rem;color:var(--ink);margin:8px 0 10px}
+  .dm-book div{display:flex;gap:8px}
+  .dm-book span{flex:1;text-align:center;font-size:.95rem;font-weight:600;padding:12px 0;border:1px solid var(--sand-3);border-radius:12px;color:var(--ink);background:#fff}
   .dm-book span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .dm-float{flex:none;margin:10px 16px 28px;padding:15px;border-radius:999px;background:var(--metal);color:var(--ink);font-weight:600;font-size:1rem;text-align:center}
   /* what the page is for: the client's message, arriving */
-  .mn-chat{position:absolute;left:0;bottom:22px;width:min(272px,80%);background:#efe7db;border-radius:20px;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform:rotate(-2.5deg);z-index:2;color:#1d1810;font-size:.84rem;line-height:1.35}
+  .mn-chat{position:absolute;left:0;bottom:64px;width:min(250px,72%);background:#efe7db;border-radius:20px;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform:rotate(-2.5deg);z-index:2;color:#1d1810;font-size:.84rem;line-height:1.35}
   .mn-chat-top{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#5d5446;margin:0 2px 9px}
   .mn-chat-top i{width:26px;height:26px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center}
   .mn-chat-top svg{width:15px;height:15px}
@@ -159,7 +169,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-prev>div:last-child{min-width:0}
   .mn-bub p{margin:6px 5px 2px}
   .mn-reply{background:#fff;border-radius:14px 14px 14px 4px;padding:8px 11px;margin:8px 22px 0 0}
-  .mn-visual-note{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:.76rem;color:rgba(255,255,255,.8);z-index:2}
+  .mn-visual-note{position:absolute;right:8px;width:calc(390px * var(--s) + 18px);bottom:0;text-align:center;font-size:.76rem;color:rgba(255,255,255,.75)}
   .mn-paint{animation:mn-paint .45s ease both}
   @keyframes mn-paint{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 
@@ -298,14 +308,55 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-sec{background:var(--paper)}
   .mn-tint{background:var(--white)}
 
+  /* ── Reservations: navy like the hero, so it reads as the second thing to know ── */
+  .mn-book{background:radial-gradient(45% 60% at 80% 45%,rgba(45,138,133,.45),transparent 72%),radial-gradient(40% 50% at 0 0,rgba(201,169,110,.22),transparent 70%),#0a1628;color:var(--on-ink);scroll-margin-top:64px;overflow:hidden}
+  .mn-book h2{color:#fff}
+  .mn-book h2 em{font-style:italic;font-weight:400;background:var(--metal-text);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+  .mn-book-grid{display:grid;gap:var(--sp-12);align-items:center}
+  .mn-book-lede{margin-top:var(--sp-4);color:rgba(255,255,255,.86);font-size:1.08rem;line-height:1.55;max-width:32em}
+  .mn-book-steps{list-style:none;counter-reset:b;margin:var(--sp-8) 0;padding:0;display:grid;gap:var(--sp-5)}
+  .mn-book-steps li{counter-increment:b;display:grid;grid-template-columns:44px 1fr;column-gap:var(--sp-3)}
+  .mn-book-steps li::before{content:counter(b);grid-row:span 2;width:36px;height:36px;border-radius:50%;background:var(--metal);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700}
+  .mn-book-steps h3{font-family:var(--body);font-weight:600;font-size:1.08rem;color:#fff}
+  .mn-book-steps p{margin-top:4px;color:rgba(255,255,255,.78);line-height:1.5;max-width:32em}
+  .mn-book-note{margin-top:var(--sp-3);color:rgba(255,255,255,.7);font-size:.92rem}
+  .mn-book-visual{--s:.68;position:relative;justify-self:center;width:min(380px,100%);height:calc(844px * var(--s) + 30px)}
+  .mn-book-visual .mn-phone{right:calc(50% - 195px * var(--s) - 9px);transform:rotate(-2deg)}
+  .bk-body{flex:1;display:flex;flex-direction:column;padding:18px 18px 0;color:var(--ink)}
+  .bk-month{font-family:var(--display);font-weight:400;font-size:1.3rem;text-align:center}
+  .bk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center}
+  .bk-cal em{font-style:normal;font-size:.75rem;font-weight:600;color:var(--on-sand-light)}
+  .bk-cal span{height:44px;display:flex;align-items:center;justify-content:center;border-radius:11px;font-size:.95rem;font-weight:600}
+  .bk-cal span:not(:empty){background:#fff;border:1px solid var(--line)}
+  .bk-cal span.off{background:none;border-color:transparent;color:#98a1b0;text-decoration:line-through;font-weight:400}
+  .bk-cal span.on{background:var(--ink);color:#fff}
+  .bk-day{margin:18px 0 10px;font-size:1.03rem}
+  .bk-times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bk-times span{padding:11px 0;text-align:center;border:1px solid var(--sand-3);border-radius:999px;background:#fff;font-weight:600}
+  .bk-times .on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .bk-times .no{background:none;color:#98a1b0;text-decoration:line-through}
+  .mn-req{position:absolute;right:0;bottom:6%;z-index:2;width:min(230px,70%);background:#fff;color:var(--ink);border-radius:16px;padding:13px 14px;box-shadow:0 24px 50px -16px rgba(0,0,0,.7);transform:rotate(2deg);font-size:.86rem;line-height:1.35}
+  .mn-req b,.mn-req span{display:block}
+  .mn-req span{color:var(--on-sand-dim);margin-top:2px}
+  .mn-req div{display:flex;gap:6px;margin-top:10px}
+  .mn-req i{flex:1;text-align:center;font-style:normal;font-weight:600;font-size:.8rem;padding:7px 0;border-radius:999px;border:1px solid var(--sand-3)}
+  .mn-req i.ok{background:var(--metal);border-color:transparent}
+  @media (min-width:760px){.mn-book-grid{grid-template-columns:1.1fr 1fr}.mn-book-visual{--s:.62}}
+  @media (min-width:900px){.mn-book-visual{--s:.72}}
+
   /* Real customer pages beside that customer's own words. Screenshots (img/examples/) rather than live iframes:
      the landing stays fast and a customer's later edit can't break it. Refresh them by hand. */
   .mn-ex-list{display:grid;gap:var(--sp-14);margin-top:var(--sp-10)}
   .mn-ex-row{margin:0;display:grid;gap:var(--sp-6);align-items:center}
-  .mn-ex-phone{display:block;width:100%;max-width:300px;border-radius:34px;padding:7px;background:linear-gradient(145deg,#1b2a42,#050b15 40%);margin:0 auto;box-shadow:var(--shadow-xl),0 30px 60px -30px rgba(10,22,40,.5);transition:transform .35s var(--ease)}
+  .mn-ex-phone{display:block;width:100%;max-width:262px;border-radius:46px;padding:8px;background:linear-gradient(145deg,#2a3a55,#050b15 38%,#050b15 70%,#24344e);margin:0 auto;box-shadow:var(--shadow-xl),0 30px 60px -30px rgba(10,22,40,.5);transition:transform .35s var(--ease)}
   .mn-ex-phone:hover{transform:translateY(-4px)}
+  .mn-ex-screen{position:relative;display:flex;flex-direction:column;aspect-ratio:390/844;border-radius:38px;overflow:hidden;background:#1f2a3d}
+  .mn-ex-screen .ip-bar{height:32px;padding:2px 22px 0;font-size:11.500px}
+  .mn-ex-screen .ip-bar i{top:7px;width:76px;height:22px;margin-left:-38px}
+  .mn-ex-screen .ip-bar svg{width:43px;height:9px}
+  .mn-ex-screen .ip-home{width:92px;height:4px;margin-left:-46px;bottom:6px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.6)}
   /* While a screenshot loads (lazy, so on a slow phone that can take seconds) the screen shows that page's own colours. */
-  .mn-ex-phone img{display:block;width:100%;height:auto;aspect-ratio:390/520;object-fit:cover;object-position:top;border-radius:26px;background:linear-gradient(180deg,var(--ex-a,#1d2a3f) 0 26%,var(--ex-b,#0a1628) 26%)}
+  .mn-ex-phone img{display:block;flex:1;min-height:0;width:100%;object-fit:cover;object-position:top;background:linear-gradient(180deg,var(--ex-a,#1d2a3f) 0 26%,var(--ex-b,#0a1628) 26%)}
   .mn-ex-row blockquote{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.25rem,1.05rem + .8vw,1.7rem);line-height:1.38;color:var(--ink);max-width:28em}
   .mn-ex-row figcaption{margin-top:var(--sp-5);color:var(--on-sand-dim);line-height:1.5}
   .mn-ex-row figcaption b{display:block;color:var(--ink);font-weight:600;font-size:1.08rem}
@@ -358,7 +409,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   @media (min-width:640px){
     .mn-types{grid-template-columns:repeat(3,1fr)}
     .mn-start-row{grid-template-columns:1fr auto}
-    .mn-ex-row{grid-template-columns:270px 1fr;gap:var(--sp-10)}
+    .mn-ex-row{grid-template-columns:262px 1fr;gap:var(--sp-10)}
     .mn-plan{grid-template-columns:1fr 1.15fr;padding:var(--sp-10);gap:var(--sp-10)}
   }
   @media (max-width:899px){.mn-bar.on{display:flex}}
@@ -366,20 +417,19 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     .mn-links{display:flex}
     .mn-hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--sp-8)}
     .mn-hero-copy{padding-bottom:var(--sp-16)}
-    .mn-visual{height:auto;min-height:560px;width:100%;max-width:390px;justify-self:end}
+    .mn-visual{margin-bottom:var(--sp-8)}
+    .mn-visual{--s:.6;width:100%;justify-self:end;align-self:center}
   }
-  @media (min-width:760px) and (max-width:899px){.mn-types{grid-template-columns:1fr 1fr}.mn-start-row{grid-template-columns:1fr}.mn-screen{height:720px}.mn-phone{top:auto;bottom:-90px}.mn-chat{bottom:18px;left:-24px}}
+  @media (min-width:760px) and (max-width:899px){.mn-types{grid-template-columns:1fr 1fr}.mn-start-row{grid-template-columns:1fr}.mn-visual{--s:.6}.mn-chat{left:-20px}}
   @media (min-width:900px){
     .mn-hero{padding-top:var(--sp-12)}
     .mn-hero-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:var(--sp-10)}
-    .mn-hero-copy{padding-bottom:var(--sp-20)}
-    .mn-screen{height:780px}
-    .mn-chat{bottom:44px;left:-46px}
-    .mn-visual-note{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:.76rem;color:rgba(255,255,255,.8);z-index:2}
+    .mn-visual{--s:.72}
+    .mn-chat{bottom:80px;left:-50px}
     .mn-how-list{grid-template-columns:repeat(3,1fr);gap:var(--sp-10)}
     .mn-how-list li{display:block}
     .mn-how-list li::before{display:block;margin-bottom:var(--sp-3)}
-    .mn-ex-row{grid-template-columns:300px 1fr;gap:var(--sp-16);max-width:980px}
+    .mn-ex-row{grid-template-columns:262px 1fr;gap:var(--sp-16);max-width:980px}
     .mn-pv-grid{grid-template-columns:repeat(2,1fr)}
     .mn-addon{grid-template-columns:1fr auto;column-gap:var(--sp-8);align-items:center}
   }
@@ -404,6 +454,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <span class="wordmark">Web<span class="accent">Listo</span></span>
     </a>
     <div class="mn-links">
+      <a href="#citas" data-es="Reservaciones" data-en="Bookings">Reservaciones</a>
       <a href="#ejemplos" data-es="Ejemplos" data-en="Examples">Ejemplos</a>
       <a href="#precios" data-es="Precio" data-en="Price">Precio</a>
       <a href="#preguntas" data-es="Preguntas" data-en="Questions">Preguntas</a>
@@ -432,6 +483,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   <symbol id="i-wrench" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 1 5-1l-2.6 2.6 1 2 2 .9 1-1a4 4 0 0 1-5.4 4L9 20.5a2.1 2.1 0 0 1-3-3l6.500-6.500a4 4 0 0 1 2-4.500z"/></g></symbol>
   <symbol id="i-scissors" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6.500" r="2.500"/><circle cx="6" cy="17.500" r="2.500"/><path d="M8.200 8 20 17M8.200 16 20 7"/></g></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 12H4z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></g></symbol>
+  <symbol id="i-status" viewBox="0 0 66 13"><path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3zM31 3c3.500 0 6 1.500 7.500 3L37 7.500C35.500 6 33.500 5 31 5s-4.500 1-6 2.500L23.500 6C25 4.500 27.500 3 31 3zm0 4c1.800 0 3 .700 4 1.700L31 13l-4-4.300C28 7.700 29.200 7 31 7z"/><rect x="42" y=".500" width="21" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="44" y="2.500" width="17" height="8" rx="2"/><path d="M64.500 4.500v4c1-.300 1.500-1 1.500-2s-.500-1.700-1.500-2z" opacity=".5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h12V9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 </svg>
@@ -440,7 +492,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   <div class="mn-wrap mn-hero-grid">
     <div class="mn-hero-copy">
       <h1 id="hero-h1" data-es="Tus servicios y precios en <em>un solo link</em>" data-en="Your services and prices in <em>one link</em>">Tus servicios y precios en <em>un solo link</em></h1>
-      <p class="lede" id="hero-lede" data-es="Tus clientes lo abren, ven lo que ofreces y te escriben por WhatsApp. Empieza aquí y mira cómo queda." data-en="Your clients open it, see what you offer and message you on WhatsApp. Start here and see how it looks.">Tus clientes lo abren, ven lo que ofreces y te escriben por WhatsApp. Empieza aquí y mira cómo queda.</p>
+      <p class="lede" id="hero-lede" data-es="Tus clientes lo abren, ven lo que ofreces y apartan su cita. Empieza aquí y mira cómo queda." data-en="Your clients open it, see what you offer and book a time. Start here and see how it looks.">Tus clientes lo abren, ven lo que ofreces y apartan su cita. Empieza aquí y mira cómo queda.</p>
       <form class="mn-start" id="mn-start" novalidate>
         <fieldset>
           <legend data-es="¿A qué te dedicas?" data-en="What do you do?">¿A qué te dedicas?</legend>
@@ -456,7 +508,8 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       </form>
     </div>
     <div class="mn-visual" aria-hidden="true">
-      <div class="mn-phone"><div class="mn-visual-note" data-es="Página de ejemplo" data-en="Example page">Página de ejemplo</div><div class="mn-screen" id="mn-demo"></div></div>
+      <div class="mn-phone"><div class="mn-screen" id="mn-demo"></div></div>
+      <div class="mn-visual-note" data-es="Página de ejemplo" data-en="Example page">Página de ejemplo</div>
       <div class="mn-chat" id="mn-chat"></div>
     </div>
   </div>
@@ -635,7 +688,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     <!-- Real customer words only. Each quote is published with the customer's OK. -->
     <div class="mn-ex-list">
       <figure class="mn-ex-row">
-        <a class="mn-ex-phone" href="/raices-de-plata" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img style="--ex-a:#ef8a74;--ex-b:#1c1c22" src="/img/examples/raices-de-plata.jpg" alt="" loading="lazy" width="390" height="520"></a>
+        <a class="mn-ex-phone" href="/raices-de-plata" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="mn-ex-screen"><div class="ip-bar"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><img style="--ex-a:#ef8a74;--ex-b:#1c1c22" src="/img/examples/raices-de-plata.jpg" alt="" loading="lazy" width="390" height="520"><span class="ip-home"></span></span></a>
         <div>
           <blockquote data-es="“Hace unos meses pagué $6,000 por una landing page que todavía no me entregan. Con WebListo creé yo mismo el minisitio de Raíces de Plata en cinco minutos y por solo $249. Me sorprendió lo fácil que fue tener mi negocio en línea.”" data-en="“A few months ago I paid $6,000 for a landing page that still hasn’t been delivered. With WebListo I built the Raíces de Plata site myself in five minutes, for just $249. I was surprised how easy it was to get my business online.”">“Hace unos meses pagué $6,000 por una landing page que todavía no me entregan. Con WebListo creé yo mismo el minisitio de Raíces de Plata en cinco minutos y por solo $249. Me sorprendió lo fácil que fue tener mi negocio en línea.”</blockquote>
           <figcaption><b>Francisco Gómez</b><span data-es="Raíces de Plata, joyería en Tehuacán" data-en="Raíces de Plata, jewelry in Tehuacán">Raíces de Plata, joyería en Tehuacán</span></figcaption>
@@ -643,13 +696,37 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
         </div>
       </figure>
       <figure class="mn-ex-row">
-        <a class="mn-ex-phone" href="/gael-inmobiliaria" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img style="--ex-a:#1f5f6b;--ex-b:#0c1a2e" src="/img/examples/gael-inmobiliaria.jpg" alt="" loading="lazy" width="390" height="520"></a>
+        <a class="mn-ex-phone" href="/gael-inmobiliaria" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="mn-ex-screen"><div class="ip-bar"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><img style="--ex-a:#1f5f6b;--ex-b:#0c1a2e" src="/img/examples/gael-inmobiliaria.jpg" alt="" loading="lazy" width="390" height="520"><span class="ip-home"></span></span></a>
         <div>
           <blockquote data-es="“Antes mandaba fotos e información de cada propiedad una por una por WhatsApp. Ahora comparto un solo link con todo mi inventario, le doy seguimiento a cada cliente desde el CRM y lanzo mis campañas de Facebook directo a mi página. Me ahorra horas cada semana y me veo mucho más profesional.”" data-en="“I used to send photos and details of each property one by one on WhatsApp. Now I share a single link with my whole inventory, follow up with every client from the CRM, and run my Facebook campaigns straight to my page. It saves me hours every week and I look much more professional.”">“Antes mandaba fotos e información de cada propiedad una por una por WhatsApp. Ahora comparto un solo link con todo mi inventario, le doy seguimiento a cada cliente desde el CRM y lanzo mis campañas de Facebook directo a mi página. Me ahorra horas cada semana y me veo mucho más profesional.”</blockquote>
           <figcaption><b>Gael</b><span data-es="Gael Inmobiliaria, bienes raíces en Tehuacán" data-en="Gael Inmobiliaria, real estate in Tehuacán">Gael Inmobiliaria, bienes raíces en Tehuacán</span></figcaption>
           <a class="mn-textlink" href="/gael-inmobiliaria" target="_blank" rel="noopener" data-es="Abrir la página de Gael Inmobiliaria" data-en="Open the Gael Inmobiliaria page">Abrir la página de Gael Inmobiliaria</a>
         </div>
       </figure>
+    </div>
+  </div>
+</section>
+
+<!-- Reservations. Say only what the product does: the client requests a free time, the time is held, the owner
+     confirms and sends the WhatsApp message (api/agenda.js). No automatic confirmations or reminders exist. -->
+<section class="mn-sec mn-book" id="citas">
+  <div class="mn-wrap mn-book-grid">
+    <div>
+      <h2 data-es="Reservaciones en automático, <em>aunque no contestes</em>" data-en="Bookings on autopilot, <em>even when you can't answer</em>">Reservaciones en automático, <em>aunque no contestes</em></h2>
+      <p class="mn-book-lede" data-es="Deja de buscar hueco a puro mensaje. Tu página toma las citas mientras trabajas o descansas." data-en="Stop finding a slot message by message. Your page takes bookings while you work or rest.">Deja de buscar hueco a puro mensaje. Tu página toma las citas mientras trabajas o descansas.</p>
+      <ol class="mn-book-steps"><li><h3 data-es="Tu cliente elige solo" data-en="Your client books alone">Tu cliente elige solo</h3><p data-es="Ve en tu página los días y horas que tienes libres y aparta a cualquier hora, sin escribirte primero." data-en="Your page shows your free days and times, and they book at any hour without messaging you first.">Ve en tu página los días y horas que tienes libres y aparta a cualquier hora, sin escribirte primero.</p></li><li><h3 data-es="El horario se aparta" data-en="The time is held">El horario se aparta</h3><p data-es="Nadie más puede pedir la misma hora. La solicitud llega a tu panel con nombre, WhatsApp y servicio." data-en="Nobody else can ask for that time. The request reaches your panel with name, WhatsApp and service.">Nadie más puede pedir la misma hora. La solicitud llega a tu panel con nombre, WhatsApp y servicio.</p></li><li><h3 data-es="Tú confirmas con un toque" data-en="You confirm with one tap">Tú confirmas con un toque</h3><p data-es="Se abre WhatsApp con el mensaje ya escrito para avisarle a tu cliente." data-en="WhatsApp opens with the message already written to let your client know.">Se abre WhatsApp con el mensaje ya escrito para avisarle a tu cliente.</p></li></ol>
+      <a href="#inicio" class="btn btn-gold js-start" data-es="Quiero recibir citas" data-en="I want to take bookings">Quiero recibir citas</a>
+      <p class="mn-book-note" data-es="Incluido en los $249 por 3 meses." data-en="Included in the MXN 249 for 3 months.">Incluido en los $249 por 3 meses.</p>
+    </div>
+    <div class="mn-book-visual" aria-hidden="true">
+      <div class="mn-phone"><div class="mn-screen"><div class="ip-bar dm-top"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><div class="dm-head dm-top"><div class="dm-name">Estudio Valeria</div><div class="dm-eye" data-es="Agenda tu cita" data-en="Book your appointment">Agenda tu cita</div></div>
+        <div class="bk-body">
+          <b class="bk-month" data-es="Enero 2027" data-en="January 2027">Enero 2027</b>
+          <div class="bk-cal"><em>L</em><em>M</em><em>M</em><em>J</em><em>V</em><em>S</em><em>D</em><span></span><span></span><span></span><span></span><span class="off">1</span><span class="off">2</span><span class="off">3</span><span class="off">4</span><span class="off">5</span><span class="off">6</span><span class="off">7</span><span class="off">8</span><span class="off">9</span><span class="off">10</span><span class="">11</span><span class="on">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="off">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="off">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="off">31</span></div>
+          <b class="bk-day" data-es="Martes 12" data-en="Tuesday 12">Martes 12</b>
+          <div class="bk-times"><span>10:00</span><span class="on">11:00</span><span class="no">12:00</span><span>13:00</span><span>16:00</span><span>17:00</span></div>
+        </div><span class="ip-home"></span></div></div>
+      <div class="mn-req"><b data-es="Nueva solicitud de cita" data-en="New booking request">Nueva solicitud de cita</b><span data-es="Mariana, martes 12 a las 11:00" data-en="Mariana, Tuesday 12 at 11:00">Mariana, martes 12 a las 11:00</span><div><i class="ok" data-es="Confirmar" data-en="Confirm">Confirmar</i><i data-es="Rechazar" data-en="Decline">Rechazar</i></div></div>
     </div>
   </div>
 </section>
@@ -807,8 +884,8 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
      leaves the headline alone: text changing length above the buttons would move them under the visitor's thumb. */
   var HERO = {
     any: ['Tus servicios y precios en <em>un solo link</em>', 'Your services and prices in <em>one link</em>',
-      'Tus clientes lo abren, ven lo que ofreces y te escriben por WhatsApp. Empieza aquí y mira cómo queda.',
-      'Your clients open it, see what you offer and message you on WhatsApp. Start here and see how it looks.'],
+      'Tus clientes lo abren, ven lo que ofreces y apartan su cita. Empieza aquí y mira cómo queda.',
+      'Your clients open it, see what you offer and book a time. Start here and see how it looks.'],
     real_estate: ['Todas tus propiedades en <em>un solo link</em>', 'All your properties in <em>one link</em>',
       'Deja de reenviar fotos y fichas una por una. Tus clientes abren tu página y te escriben por WhatsApp desde la propiedad que les interesó.',
       'Stop forwarding photos and details one by one. Your clients open your page and message you on WhatsApp from the property they liked.'],
@@ -1009,6 +1086,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
                    beauty: ['Estudio Valeria', [['Corte y peinado', 'Desde MXN $350'], ['Manicure y pedicure', 'MXN $480'], ['Masaje relajante · 60 min', 'MXN $650']]],
                    commerce: ['Abarrotes La Esquina', [['Despensa básica', 'Desde MXN $350'], ['Envío a domicilio', 'MXN $40'], ['Caja de refrescos · mayoreo', 'MXN $210']]],
                    general: ['Ana López · Fotografía', [['Sesión de retrato', 'MXN $1,500'], ['Boda completa', 'Desde MXN $12,000'], ['Evento por hora', 'MXN $900']]] };
+  var IP_ICONS = '<svg viewBox="0 0 66 13" aria-hidden="true"><path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3zM31 3c3.500 0 6 1.500 7.500 3L37 7.500C35.500 6 33.500 5 31 5s-4.500 1-6 2.500L23.500 6C25 4.500 27.500 3 31 3zm0 4c1.800 0 3 .700 4 1.700L31 13l-4-4.300C28 7.700 29.200 7 31 7z"/><rect x="42" y=".500" width="21" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="44" y="2.500" width="17" height="8" rx="2"/><path d="M64.500 4.500v4c1-.300 1.500-1 1.500-2s-.500-1.700-1.500-2z" opacity=".5"/></svg>';
   function renderDemo() {
     // No type yet: the generic example (a photographer). Real estate keeps the houses. The name is theirs as they type it.
     var key = TYPE || 'general', d = DEMO_SVC[key], typed = $('mn-hname').value.trim();
@@ -1025,10 +1103,12 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
           '<p>' + escapeHtml(money(p)) + '<i>' + escapeHtml(t('Me interesa', 'I\'m interested')) + '</i></p></div></div>';
       }).join('');
     }
-    $('mn-demo').innerHTML = '<div class="dm-head"><div class="dm-logo">' + escapeHtml(Array.from(name)[0].toUpperCase()) + '</div>' +
+    var bar = '<div class="ip-bar dm-top"><b>9:41</b><i></i>' + IP_ICONS + '</div>';
+    $('mn-demo').innerHTML = bar + '<div class="dm-head"><div class="dm-logo">' + escapeHtml(Array.from(name)[0].toUpperCase()) + '</div>' +
       '<div class="dm-eye">' + escapeHtml(pair(TYPES[key].eyebrow)) + '</div><div class="dm-name">' + escapeHtml(name) + '</div>' +
       '<div class="dm-acts"><span>WhatsApp</span><span>' + escapeHtml(t('Agendar cita', 'Book')) + '</span></div></div><div class="dm-list">' + list +
-      '<div class="dm-book"><b>' + escapeHtml(t('Agenda tu cita', 'Book your appointment')) + '</b><div>' + ['10:00', '11:00', '12:30'].map(function (h, i) { return '<span' + (i === 1 ? ' class="on"' : '') + '>' + h + '</span>'; }).join('') + '</div></div></div>';
+      '<div class="dm-book"><b>' + escapeHtml(t('Agenda tu cita', 'Book your appointment')) + '</b><div>' + ['10:00', '11:00', '12:30'].map(function (h, i) { return '<span' + (i === 1 ? ' class="on"' : '') + '>' + h + '</span>'; }).join('') + '</div></div></div>' +
+      '<div class="dm-float">' + escapeHtml(t('Escribir por WhatsApp', 'Message on WhatsApp')) + '</div><span class="ip-home"></span>';
     $('mn-chat').innerHTML = '<div class="mn-chat-top"><i><svg><use href="#i-wa"/></svg></i>' + escapeHtml(t('Tu cliente', 'Your client')) + '</div>' +
       '<div class="mn-bub"><div class="mn-prev"><div class="ic">' + escapeHtml(Array.from(name)[0].toUpperCase()) + '</div><div><b>' + escapeHtml(name) + '</b><span>weblisto.app</span></div></div>' +
       '<p>' + escapeHtml(d ? t('Aquí están mis servicios y precios', 'Here are my services and prices') : t('Aquí están mis propiedades', 'Here are my properties')) + '</p></div>' +
