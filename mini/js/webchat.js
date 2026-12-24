@@ -32,10 +32,14 @@
   function save(list) { try { sessionStorage.setItem(KEY, JSON.stringify(list.slice(-MAX))); } catch (e) {} }
   function track(name) { if (window.miniTrack) window.miniTrack(name); }
 
+  // Prices and the promotion's last day: api/_lib/plans.js (test/mini-plans.test.mjs keeps them equal).
+  var PROMO = Date.now() < Date.parse('2027-02-08T06:00:00Z');
   var QUICK = [
     { q: ['¿Cuánto cuesta?', 'How much is it?'],
-      a: ['$249 pesos por 3 meses, en un solo pago. No se renueva solo: si no sigues, tu página se pausa y no se borra nada. Ves tu página terminada antes de pagar.',
-          'MXN 249 for 3 months, one payment. It does not renew by itself: if you stop, your page pauses and nothing is deleted. You see your finished page before you pay.'] },
+      a: [(PROMO ? 'Tu primer mes cuesta $49 pesos con todo incluido, si tu negocio es nuevo en WebListo (hasta el 7 de febrero). Después eliges: ' : 'Hay dos planes: ') +
+            'Página, $249 pesos por 3 meses o $799 por un año; o Negocio, con tu lista de clientes, $499 por 3 meses. No hay cargos automáticos y ves tu página terminada antes de pagar.',
+          (PROMO ? 'Your first month is MXN 49 with everything included, if your business is new to WebListo (until 7 February). Then you choose: ' : 'There are two plans: ') +
+            'Página, MXN 249 for 3 months or MXN 799 for a year; or Negocio, with your client list, MXN 499 for 3 months. No automatic charges, and you see your finished page before you pay.'] },
     { q: ['¿Sirve para mi negocio?', 'Does it work for my business?'],
       a: ['Sirve si ofreces servicios, productos o propiedades y tus clientes te escriben por WhatsApp. No es una tienda con carrito: el cliente ve tus precios y te escribe. ¿A qué te dedicas?',
           'It works if you offer services, products or properties and your clients message you on WhatsApp. It is not a store with a cart: clients see your prices and message you. What do you do?'] },
