@@ -95,3 +95,21 @@ test('chat: a rate-limited visitor gets nothing more', async () => {
   assert.equal(r.statusCode, 429);
   assert.equal(called, false);
 });
+
+test('systemPrompt on the web: relate it to their business and point to the button; WhatsApp keeps its own questions', () => {
+  const web = systemPrompt({ agency: { name: 'X' }, channel: 'web' }), wa = systemPrompt({ agency: { name: 'X' } });
+  assert.match(web, /"Crear mi página"/);
+  assert.match(web, /No pidas su nombre, teléfono ni presupuesto/);
+  assert.doesNotMatch(web, /pide su nombre/);
+  assert.match(wa, /pide su nombre/);
+  assert.doesNotMatch(wa, /Crear mi página/);
+});
+
+test('webchat.js: never opens by itself, and its written answers match the price on the page', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const js = await readFile(new URL('../mini/js/webchat.js', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../mini/index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(js, /setTimeout\(\s*open/);
+  assert.match(js, /\$249 pesos por 3 meses/); assert.match(page, /\$249 por 3 meses/);
+  assert.match(js, /WL_START/); assert.match(page, /window\.WL_START = /);
+});
