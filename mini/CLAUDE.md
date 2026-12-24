@@ -12,7 +12,7 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
 
 | What | File |
 |---|---|
-| Landing (live at https://weblisto.app) | `index.html`: the sign-up starts in the hero (type + name), which repaints per business type (`data-wall`); headline per type in `HERO`, only for `?tipo=` |
+| Landing (live at https://weblisto.app) | `index.html`: the sign-up starts in the hero (type + name), whose light takes the business type's colour (`data-wall` → `--glow`); headline per type in `HERO`, only for `?tipo=` |
 | Chat on the landing | `js/webchat.js` + `api/chat.js`: never opens by itself; common questions answered in the file (`QUICK`), the rest by the assistant |
 | Owner panel | `panel.html` + `api/panel.js` |
 | Public page `/:slug` | `p.html` rendered by `api/page.js` (model in `api/_page-model.js`) |

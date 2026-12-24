@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://weblisto.app/img/og-weblisto.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/nav.css">
 <link rel="stylesheet" href="/css/components.css">
@@ -53,42 +53,48 @@
   endpoint the dashboard uses. A failed photo never fails the page.
 -->
 <style>
-  /* LOOK (2026-12-24): a painted shop front. The hero is a two-tone wall, the way shops here are painted, and it
-     repaints when the visitor says what they do (data-wall on <body>). That is the one loud thing on the page; the
-     sections below are white and quiet. Navy, gold and Fraunces stay: they are the logo and the social profiles.
+  /* LOOK (2026-12-24, second pass): evening light on navy. The owner preferred the first page's colours to a flat
+     painted wall, so its materials are back: metallic gold, light Fraunces with a gold italic, warm paper, a tilted
+     phone. What is new is that the light in the hero takes the colour of the visitor's business (data-wall on <body>).
      WHY THE PICKER IS IN THE HERO: under it, few visitors ever reached the first question. */
   :root{--mn-max:1120px;--mono:var(--body);
-    --paper:#f4f6f8;--sand:#e9edf1;--sand-2:#dde3e9;--sand-3:#b9c3ce;--on-sand-light:#5f6b7c;--on-sand-dim:#4d596b;
-    --cta:#e6c07b;--cta-hover:#f0cf92;--wa:#1f7a4d;
-    --wall:#0a1628;--wall-2:#16304f}
-  body[data-wall=real_estate]{--wall:#0e4950;--wall-2:#092f35}
-  body[data-wall=professional]{--wall:#263a75;--wall-2:#18264f}
-  body[data-wall=trades]{--wall:#84391b;--wall-2:#582410}
-  body[data-wall=beauty]{--wall:#961d56;--wall-2:#641138}
-  body[data-wall=commerce]{--wall:#1c5c37;--wall-2:#103d23}
-  body[data-wall=general]{--wall:#4c3076;--wall-2:#321e50}
+    --on-sand-light:#667085;--on-sand-dim:#525d70;
+    --metal:linear-gradient(160deg,#ecd6a4 0%,#d3b176 45%,#b48d4f 100%);--metal-text:linear-gradient(100deg,#f3dfb2,#d3ae6c 60%,#e8cd97);
+    --cta:#dcbd84;--wa:#1f7a4d;
+    --glow:#c9a96e;--glow-2:#2d8a85;--tone:#1f6b67}
+  body[data-wall=real_estate]{--glow:#2fa39c;--glow-2:#c9a96e;--tone:#1f6b67}
+  body[data-wall=professional]{--glow:#4a78d6;--glow-2:#c9a96e;--tone:#2c4f9c}
+  body[data-wall=trades]{--glow:#d9763c;--glow-2:#c9a96e;--tone:#a04a1d}
+  body[data-wall=beauty]{--glow:#d2558f;--glow-2:#c9a96e;--tone:#a02f66}
+  body[data-wall=commerce]{--glow:#3fa869;--glow-2:#c9a96e;--tone:#24703f}
+  body[data-wall=general]{--glow:#8a63d2;--glow-2:#c9a96e;--tone:#5d3d9c}
   body{background:var(--white)}
   .mn-wrap{max-width:var(--mn-max);margin:0 auto;padding:0 var(--gutter)}
-  h1,h2,h3{font-weight:600}
-  .btn::after{display:none}
-  .btn-gold{background:var(--cta);color:var(--ink);box-shadow:none;font-size:1rem;padding:15px 28px;min-height:50px;justify-content:center}
-  .btn-gold:hover{background:var(--cta-hover);box-shadow:none;transform:none}
+  h1,h2{font-weight:300}
+  h3{font-weight:400}
+.btn-gold{background:var(--metal);color:var(--ink);font-size:1rem;padding:15px 28px;min-height:50px;justify-content:center}
+.btn-gold:hover{filter:brightness(1.05)}
 
-  header{background:var(--wall);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:0;transition:background-color .5s ease}
+header{background:rgba(10,22,40,.92);border-bottom:1px solid rgba(240,237,232,.08)}
   header nav{justify-content:space-between}
   header .wrap{max-width:var(--mn-max)}
   .mn-links{display:none;gap:var(--sp-6);margin-left:auto;font-size:.95rem;font-weight:500}
   .mn-links a{padding:10px 0;color:var(--on-ink)}
   .mn-links a:hover{text-decoration:underline;text-underline-offset:5px}
   header .lang button{min-height:36px;min-width:38px;font-size:.8rem;color:var(--on-ink)}
-  header .lang button.on{background:var(--cta);color:var(--ink)}
+header .lang button.on{background:var(--metal);color:var(--ink)}
   header .navtools .btn{min-height:38px;font-size:.88rem;padding:8px 14px}
 
-  .mn-hero{background:var(--wall);color:var(--on-ink);padding:var(--sp-10) 0 0;position:relative;overflow:hidden;transition:background-color .5s ease}
-  .mn-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:170px;background:var(--wall-2);border-top:5px solid var(--cta);transition:background-color .5s ease}
+  .mn-hero{background:linear-gradient(180deg,#0a1628,#0d1c33);color:var(--on-ink);padding:var(--sp-10) 0 0;position:relative;overflow:hidden}
+  /* the light: the visitor's colour behind the phone, a second one low on the left */
+  .mn-hero::before{content:"";position:absolute;inset:0;opacity:.5;background:
+    radial-gradient(42% 62% at 82% 42%,var(--glow),transparent 72%),
+    radial-gradient(38% 46% at 4% 100%,var(--glow-2),transparent 72%);pointer-events:none}
+  .mn-hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(240,237,232,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(240,237,232,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(75% 80% at 72% 40%,#000,transparent);mask-image:radial-gradient(75% 80% at 72% 40%,#000,transparent);pointer-events:none}
   .mn-hero-grid{display:grid;gap:var(--sp-10);position:relative;z-index:1}
   .mn-hero-copy{min-width:0}
-  .mn-hero h1{font-size:clamp(2.3rem,1.5rem + 3.4vw,4rem);line-height:1.04;letter-spacing:-.025em;color:#fff;margin:0;max-width:13em;text-wrap:balance}
+.mn-hero h1{font-size:clamp(2.6rem,1.7rem + 3.8vw,4.5rem);line-height:1.03;letter-spacing:-.022em;color:#fff;margin:0;max-width:12em;text-wrap:balance}
+  .mn-hero h1 em,.mn-end h2 em{font-style:italic;font-weight:400;background:var(--metal-text);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
   .mn-hero .lede{color:rgba(255,255,255,.88);font-size:1.12rem;line-height:1.5;max-width:34em;margin-top:var(--sp-4)}
 
   /* the start of the builder: what you do, your name, go */
@@ -98,9 +104,11 @@
   .mn-types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .mn-types label{position:relative;display:grid;cursor:pointer}
   .mn-types input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
-  .mn-types span{display:flex;align-items:center;min-height:48px;padding:7px 12px;border:1.5px solid rgba(255,255,255,.42);border-radius:10px;font-size:.95rem;font-weight:500;line-height:1.2;color:#fff;transition:background-color .2s ease,color .2s ease}
-  .mn-types label:hover span{border-color:#fff}
-  .mn-types input:checked + span{background:#fff;border-color:#fff;color:var(--ink);font-weight:600}
+.mn-types span{display:flex;align-items:center;gap:10px;min-height:52px;padding:7px 12px;border:1px solid rgba(240,237,232,.3);border-radius:14px;background:rgba(240,237,232,.07);font-size:.95rem;font-weight:500;line-height:1.2;color:#fff;transition:background-color .2s ease,border-color .2s ease}
+  .mn-types svg{width:21px;height:21px;flex:none;color:#e6c98f}
+.mn-types label:hover span{border-color:#e6c98f;background:rgba(240,237,232,.12)}
+.mn-types input:checked + span{background:var(--metal);border-color:transparent;color:var(--ink);font-weight:600;box-shadow:var(--shadow-gold)}
+  .mn-types input:checked + span svg{color:var(--ink)}
   .mn-types input:focus-visible + span{outline:3px solid var(--cta);outline-offset:2px}
   .mn-start .q{margin-top:var(--sp-4)}
   .mn-start-row{display:grid;gap:10px}
@@ -111,34 +119,46 @@
   .mn-price-line{color:rgba(255,255,255,.88);font-size:.95rem;line-height:1.5;margin-top:var(--sp-4)}
   .mn-price-line b{color:#fff;font-weight:600}
 
-  /* the phone stands on the painted band; the hero's bottom edge cuts it */
-  .mn-visual{position:relative;justify-self:center;width:min(350px,100%);height:400px}
-  .mn-phone{position:absolute;right:0;top:0;width:min(296px,84%);background:#05090f;border-radius:44px;padding:9px;box-shadow:0 0 0 1.5px rgba(255,255,255,.3),0 24px 50px rgba(0,0,0,.35)}
-  .mn-screen{background:#f8f5f0;border-radius:36px;overflow:hidden;height:600px}
-  .dm-head{background:var(--ink);color:var(--on-ink);padding:44px 18px 20px}
-  .dm-logo{width:46px;height:46px;border-radius:50%;background:var(--cta);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:600;font-size:1.35rem}
+  /* the page in a phone, and the chat where it is shared */
+  .mn-visual{position:relative;justify-self:center;width:min(360px,100%);height:590px}
+  .mn-phone{position:absolute;right:6px;top:6px;width:min(290px,80%);background:linear-gradient(145deg,#1b2a42,#050b15 40%);border-radius:44px;padding:9px;box-shadow:0 0 0 1px rgba(240,237,232,.2),0 50px 90px -30px rgba(0,0,0,.8);transform:rotate(3deg)}
+.mn-screen{background:#f8f5f0;border-radius:36px;overflow:hidden;height:640px}
+.dm-head{background:radial-gradient(90% 90% at 100% 0,var(--tone),transparent 75%),var(--ink);color:var(--on-ink);padding:44px 18px 20px}
+.dm-logo{width:46px;height:46px;border-radius:13px;background:var(--metal);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:400;font-size:1.4rem}
   .dm-eye{font-size:.76rem;color:var(--cta);margin-top:12px}
-  .dm-name{font-family:var(--display);font-weight:600;font-size:1.45rem;line-height:1.12;margin-top:2px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .dm-name{font-family:var(--display);font-weight:400;font-size:1.45rem;line-height:1.12;margin-top:2px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .dm-acts{display:flex;gap:6px;margin-top:14px}
   .dm-acts span{font-size:.76rem;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid rgba(240,237,232,.35)}
-  .dm-acts span:first-child{background:var(--cta);color:var(--ink);border-color:var(--cta)}
+  .dm-acts span:first-child{background:var(--metal);color:var(--ink);border-color:var(--cta)}
   .dm-list{padding:12px;display:grid;gap:9px}
   .dm-card{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .dm-card img{display:block;width:100%;height:104px;object-fit:cover}
   .dm-card div{padding:9px 11px 11px}
   .dm-card small{font-size:.7rem;color:var(--on-sand-dim)}
   .dm-card b,.dm-svc b{display:block;font-weight:600;font-size:.9rem;line-height:1.25;color:var(--ink)}
-  .dm-svc{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.dm-svc{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 10px;display:grid;grid-template-columns:44px 1fr;gap:11px;align-items:center;box-shadow:var(--shadow-card)}
+  .dm-svc .ic{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,#fff)}
+  .dm-svc .ic svg{width:23px;height:23px}
   .dm-card p,.dm-svc p{display:flex;justify-content:space-between;align-items:center;margin:5px 0 0;font-size:.82rem;color:var(--on-sand-dim)}
-  .dm-card p i,.dm-svc p i{font-style:normal;font-size:.72rem;font-weight:600;background:var(--cta);color:var(--ink);padding:5px 11px;border-radius:999px}
+  .dm-svc p{gap:6px;white-space:nowrap;letter-spacing:-.01em}
+  .dm-card p i,.dm-svc p i{font-style:normal;font-size:.72rem;font-weight:600;background:var(--metal);color:var(--ink);padding:5px 11px;border-radius:999px}
   .dm-book b{display:block;font-weight:600;font-size:.9rem;color:var(--ink);margin:6px 0 8px}
   .dm-book div{display:flex;gap:6px}
   .dm-book span{flex:1;text-align:center;font-size:.8rem;font-weight:600;padding:8px 0;border:1px solid var(--sand-3);border-radius:9px;color:var(--ink);background:#fff}
   .dm-book span.on{background:var(--ink);border-color:var(--ink);color:#fff}
   /* what the page is for: the client's message, arriving */
-  .mn-chat{position:absolute;left:0;bottom:26px;width:min(262px,78%);background:#fff;border-radius:16px 16px 16px 4px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.35);z-index:2;color:#14202f;font-size:.9rem;line-height:1.35}
-  .mn-chat b{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--wa);margin-bottom:3px}
-  .mn-chat b svg{width:15px;height:15px}
+  .mn-chat{position:absolute;left:0;bottom:22px;width:min(272px,80%);background:#efe7db;border-radius:20px;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform:rotate(-2.5deg);z-index:2;color:#1d1810;font-size:.84rem;line-height:1.35}
+  .mn-chat-top{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#5d5446;margin:0 2px 9px}
+  .mn-chat-top i{width:26px;height:26px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center}
+  .mn-chat-top svg{width:15px;height:15px}
+  .mn-bub{background:#d8f3cf;border-radius:14px 14px 4px 14px;padding:6px;margin-left:22px}
+  .mn-prev{display:flex;align-items:center;gap:9px;background:#fff;border-radius:10px;padding:8px}
+  .mn-prev .ic{width:34px;height:34px;flex:none;border-radius:9px;background:var(--metal);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.05rem;color:var(--ink)}
+  .mn-prev b{display:block;font-size:.82rem;line-height:1.2;overflow-wrap:anywhere}
+  .mn-prev span{font-size:.74rem;color:#6b604f}
+  .mn-prev>div:last-child{min-width:0}
+  .mn-bub p{margin:6px 5px 2px}
+  .mn-reply{background:#fff;border-radius:14px 14px 14px 4px;padding:8px 11px;margin:8px 22px 0 0}
   .mn-visual-note{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:.76rem;color:rgba(255,255,255,.8);z-index:2}
   .mn-paint{animation:mn-paint .45s ease both}
   @keyframes mn-paint{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
@@ -170,9 +190,9 @@
   .mn-step.done i{background:var(--sea)}
   .mn-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--sp-7);max-width:720px;margin:0 auto var(--sp-5);box-shadow:var(--shadow-card)}
   .mn-card-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:var(--sp-2)}
-  .mn-card h2{font-size:var(--text-xl);color:var(--ink);font-weight:600;margin-bottom:var(--sp-2)}
+  .mn-card h2{font-size:var(--text-xl);color:var(--ink);font-weight:400;margin-bottom:var(--sp-2)}
   .mn-hint{color:var(--on-sand-dim);font-size:var(--text-sm);line-height:1.6}
-  .mn-sub{font-size:var(--text-lg);color:var(--ink);font-weight:600;margin:var(--sp-7) 0 var(--sp-2)}
+  .mn-sub{font-size:var(--text-lg);color:var(--ink);font-weight:400;margin:var(--sp-7) 0 var(--sp-2)}
   textarea.mn-in{min-height:190px;resize:vertical;line-height:1.55}
   .mn-in{font-family:var(--body);font-size:var(--text-base);padding:12px 14px;border:1px solid var(--sand-3);border-radius:var(--radius-sm);width:100%;background:var(--white);color:var(--ink);text-transform:none;letter-spacing:0;transition:border-color var(--duration) ease,box-shadow var(--duration) ease;min-height:46px}
   .mn-in:focus{outline:none;border-color:var(--sea);box-shadow:0 0 0 3px rgba(45,138,133,.15)}
@@ -252,10 +272,6 @@
   .mn-pv-svc{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
   .mn-pv-svc b{font-family:var(--display);font-weight:400;font-size:1rem;color:var(--ink);line-height:1.25}
   .mn-pv-svc small{display:block;font-size:.72rem;color:var(--on-sand-dim);margin-top:3px}
-  .dm-svc{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
-  .dm-svc b{display:block;font-family:var(--display);font-weight:400;font-size:.84rem;color:var(--ink)}
-  .dm-svc p{display:flex;justify-content:space-between;align-items:center;margin:6px 0 0;font-family:var(--mono);font-weight:700;font-size:.66rem;color:var(--ink)}
-  .dm-svc p i{font-style:normal;font-family:var(--body);font-size:.56rem;font-weight:600;background:var(--gold);color:var(--ink);padding:4px 8px;border-radius:999px}
 
   /* bookings: the days they work */
   .mn-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:460px;margin-top:var(--sp-3)}
@@ -266,7 +282,7 @@
   .mn-days input:focus-visible + span{outline:3px solid var(--gold);outline-offset:2px}
   .mn-ag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:var(--sp-3)}
   .mn-ag-grid label{display:grid;gap:5px;font-size:var(--text-sm);font-weight:600;color:var(--on-sand-dim)}
-  .mn-pv-book{display:flex;align-items:center;justify-content:center;min-height:42px;margin:0 14px 14px;border-radius:12px;background:var(--cta);color:var(--ink);font-weight:600;font-size:.9rem}
+  .mn-pv-book{display:flex;align-items:center;justify-content:center;min-height:42px;margin:0 14px 14px;border-radius:12px;background:var(--metal);color:var(--ink);font-weight:600;font-size:.9rem}
 
   /* the done state */
   .mn-link{font-family:var(--mono);font-size:var(--text-sm);word-break:break-all;background:var(--paper);border:1px solid var(--line);padding:12px 14px;border-radius:var(--radius-sm);margin-top:var(--sp-3);color:var(--ink)}
@@ -275,17 +291,19 @@
   .mn-next li svg{width:18px;height:18px;flex:none;color:var(--sea);margin-top:2px}
   .mn-ok-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(45,138,133,.1);color:var(--sea-deep);font-size:var(--text-xs);font-weight:600;padding:6px 12px;border-radius:999px;margin-bottom:var(--sp-3)}
 
-  /* ── Sections below the hero: white, left aligned, no cards ── */
+  /* ── Sections below the hero ── */
   .mn-sec{padding:var(--sp-20) 0}
   .mn-sec h2,.mn-end h2{font-size:clamp(1.9rem,1.4rem + 2vw,2.9rem);line-height:1.1;color:var(--ink);max-width:16em;text-wrap:balance}
   .mn-sec-lede{margin-top:var(--sp-3);color:var(--on-sand-dim);font-size:1.08rem;line-height:1.55;max-width:38em}
-  .mn-tint{background:var(--paper)}
+  .mn-sec{background:var(--paper)}
+  .mn-tint{background:var(--white)}
 
   /* Real customer pages beside that customer's own words. Screenshots (img/examples/) rather than live iframes:
      the landing stays fast and a customer's later edit can't break it. Refresh them by hand. */
   .mn-ex-list{display:grid;gap:var(--sp-14);margin-top:var(--sp-10)}
   .mn-ex-row{margin:0;display:grid;gap:var(--sp-6);align-items:center}
-  .mn-ex-phone{display:block;width:100%;max-width:300px;border-radius:32px;padding:7px;background:#05090f;margin:0 auto}
+  .mn-ex-phone{display:block;width:100%;max-width:300px;border-radius:34px;padding:7px;background:linear-gradient(145deg,#1b2a42,#050b15 40%);margin:0 auto;box-shadow:var(--shadow-xl),0 30px 60px -30px rgba(10,22,40,.5);transition:transform .35s var(--ease)}
+  .mn-ex-phone:hover{transform:translateY(-4px)}
   /* While a screenshot loads (lazy, so on a slow phone that can take seconds) the screen shows that page's own colours. */
   .mn-ex-phone img{display:block;width:100%;height:auto;aspect-ratio:390/520;object-fit:cover;object-position:top;border-radius:26px;background:linear-gradient(180deg,var(--ex-a,#1d2a3f) 0 26%,var(--ex-b,#0a1628) 26%)}
   .mn-ex-row blockquote{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.25rem,1.05rem + .8vw,1.7rem);line-height:1.38;color:var(--ink);max-width:28em}
@@ -297,12 +315,12 @@
   /* a real sequence, so it is numbered */
   .mn-how-list{list-style:none;counter-reset:s;margin:var(--sp-10) 0 0;padding:0;display:grid;gap:var(--sp-8)}
   .mn-how-list li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;column-gap:var(--sp-3)}
-  .mn-how-list li::before{content:counter(s);font-family:var(--display);font-weight:600;font-size:2.7rem;line-height:.95;color:var(--gold-deep);grid-row:span 2}
+.mn-how-list li::before{content:counter(s);font-family:var(--display);font-weight:300;font-style:italic;font-size:3.4rem;line-height:.9;background:linear-gradient(160deg,#d3b176,#96702f);-webkit-background-clip:text;background-clip:text;color:transparent;grid-row:span 2}
   .mn-how-list h3{font-size:1.3rem;line-height:1.2;color:var(--ink)}
   .mn-how-list p{color:var(--on-sand-dim);margin-top:6px;line-height:1.55;max-width:34em}
 
-  .mn-plan{margin-top:var(--sp-10);background:var(--ink);color:var(--on-ink);border-radius:var(--radius-lg);padding:var(--sp-8) var(--sp-6);display:grid;gap:var(--sp-8)}
-  .mn-plan .price{font-family:var(--display);font-weight:600;font-size:clamp(3.6rem,2.6rem + 4vw,5.4rem);line-height:.95;color:#fff;letter-spacing:-.03em}
+  .mn-plan{margin-top:var(--sp-10);box-shadow:0 0 0 1px rgba(201,169,110,.45),0 40px 80px -40px rgba(10,22,40,.6);background:radial-gradient(60% 90% at 0 0,rgba(201,169,110,.3),transparent 70%),radial-gradient(50% 80% at 100% 100%,rgba(45,138,133,.32),transparent 70%),var(--ink);color:var(--on-ink);border-radius:var(--radius-lg);padding:var(--sp-8) var(--sp-6);display:grid;gap:var(--sp-8)}
+  .mn-plan .price{font-family:var(--display);font-weight:300;font-size:clamp(3.6rem,2.6rem + 4vw,5.4rem);line-height:1;background:var(--metal-text);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.03em;width:max-content}
   .mn-plan .per{font-size:1.15rem;font-weight:600;margin-top:var(--sp-3)}
   .mn-plan .sub{color:#b9c1cd;margin:6px 0 var(--sp-6);line-height:1.5;max-width:28em}
   .mn-plan .btn{width:100%}
@@ -321,10 +339,10 @@
   .mn-faq-list details[open] summary::after{content:"–"}
   .mn-faq-list details p{padding:0 0 20px;color:var(--on-sand-dim);line-height:1.6;max-width:42em}
 
-  .mn-end{background:var(--wall);color:var(--on-ink);padding:var(--sp-16) 0;border-bottom:5px solid var(--cta);transition:background-color .5s ease}
+  .mn-end{background:radial-gradient(50% 120% at 85% 20%,color-mix(in srgb,var(--glow) 50%,transparent),transparent 72%),radial-gradient(40% 90% at 0 100%,color-mix(in srgb,var(--glow-2) 32%,transparent),transparent 70%),#0a1628;color:var(--on-ink);padding:var(--sp-16) 0;}
   .mn-end h2{color:#fff}
   .mn-end p{margin:var(--sp-3) 0 var(--sp-6);color:rgba(255,255,255,.88);font-size:1.08rem}
-  .mn-foot{background:var(--wall-2);color:rgba(255,255,255,.85);padding:var(--sp-6) 0;border:0;transition:background-color .5s ease}
+  .mn-foot{background:#081120;color:rgba(255,255,255,.85);padding:var(--sp-6) 0;border:0;border-top:1px solid rgba(240,237,232,.08)}
   .mn-foot .mn-wrap{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3) var(--sp-5);flex-wrap:wrap;font-size:.92rem}
   .mn-foot nav{display:flex;gap:0 var(--sp-5);flex-wrap:wrap;height:auto}
   .mn-foot a{display:inline-flex;align-items:center;min-height:44px}
@@ -346,18 +364,17 @@
   @media (max-width:899px){.mn-bar.on{display:flex}}
   @media (min-width:760px){
     .mn-links{display:flex}
-    /* side by side from a tablet up; the band is a skirting board, so it runs under the form, never through it */
-    .mn-hero::after{height:76px}
     .mn-hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--sp-8)}
-    .mn-hero-copy{padding-bottom:calc(76px + var(--sp-10))}
+    .mn-hero-copy{padding-bottom:var(--sp-16)}
     .mn-visual{height:auto;min-height:560px;width:100%;max-width:390px;justify-self:end}
   }
-  @media (min-width:760px) and (max-width:899px){.mn-types{grid-template-columns:1fr 1fr}.mn-start-row{grid-template-columns:1fr}.mn-phone{top:auto;bottom:-70px}}
+  @media (min-width:760px) and (max-width:899px){.mn-types{grid-template-columns:1fr 1fr}.mn-start-row{grid-template-columns:1fr}.mn-screen{height:720px}.mn-phone{top:auto;bottom:-90px}.mn-chat{bottom:18px;left:-24px}}
   @media (min-width:900px){
     .mn-hero{padding-top:var(--sp-12)}
     .mn-hero-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:var(--sp-10)}
-    .mn-screen{height:680px}
-    .mn-chat{bottom:52px}
+    .mn-hero-copy{padding-bottom:var(--sp-20)}
+    .mn-screen{height:780px}
+    .mn-chat{bottom:44px;left:-46px}
     .mn-visual-note{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:.76rem;color:rgba(255,255,255,.8);z-index:2}
     .mn-how-list{grid-template-columns:repeat(3,1fr);gap:var(--sp-10)}
     .mn-how-list li{display:block}
@@ -411,6 +428,10 @@
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="i-images" viewBox="0 0 24 24"><rect x="3" y="5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 15 4-4 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 3h12a2 2 0 0 1 2 2v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v11H4z"/><path d="M9 8V5h6v3M4 13h16"/></g></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 1 5-1l-2.6 2.6 1 2 2 .9 1-1a4 4 0 0 1-5.4 4L9 20.5a2.1 2.1 0 0 1-3-3l6.500-6.500a4 4 0 0 1 2-4.500z"/></g></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6.500" r="2.500"/><circle cx="6" cy="17.500" r="2.500"/><path d="M8.200 8 20 17M8.200 16 20 7"/></g></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 12H4z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></g></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h12V9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 </svg>
@@ -418,7 +439,7 @@
 <section class="mn-hero" id="inicio">
   <div class="mn-wrap mn-hero-grid">
     <div class="mn-hero-copy">
-      <h1 id="hero-h1" data-es="Tus servicios y precios en un solo link" data-en="Your services and prices in one link">Tus servicios y precios en un solo link</h1>
+      <h1 id="hero-h1" data-es="Tus servicios y precios en <em>un solo link</em>" data-en="Your services and prices in <em>one link</em>">Tus servicios y precios en <em>un solo link</em></h1>
       <p class="lede" id="hero-lede" data-es="Tus clientes lo abren, ven lo que ofreces y te escriben por WhatsApp. Empieza aquí y mira cómo queda." data-en="Your clients open it, see what you offer and message you on WhatsApp. Start here and see how it looks.">Tus clientes lo abren, ven lo que ofreces y te escriben por WhatsApp. Empieza aquí y mira cómo queda.</p>
       <form class="mn-start" id="mn-start" novalidate>
         <fieldset>
@@ -782,32 +803,32 @@
     el.setAttribute('data-es', a); el.setAttribute('data-en', b);
     el.innerHTML = document.documentElement.lang === 'en' ? b : a;
   }
-  /* The hero speaks to whoever the ad brought (?tipo=). A tap on the picker repaints the wall and the phone but
+  /* The hero speaks to whoever the ad brought (?tipo=). A tap on the picker changes the light and the phone but
      leaves the headline alone: text changing length above the buttons would move them under the visitor's thumb. */
   var HERO = {
-    any: ['Tus servicios y precios en un solo link', 'Your services and prices in one link',
+    any: ['Tus servicios y precios en <em>un solo link</em>', 'Your services and prices in <em>one link</em>',
       'Tus clientes lo abren, ven lo que ofreces y te escriben por WhatsApp. Empieza aquí y mira cómo queda.',
       'Your clients open it, see what you offer and message you on WhatsApp. Start here and see how it looks.'],
-    real_estate: ['Todas tus propiedades en un solo link', 'All your properties in one link',
+    real_estate: ['Todas tus propiedades en <em>un solo link</em>', 'All your properties in <em>one link</em>',
       'Deja de reenviar fotos y fichas una por una. Tus clientes abren tu página y te escriben por WhatsApp desde la propiedad que les interesó.',
       'Stop forwarding photos and details one by one. Your clients open your page and message you on WhatsApp from the property they liked.'],
-    professional: ['Tus servicios y honorarios en un solo link', 'Your services and fees in one link',
+    professional: ['Tus servicios y honorarios en <em>un solo link</em>', 'Your services and fees in <em>one link</em>',
       'Tus clientes ven en qué puedes ayudarles y te piden cotización por WhatsApp desde el servicio que necesitan.',
       'Your clients see how you can help and ask for a quote on WhatsApp from the service they need.'],
-    trades: ['Tus trabajos y precios en un solo link', 'Your work and prices in one link',
+    trades: ['Tus trabajos y precios en <em>un solo link</em>', 'Your work and prices in <em>one link</em>',
       'Lo que haces, cuánto cobras y dónde trabajas. Te escriben por WhatsApp con el servicio que necesitan.',
       'What you do, what you charge and where you work. Clients message you on WhatsApp with the service they need.'],
-    beauty: ['Tu menú de servicios en un solo link', 'Your service menu in one link',
+    beauty: ['Tu menú de servicios en <em>un solo link</em>', 'Your service menu in <em>one link</em>',
       'Tus precios y tiempos en una página con tu marca. Tus clientes agendan su cita ahí mismo.',
       'Your prices and times on one page with your brand. Clients book right there.'],
-    commerce: ['Todo tu catálogo en un solo link', 'Your whole catalog in one link',
+    commerce: ['Todo tu catálogo en <em>un solo link</em>', 'Your whole catalog in <em>one link</em>',
       'Tus productos, precios y promociones en una página. Tus clientes te piden por WhatsApp lo que quieren comprar.',
       'Your products, prices and deals on one page. Customers message you on WhatsApp with what they want to buy.']
   };
   var heroKey = 'any';
   function renderHero() {
     var h = HERO[heroKey] || HERO.any;
-    setBi($('hero-h1'), h[0], h[1]); setBi($('hero-lede'), h[2], h[3]);
+    setBi($('hero-h1'), h[0], h[1], true); setBi($('hero-lede'), h[2], h[3]);
   }
   /* Step 1's heading: the type was already chosen in the hero, so the card goes straight to what they offer. */
   function renderStep1() {
@@ -820,9 +841,10 @@
     }
   }
   /* Native radios: arrow keys and screen readers work without extra code. */
+  var TYPE_IC = { real_estate: 'home', professional: 'briefcase', trades: 'wrench', beauty: 'scissors', commerce: 'bag', general: 'camera' };   // general: the example is a photographer
   function renderTypes() {
     $('mn-types').innerHTML = MINI_TYPES.KEYS.map(function (k) {
-      return '<label><input type="radio" name="mn-type" value="' + k + '"' + (TYPE === k ? ' checked' : '') + (closedDoor ? ' disabled' : '') + '><span>' + escapeHtml(pair(TYPES[k].label)) + '</span></label>';
+      return '<label><input type="radio" name="mn-type" value="' + k + '"' + (TYPE === k ? ' checked' : '') + (closedDoor ? ' disabled' : '') + '><span><svg aria-hidden="true"><use href="#i-' + (k === 'general' ? 'plus' : TYPE_IC[k]) + '"/></svg>' + escapeHtml(pair(TYPES[k].label)) + '</span></label>';
     }).join('');
   }
   function renderSvcs() {
@@ -994,7 +1016,7 @@
     if (d) {
       wants = d[1][0][0];
       list = d[1].map(function (r) {
-        return '<div class="dm-svc"><b>' + escapeHtml(r[0]) + '</b><p>' + escapeHtml(r[1]) + '<i>' + escapeHtml(t('Pedir', 'Ask')) + '</i></p></div>';
+        return '<div class="dm-svc"><span class="ic"><svg><use href="#i-' + TYPE_IC[key] + '"/></svg></span><div><b>' + escapeHtml(r[0]) + '</b><p>' + escapeHtml(r[1]) + '<i>' + escapeHtml(t('Pedir', 'Ask')) + '</i></p></div></div>';
       }).join('');
     } else {
       wants = DEMO[0].title;
@@ -1007,8 +1029,10 @@
       '<div class="dm-eye">' + escapeHtml(pair(TYPES[key].eyebrow)) + '</div><div class="dm-name">' + escapeHtml(name) + '</div>' +
       '<div class="dm-acts"><span>WhatsApp</span><span>' + escapeHtml(t('Agendar cita', 'Book')) + '</span></div></div><div class="dm-list">' + list +
       '<div class="dm-book"><b>' + escapeHtml(t('Agenda tu cita', 'Book your appointment')) + '</b><div>' + ['10:00', '11:00', '12:30'].map(function (h, i) { return '<span' + (i === 1 ? ' class="on"' : '') + '>' + h + '</span>'; }).join('') + '</div></div></div>';
-    $('mn-chat').innerHTML = '<b><svg><use href="#i-wa"/></svg>' + escapeHtml(t('Un cliente te escribe', 'A client messages you')) + '</b>' +
-      escapeHtml(t('Hola, vi tu página y me interesa: ', 'Hi, I saw your page and I am interested in: ') + wants);
+    $('mn-chat').innerHTML = '<div class="mn-chat-top"><i><svg><use href="#i-wa"/></svg></i>' + escapeHtml(t('Tu cliente', 'Your client')) + '</div>' +
+      '<div class="mn-bub"><div class="mn-prev"><div class="ic">' + escapeHtml(Array.from(name)[0].toUpperCase()) + '</div><div><b>' + escapeHtml(name) + '</b><span>weblisto.app</span></div></div>' +
+      '<p>' + escapeHtml(d ? t('Aquí están mis servicios y precios', 'Here are my services and prices') : t('Aquí están mis propiedades', 'Here are my properties')) + '</p></div>' +
+      '<div class="mn-reply">' + escapeHtml(t('¡Hola! Me interesa: ', 'Hi! I am interested in: ') + wants) + '</div>';
   }
   renderTypes();
   (function () {
