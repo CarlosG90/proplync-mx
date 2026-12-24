@@ -103,7 +103,7 @@
   var SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   var WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>';
   var root, log, input, send, label, title, sub, tip, tipText, tipNo, make, wa, waText, x, btn, panel;
-  var waUrl = 'https://wa.me/353851647172';
+  var waUrl = 'https://wa.me/525560814131';
   var busy = false;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

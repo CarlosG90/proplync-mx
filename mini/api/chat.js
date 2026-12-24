@@ -35,7 +35,7 @@ import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
 import { loadBotContext, botReply } from './_bot.js';
 
 // slug → the WhatsApp number (digits, with country code) a handoff sends the visitor to.
-export const WEB_CHAT = { weblisto: { whatsapp: '353851647172' } };
+export const WEB_CHAT = { weblisto: { whatsapp: '525560814131' } };
 
 /**
  * The handoff message for the web: points to WhatsApp. Short on purpose: enforceRules appends it unless
