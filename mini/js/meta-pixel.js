@@ -63,6 +63,7 @@
 
   function bar() {
     var d = document.createElement('div');
+    d.id = 'wl-consent';   // js/webchat.js lifts the chat above this bar
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', es() ? 'Medición de anuncios' : 'Ad measurement');
     d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:520px;margin:0 auto;background:#0a1628;color:#f0ede8;border:1px solid rgba(201,169,110,.45);border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
