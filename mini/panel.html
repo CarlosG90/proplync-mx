@@ -323,7 +323,7 @@
       <section class="pn-card" id="pn-agenda-card" data-tab="agenda">
         <div class="pn-eyebrow"><span data-es="Agenda" data-en="Agenda">Agenda</span><span class="pn-count" id="ag-state"></span></div>
         <h2 data-es="Tus clientes agendan, tú autorizas" data-en="Clients book, you approve">Tus clientes agendan, tú autorizas</h2>
-        <p class="pn-sub" data-es="Tu página muestra «Agendar cita»: el cliente elige día y hora, y la solicitud llega aquí. Al confirmarla o rechazarla te abrimos WhatsApp con el mensaje listo para enviárselo." data-en="Your page shows “Book an appointment”: the client picks a day and time, and the request arrives here. When you confirm or decline it we open WhatsApp with the message ready to send.">Tu página muestra «Agendar cita»: el cliente elige día y hora, y la solicitud llega aquí. Al confirmarla o rechazarla te abrimos WhatsApp con el mensaje listo para enviárselo.</p>
+        <p class="pn-sub" data-es="Tu página muestra un calendario con tus horarios libres: el cliente elige día y hora, y la solicitud llega aquí. Al confirmarla o rechazarla te abrimos WhatsApp con el mensaje listo para enviárselo." data-en="Your page shows “Book an appointment”: the client picks a day and time, and the request arrives here. When you confirm or decline it we open WhatsApp with the message ready to send.">Tu página muestra un calendario con tus horarios libres: el cliente elige día y hora, y la solicitud llega aquí. Al confirmarla o rechazarla te abrimos WhatsApp con el mensaje listo para enviárselo.</p>
         <div id="ag-list" style="margin-top:12px"></div>
         <details class="pn-convo" style="margin-top:14px" id="ag-set-wrap"><summary data-es="Horarios y ajustes" data-en="Hours and settings">Horarios y ajustes</summary>
           <div class="pn-form" style="margin-top:10px">
@@ -1626,8 +1626,9 @@
 
   /* ---------- "Tu página al X%": what is left, one button each ---------- */
   function goTo(targetId) {
-    setTab('pagina');
     var el = $(targetId); if (!el) return;
+    var own = el.closest('[data-tab]'); setTab(own ? own.getAttribute('data-tab') : 'pagina');
+    var folded = el.closest('details'); if (folded) folded.open = true;
     var box = el.closest('.pn-card') || el;
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     box.classList.remove('pn-flash'); void box.offsetWidth; box.classList.add('pn-flash');
@@ -1643,10 +1644,17 @@
     $('pn-setup-bar').style.width = pct + '%';
     $('pn-setup-h').textContent = left.length ? t('Termina tu página: faltan ' + left.length, 'Finish your page: ' + left.length + ' to go')
       : t('Tu página está completa ✓', 'Your page is complete ✓');
-    $('pn-setup-list').innerHTML = left.length ? left.map(function (i) {
+    $('pn-setup-list').innerHTML = (left.length ? left.map(function (i) {
       return '<li class="pn-todo"><span class="pn-todo-ic" aria-hidden="true"></span><div class="pn-todo-t"><b>' + escapeHtml(t(i.es, i.en)) + '</b><small>' + escapeHtml(t(i.hint[0], i.hint[1])) + '</small></div>' +
         '<button class="pn-btn pn-gold" type="button" data-todo="' + i.target + '">' + escapeHtml(t('Hacerlo', 'Do it')) + '</button></li>';
-    }).join('') : '<li class="pn-sub" style="padding:4px 2px">' + escapeHtml(t('Compártela por WhatsApp, imprime tu QR y pon el link en tu Instagram.', 'Share it on WhatsApp, print your QR and put the link in your Instagram.')) + '</li>';
+    }).join('') : '<li class="pn-sub" style="padding:4px 2px">' + escapeHtml(t('Compártela por WhatsApp, imprime tu QR y pon el link en tu Instagram.', 'Share it on WhatsApp, print your QR and put the link in your Instagram.')) + '</li>') + agendaOffer();
+  }
+  /* Online booking is offered next to the checklist but never counts in the %: not every business takes appointments. */
+  function agendaOffer() {
+    if (!S.agenda || S.agenda.agenda.enabled) return '';
+    return '<li class="pn-todo"><span class="pn-todo-ic" aria-hidden="true"></span><div class="pn-todo-t"><b>' + escapeHtml(t('Recibe citas desde tu página (opcional)', 'Take bookings from your page (optional)')) + '</b><small>' +
+      escapeHtml(t('Tus clientes ven un calendario con tus horarios libres. Tú confirmas cada cita.', 'Your clients see a calendar with your free times. You confirm each appointment.')) + '</small></div>' +
+      '<button class="pn-btn pn-line" type="button" data-todo="ag-on">' + escapeHtml(t('Activar', 'Turn on')) + '</button></li>';
   }
   $('pn-setup-list').addEventListener('click', function (e) { var b = e.target.closest('[data-todo]'); if (b) goTo(b.getAttribute('data-todo')); });
 
@@ -1885,7 +1893,7 @@
     var r = await api('/api/panel?resource=agenda', jsonOpts('PUT', body));
     this.disabled = false;
     if (!r.ok) { msg($('ag-msg'), errText(r.data.error), 'err'); return; }
-    S.agenda.agenda = r.data.agenda; renderAgenda();
+    S.agenda.agenda = r.data.agenda; renderAgenda(); renderSetup();
     msg($('ag-msg'), body.enabled ? t('Guardado. Tu página ya muestra «Agendar cita».', 'Saved. Your page now shows “Book an appointment”.') : t('Guardado.', 'Saved.'), 'ok');
   };
   /* Confirm / decline: save, then open WhatsApp to the client with the message written (the owner presses send). */

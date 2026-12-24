@@ -12,11 +12,13 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
 
 | What | File |
 |---|---|
-| Landing (live at https://weblisto.app) | `index.html`: multi-business ("¿A qué te dedicas?"), hero per type in `HERO` |
+| Landing (live at https://weblisto.app) | `index.html`: the sign-up starts in the hero (type + name), whose light takes the business type's colour (`data-wall` → `--glow`); headline per type in `HERO`, only for `?tipo=`. `#citas` promotes booking (say only what `api/agenda.js` does: request, held time, owner confirms). Both phone mockups are drawn at 390×844 |
+| Chat on the landing | `js/webchat.js` + `api/chat.js`: never opens by itself; common questions answered in the file (`QUICK`), the rest by the assistant |
 | Owner panel | `panel.html` + `api/panel.js` |
 | Public page `/:slug` | `p.html` rendered by `api/page.js` (model in `api/_page-model.js`) |
 | Sign-up | `api/signup.js` |
 | Payments (Mercado Pago Checkout Pro, **Orders API**) | `api/_mercadopago.js`, webhook `api/pay.js` (event "Order"), switch `js/pay-config.js` |
+| Online booking | Rules `api/_agenda.js`, public `api/agenda.js`. The calendar is a section of `p.html` when `agency.agenda_on`; offered in the sign-up review step, and in the panel (Agenda tab, setup card). Off for existing pages until the owner turns it on |
 | Agenda, CRM, assets, look, AI, WhatsApp bot | `api/_agenda.js`, `_cases.js`, `_assets.js`, `_look.js`, `_ai.js`, `_bot.js` / `whatsapp.js` |
 | Business types (templates) | `js/business-types.js`, `api/_business-types.js` |
 | Legal | `privacidad.html`, `terminos.html` (still have `[CONFIRMAR]` blanks for the owner/lawyer) |
