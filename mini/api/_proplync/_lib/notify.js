@@ -182,3 +182,30 @@ export async function notifyOperator({ subject, text }) {
     return { sent: false, reason: 'network_error' };
   }
 }
+
+/**
+ * An email to the owner of one agency (their sign-in address), from WebListo: the notices that a
+ * page's paid period is ending (mini/api/_reminders.js). Same rules as above: never throws, and the
+ * caller learns whether it went out so it can try again another day.
+ */
+export async function notifyOwner({ agencyId, subject, text, html, from }) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return { sent: false, reason: 'not_configured' };
+  try {
+    const to = await ownerEmailFor(agencyId);
+    if (!to) return { sent: false, reason: 'no_recipient' };
+    const r = await fetch(RESEND_ENDPOINT, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from, to: [to], reply_to: 'hola@weblisto.app', subject: String(subject).slice(0, 200), text, html })
+    });
+    if (!r.ok) {
+      logDegraded('notify:owner', new Error(`${r.status} ${await r.text().catch(() => '')}`.slice(0, 300)));
+      return { sent: false, reason: 'provider_error' };
+    }
+    return { sent: true };
+  } catch (err) {
+    logDegraded('notify:owner', err);
+    return { sent: false, reason: 'network_error' };
+  }
+}

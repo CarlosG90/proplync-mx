@@ -18,6 +18,8 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
 | Public page `/:slug` | `p.html` rendered by `api/page.js` (model in `api/_page-model.js`) |
 | Sign-up | `api/signup.js` |
 | Payments (Mercado Pago Checkout Pro, **Orders API**) | `api/_mercadopago.js`, webhook `api/pay.js` (event "Order"), switch `js/pay-config.js` |
+| Plans and prices | Root `api/_lib/plans.js`: `MINI_PLANS` (`starter` 49 / 30 days, `page` 249 / 90, `page_year` 799 / 365, `negocio` 499 / 90 with the CRM) and `MINI_PROMO_ENDS`. The pages repeat them (`js/pay-config.js`, `js/meta-pixel.js`, `js/webchat.js`, `index.html`, `terminos.html`); `test/mini-plans.test.mjs` fails if they differ. Promotion markup is `.only-promo` / `.no-promo`. The assistant's prices are training text in the database (`mini_bot`), changed in the panel |
+| Renewal emails | `api/remind.js` (Vercel Schedule, daily, no public address) → `api/_reminders.js`: 10 days, 3 days and just ended; `mini_reminders` (supabase/030) stops repeats |
 | Online booking | Rules `api/_agenda.js`, public `api/agenda.js`. The calendar is a section of `p.html` when `agency.agenda_on`; offered in the sign-up review step, and in the panel (Agenda tab, setup card). Off for existing pages until the owner turns it on |
 | Agenda, CRM, assets, look, AI, WhatsApp bot | `api/_agenda.js`, `_cases.js`, `_assets.js`, `_look.js`, `_ai.js`, `_bot.js` / `whatsapp.js` |
 | Business types (templates) | `js/business-types.js`, `api/_business-types.js` |

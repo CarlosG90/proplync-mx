@@ -28,6 +28,20 @@
     },
     "api/pay.js": {
       "maxDuration": 15
+    },
+    "api/remind.js": {
+      "maxDuration": 60,
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "renewal-notices": {
+      "schedule": "0 16 * * *",
+      "function": "api/remind"
     }
   },
   "redirects": [

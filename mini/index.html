@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<script>/* Opening promotion, until MINI_PROMO_ENDS (api/_lib/plans.js); the server checks the date again at checkout. */
+if (Date.now() < Date.parse('2027-02-08T06:00:00Z')) document.documentElement.classList.add('promo');</script>
 <title data-es="Tu negocio en un solo link · WebListo" data-en="Your business in one link · WebListo">Tu negocio en un solo link · WebListo</title>
-<meta name="description" content="Tus servicios, tus precios y tu WhatsApp en una página con tu marca, lista en minutos. Para cualquier negocio de servicios y para asesores inmobiliarios. MXN 249 por 3 meses.">
+<meta name="description" content="Tus servicios, tus precios y tu WhatsApp en una página con tu marca, lista en minutos. Para cualquier negocio de servicios y para asesores inmobiliarios. Desde MXN 249 por 3 meses.">
 <meta property="og:title" content="Tu negocio en un solo link, con tu marca">
-<meta property="og:description" content="Elige a qué te dedicas y en minutos tienes tu página con tus servicios y un botón directo a tu WhatsApp. MXN 249 por 3 meses.">
+<meta property="og:description" content="Elige a qué te dedicas y en minutos tienes tu página con tus servicios y un botón directo a tu WhatsApp. Desde MXN 249 por 3 meses.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WebListo">
 <meta property="og:locale" content="es_MX">
@@ -18,7 +20,7 @@
 <meta property="og:image:alt" content="WebListo: tu negocio en un solo link. Una página con tus servicios, precios y botón de WhatsApp.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Tu negocio en un solo link, con tu marca">
-<meta name="twitter:description" content="Elige a qué te dedicas y en minutos tienes tu página con tus servicios y un botón directo a tu WhatsApp. MXN 249 por 3 meses.">
+<meta name="twitter:description" content="Elige a qué te dedicas y en minutos tienes tu página con tus servicios y un botón directo a tu WhatsApp. Desde MXN 249 por 3 meses.">
 <meta name="twitter:image" content="https://weblisto.app/img/og-weblisto.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +43,7 @@
   oficios | belleza | otro. Real estate keeps the paste-your-inventory path below. A competitor sells this by hand (MXN 250, 24 hours);
   here the agent pastes their WhatsApp inventory, sees their page exactly as it will
   look, adds photos, proves their email with a code, and the page is saved under their
-  name. It goes public once paid (MXN 249 for 3 months, up to 10 properties; plans.js).
+  name. It goes public once paid (plans and prices: api/_lib/plans.js MINI_PLANS).
   Until Mercado Pago is connected the payment is collected by hand and the page is
   released with scripts/mini.mjs activate after the agent reports it on /pago.
 
@@ -379,8 +381,18 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-feats{list-style:none;padding:0;margin:0;display:grid;gap:14px;align-content:center}
   .mn-feats li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
   .mn-feats svg{width:19px;height:19px;flex:none;color:var(--cta);margin-top:2px}
-  .mn-addon{padding:var(--sp-6) 0 0;display:grid;gap:4px;line-height:1.55;color:var(--on-sand-dim)}
-  .mn-addon b{color:var(--ink);font-size:1.08rem}
+  /* the opening promotion shows and hides itself by date (script in <head>) */
+  html:not(.promo) .only-promo,html.promo .no-promo{display:none!important}
+  .mn-after{margin-top:var(--sp-10);font-weight:600;font-size:1.15rem;color:var(--ink)}
+  .mn-tiers{margin-top:var(--sp-5);display:grid;border-top:2px solid var(--ink)}
+  .mn-tier{padding:var(--sp-6) 0;border-bottom:1px solid var(--sand-2)}
+  .mn-tier h3{font-size:1.5rem;color:var(--ink)}
+  .mn-tier .amt{margin-top:6px;color:var(--on-sand-dim)}
+  .mn-tier .amt b{font-family:var(--display);font-weight:400;font-size:2.5rem;line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
+  .mn-tier .alt{margin:4px 0 var(--sp-5);color:var(--on-sand-dim)}
+  .mn-tier .mn-feats{align-content:start;color:var(--ink)}
+  .mn-tier .mn-feats svg{color:var(--gold-deep)}
+  .mn-tier-cta{margin-top:var(--sp-6)}
 
   .mn-faq-list{margin-top:var(--sp-8);max-width:780px;border-top:1px solid var(--sand-2)}
   .mn-faq-list details{border-bottom:1px solid var(--sand-2)}
@@ -431,7 +443,9 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     .mn-how-list li::before{display:block;margin-bottom:var(--sp-3)}
     .mn-ex-row{grid-template-columns:262px 1fr;gap:var(--sp-16);max-width:980px}
     .mn-pv-grid{grid-template-columns:repeat(2,1fr)}
-    .mn-addon{grid-template-columns:1fr auto;column-gap:var(--sp-8);align-items:center}
+    .mn-tiers{grid-template-columns:1fr 1fr}
+    .mn-tier{padding:var(--sp-8) var(--sp-8) var(--sp-8) 0}
+    .mn-tier + .mn-tier{padding:var(--sp-8) 0 var(--sp-8) var(--sp-8);border-left:1px solid var(--sand-2)}
   }
   @media (max-width:560px){
     .mn-hero{padding-top:var(--sp-6)}
@@ -504,7 +518,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
           <button class="btn btn-gold" type="submit" data-es="Crear mi página" data-en="Create my page">Crear mi página</button>
         </div>
         <div class="mn-msg" id="mn-start-msg" role="alert"></div>
-        <p class="mn-price-line" data-es="<b>$249 por 3 meses, un solo pago.</b> Ves tu página terminada antes de pagar." data-en="<b>MXN 249 for 3 months, one payment.</b> You see your finished page before you pay."><b>$249 por 3 meses, un solo pago.</b> Ves tu página terminada antes de pagar.</p>
+        <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49, con todo incluido.</b> Después, desde $249 por 3 meses. Ves tu página terminada antes de pagar." data-en="<b>Your first month for MXN 49, everything included.</b> Then from MXN 249 for 3 months. You see your finished page before you pay."><b>Tu primer mes por $49, con todo incluido.</b> Después, desde $249 por 3 meses. Ves tu página terminada antes de pagar.</p><p class="mn-price-line no-promo" data-es="<b>Desde $249 por 3 meses, sin cargos automáticos.</b> Ves tu página terminada antes de pagar." data-en="<b>From MXN 249 for 3 months, no automatic charges.</b> You see your finished page before you pay."><b>Desde $249 por 3 meses, sin cargos automáticos.</b> Ves tu página terminada antes de pagar.</p>
       </form>
     </div>
     <div class="mn-visual" aria-hidden="true">
@@ -665,17 +679,17 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     <section class="mn-card" id="step-done" hidden>
       <span class="mn-ok-badge"><svg width="14" height="14"><use href="#i-check"/></svg><span data-es="Página guardada" data-en="Page saved">Página guardada</span></span>
       <h2 data-es="Tu página está lista" data-en="Your page is ready">Tu página está lista</h2>
-      <p class="mn-hint" style="margin-top:6px" data-es="Mírala terminada, tal como la verán tus clientes. Cuando te guste, pagas MXN 249 por 3 meses y la publicamos en este link:" data-en="See it finished, exactly as your clients will. When you like it, pay MXN 249 for 3 months and we publish it at this link:">Mírala terminada, tal como la verán tus clientes. Cuando te guste, pagas MXN 249 por 3 meses y la publicamos en este link:</p>
+      <p class="mn-hint" style="margin-top:6px" data-es="Mírala terminada, tal como la verán tus clientes. Cuando te guste, eliges tu plan, pagas y se publica en este link:" data-en="See it finished, exactly as your clients will. When you like it, choose your plan, pay, and it goes live at this link:">Mírala terminada, tal como la verán tus clientes. Cuando te guste, eliges tu plan, pagas y se publica en este link:</p>
       <div class="mn-link" id="mn-url"></div>
       <div class="mn-row">
         <a class="btn btn-gold" id="mn-see" href="/panel?preview=1" data-es="Ver mi página terminada" data-en="See my finished page">Ver mi página terminada</a>
-        <a class="btn btn-outline" id="mn-pay" href="/panel?pay=1" data-es="Pagar y publicar · MXN 249" data-en="Pay and publish · MXN 249">Pagar y publicar · MXN 249</a>
+        <a class="btn btn-outline" id="mn-pay" href="/panel?pay=1" data-es="Elegir plan y publicar" data-en="Choose a plan and publish">Elegir plan y publicar</a>
         <button class="btn btn-outline" id="mn-copy" data-es="Copiar link" data-en="Copy link">Copiar link</button>
       </div>
       <ul class="mn-next">
         <li><svg><use href="#i-check"/></svg><span data-es="Mientras tanto, desde tu panel puedes agregar fotos, corregir datos y añadir tu logo y colores." data-en="Meanwhile, from your panel you can add photos, fix details and add your logo and colours.">Mientras tanto, desde tu panel puedes agregar fotos, corregir datos y añadir tu logo y colores.</span></li>
         <li><svg><use href="#i-check"/></svg><span data-es="Para volver a entrar usa el mismo correo: te mandamos un código, sin contraseña." data-en="To sign in again use the same email: we send you a code, no password.">Para volver a entrar usa el mismo correo: te mandamos un código, sin contraseña.</span></li>
-        <li><svg><use href="#i-check"/></svg><span data-es="Tu página dura 3 meses por pago. Si no renuevas, se pausa; no se borra nada." data-en="Your page lasts 3 months per payment. If you don't renew it pauses; nothing is deleted.">Tu página dura 3 meses por pago. Si no renuevas, se pausa; no se borra nada.</span></li>
+        <li><svg><use href="#i-check"/></svg><span data-es="Tu página está en línea durante el periodo que pagas. Si no renuevas, se pausa; no se borra nada." data-en="Your page is online for the period you pay for. If you don't renew it pauses; nothing is deleted.">Tu página está en línea durante el periodo que pagas. Si no renuevas, se pausa; no se borra nada.</span></li>
       </ul>
       <div class="mn-msg" id="mn-photo-msg" aria-live="polite"></div>
     </section>
@@ -716,7 +730,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <p class="mn-book-lede" data-es="Deja de buscar hueco a puro mensaje. Tu página toma las citas mientras trabajas o descansas." data-en="Stop finding a slot message by message. Your page takes bookings while you work or rest.">Deja de buscar hueco a puro mensaje. Tu página toma las citas mientras trabajas o descansas.</p>
       <ol class="mn-book-steps"><li><h3 data-es="Tu cliente elige solo" data-en="Your client books alone">Tu cliente elige solo</h3><p data-es="Ve en tu página los días y horas que tienes libres y aparta a cualquier hora, sin escribirte primero." data-en="Your page shows your free days and times, and they book at any hour without messaging you first.">Ve en tu página los días y horas que tienes libres y aparta a cualquier hora, sin escribirte primero.</p></li><li><h3 data-es="El horario se aparta" data-en="The time is held">El horario se aparta</h3><p data-es="Nadie más puede pedir la misma hora. La solicitud llega a tu panel con nombre, WhatsApp y servicio." data-en="Nobody else can ask for that time. The request reaches your panel with name, WhatsApp and service.">Nadie más puede pedir la misma hora. La solicitud llega a tu panel con nombre, WhatsApp y servicio.</p></li><li><h3 data-es="Tú confirmas con un toque" data-en="You confirm with one tap">Tú confirmas con un toque</h3><p data-es="Se abre WhatsApp con el mensaje ya escrito para avisarle a tu cliente." data-en="WhatsApp opens with the message already written to let your client know.">Se abre WhatsApp con el mensaje ya escrito para avisarle a tu cliente.</p></li></ol>
       <a href="#inicio" class="btn btn-gold js-start" data-es="Quiero recibir citas" data-en="I want to take bookings">Quiero recibir citas</a>
-      <p class="mn-book-note" data-es="Incluido en los $249 por 3 meses." data-en="Included in the MXN 249 for 3 months.">Incluido en los $249 por 3 meses.</p>
+      <p class="mn-book-note" data-es="Incluido en todos los planes." data-en="Included in every plan.">Incluido en todos los planes.</p>
     </div>
     <div class="mn-book-visual" aria-hidden="true">
       <div class="mn-phone"><div class="mn-screen"><div class="ip-bar dm-top"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><div class="dm-head dm-top"><div class="dm-name">Estudio Valeria</div><div class="dm-eye" data-es="Agenda tu cita" data-en="Book your appointment">Agenda tu cita</div></div>
@@ -744,29 +758,53 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 
 <section class="mn-sec" id="precios">
   <div class="mn-wrap">
-    <h2 data-es="Un precio, todo incluido" data-en="One price, everything included">Un precio, todo incluido</h2>
-    <!-- Every line here must be true in the code: limits in api/_lib/plans.js (10 listings) and _services.js (20). -->
-    <div class="mn-plan">
+    <h2 class="only-promo" data-es="Empieza con un mes por $49" data-en="Start with one month for MXN 49">Empieza con un mes por $49</h2>
+    <h2 class="no-promo" data-es="Dos planes, sin cargos automáticos" data-en="Two plans, no automatic charges">Dos planes, sin cargos automáticos</h2>
+    <!-- Every line here must be true in the code: prices and dates in api/_lib/plans.js (MINI_PLANS, MINI_PROMO_ENDS),
+         limits there (10 listings) and in _services.js (20). The promotion hides itself: see .only-promo and the script in <head>. -->
+    <div class="mn-plan only-promo">
       <div>
-        <div class="price">$249</div>
-        <div class="per" data-es="pesos por 3 meses" data-en="Mexican pesos for 3 months">pesos por 3 meses</div>
-        <p class="sub" data-es="Son $83 al mes. Es un solo pago: no se renueva solo, tú decides si sigues." data-en="That is $83 a month. It is one payment: it does not renew by itself, you decide whether to continue.">Son $83 al mes. Es un solo pago: no se renueva solo, tú decides si sigues.</p>
+        <div class="price">$49</div>
+        <div class="per" data-es="pesos por tu primer mes" data-en="Mexican pesos for your first month">pesos por tu primer mes</div>
+        <p class="sub" data-es="Para negocios nuevos, una vez por negocio, hasta el 7 de febrero de 2027. Al terminar el mes eliges si sigues: no hay cargos automáticos." data-en="For new businesses, once per business, until 7 February 2027. When the month ends you choose whether to continue: there are no automatic charges.">Para negocios nuevos, una vez por negocio, hasta el 7 de febrero de 2027. Al terminar el mes eliges si sigues: no hay cargos automáticos.</p>
         <a class="btn btn-gold js-start" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
         <p class="pay" data-es="Pagas al final con Mercado Pago: tarjeta, OXXO, SPEI o saldo." data-en="You pay at the end with Mercado Pago: card, OXXO, SPEI or balance.">Pagas al final con Mercado Pago: tarjeta, OXXO, SPEI o saldo.</p>
       </div>
       <ul class="mn-feats">
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Hasta 20 servicios con precio, o 10 propiedades con fotos y ficha" data-en="Up to 20 services with prices, or 10 properties with photos and details">Hasta 20 servicios con precio, o 10 propiedades con fotos y ficha</span></li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Botón a tu WhatsApp en cada servicio o propiedad" data-en="A button to your WhatsApp on every service or property">Botón a tu WhatsApp en cada servicio o propiedad</span></li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu logo, tu portada, tu ubicación y tus redes" data-en="Your logo, cover, location and social links">Tu logo, tu portada, tu ubicación y tus redes</span></li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Calendario de citas en tu página, con tus días y horarios" data-en="A booking calendar on your page, with your days and hours">Calendario de citas en tu página, con tus días y horarios</span></li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Código QR para imprimir y página en español e inglés" data-en="Printable QR code, and a page in Spanish and English">Código QR para imprimir y página en español e inglés</span></li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Cambias precios, fotos y textos cuando quieras, sin costo" data-en="Change prices, photos and text whenever you like, at no cost">Cambias precios, fotos y textos cuando quieras, sin costo</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu página publicada en tu propio link, con código QR" data-en="Your page live at its own link, with a QR code">Tu página publicada en tu propio link, con código QR</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Hasta 20 servicios con precio, o 10 propiedades con fotos y ficha" data-en="Up to 20 services with prices, or 10 properties with photos and details">Hasta 20 servicios con precio, o 10 propiedades con fotos y ficha</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Botón a tu WhatsApp en cada servicio o propiedad" data-en="A button to your WhatsApp on every service or property">Botón a tu WhatsApp en cada servicio o propiedad</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Calendario de citas, con tus días y horarios" data-en="A booking calendar, with your days and hours">Calendario de citas, con tus días y horarios</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu lista de clientes: etapa, costo, anticipo y saldo de cada trabajo" data-en="Your client list: stage, cost, deposit and balance of each job">Tu lista de clientes: etapa, costo, anticipo y saldo de cada trabajo</span></li>
       </ul>
     </div>
-    <div class="mn-addon">
-      <span><b data-es="¿Quieres llevar el control de tus clientes?" data-en="Want to keep track of your clients?">¿Quieres llevar el control de tus clientes?</b><br><span data-es="Agrega el CRM: cada trabajo con su etapa, costo, anticipo y saldo. Es opcional y lo pides desde tu panel." data-en="Add the CRM: each job with its stage, cost, deposit and balance. It is optional and you ask for it from your panel.">Agrega el CRM: cada trabajo con su etapa, costo, anticipo y saldo. Es opcional y lo pides desde tu panel.</span></span>
-      <b data-es="$149 al mes" data-en="MXN 149 a month">$149 al mes</b>
+    <p class="mn-after only-promo" data-es="Después del primer mes, elige:" data-en="After the first month, choose:">Después del primer mes, elige:</p>
+    <div class="mn-tiers">
+      <div class="mn-tier">
+        <h3 data-es="Página" data-en="Página">Página</h3>
+        <p class="amt"><b>$249</b> <span data-es="por 3 meses" data-en="for 3 months">por 3 meses</span></p>
+        <p class="alt" data-es="O $799 por un año." data-en="Or MXN 799 for a year.">O $799 por un año.</p>
+        <ul class="mn-feats">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu página con hasta 20 servicios o 10 propiedades" data-en="Your page with up to 20 services or 10 properties">Tu página con hasta 20 servicios o 10 propiedades</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Botón a tu WhatsApp y calendario de citas" data-en="WhatsApp button and booking calendar">Botón a tu WhatsApp y calendario de citas</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu logo, tu portada, tu ubicación y tus redes" data-en="Your logo, cover, location and social links">Tu logo, tu portada, tu ubicación y tus redes</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Código QR, y página en español e inglés" data-en="QR code, and a page in Spanish and English">Código QR, y página en español e inglés</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Cambias precios, fotos y textos cuando quieras" data-en="Change prices, photos and text whenever you like">Cambias precios, fotos y textos cuando quieras</span></li>
+        </ul>
+      </div>
+      <div class="mn-tier">
+        <h3 data-es="Negocio" data-en="Negocio">Negocio</h3>
+        <p class="amt"><b>$499</b> <span data-es="por 3 meses" data-en="for 3 months">por 3 meses</span></p>
+        <p class="alt" data-es="Para llevar el control de tus clientes." data-en="To keep track of your clients.">Para llevar el control de tus clientes.</p>
+        <ul class="mn-feats">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Todo lo del plan Página" data-en="Everything in the Página plan">Todo lo del plan Página</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Lista de clientes: cada trabajo con su etapa, costo, anticipo y saldo" data-en="Client list: each job with its stage, cost, deposit and balance">Lista de clientes: cada trabajo con su etapa, costo, anticipo y saldo</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Cada solicitud de cita se guarda sola como prospecto" data-en="Every booking request is saved by itself as a prospect">Cada solicitud de cita se guarda sola como prospecto</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tus totales: lo que te deben y tus comisiones por cobrar" data-en="Your totals: what you are owed and commissions pending">Tus totales: lo que te deben y tus comisiones por cobrar</span></li>
+        </ul>
+      </div>
     </div>
+    <a class="btn btn-outline js-start no-promo mn-tier-cta" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
   </div>
 </section>
 
@@ -774,11 +812,11 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   <div class="mn-wrap">
     <h2 data-es="Antes de empezar" data-en="Before you start">Antes de empezar</h2>
     <div class="mn-faq-list">
-      <details open><summary data-es="¿Cuándo pago y cómo?" data-en="When and how do I pay?">¿Cuándo pago y cómo?</summary><p data-es="Después de ver tu página terminada. Pagas $249 con Mercado Pago (tarjeta, OXXO, SPEI o saldo) y se publica sola en cuanto se aprueba el pago. Si no te convence, no pagas." data-en="After you see your finished page. You pay MXN 249 with Mercado Pago (card, OXXO, SPEI or balance) and it goes live by itself once the payment is approved. If you are not convinced, you don't pay.">Después de ver tu página terminada. Pagas $249 con Mercado Pago (tarjeta, OXXO, SPEI o saldo) y se publica sola en cuanto se aprueba el pago. Si no te convence, no pagas.</p></details>
+      <details open><summary data-es="¿Cuándo pago y cómo?" data-en="When and how do I pay?">¿Cuándo pago y cómo?</summary><p data-es="Después de ver tu página terminada. Eliges tu plan y pagas con Mercado Pago (tarjeta, OXXO, SPEI o saldo) y se publica sola en cuanto se aprueba el pago. Si no te convence, no pagas." data-en="After you see your finished page. You choose your plan and pay with Mercado Pago (card, OXXO, SPEI or balance) and it goes live by itself once the payment is approved. If you are not convinced, you don't pay.">Después de ver tu página terminada. Eliges tu plan y pagas con Mercado Pago (tarjeta, OXXO, SPEI o saldo) y se publica sola en cuanto se aprueba el pago. Si no te convence, no pagas.</p></details>
       <details><summary data-es="¿Mis clientes pueden agendar citas?" data-en="Can my clients book appointments?">¿Mis clientes pueden agendar citas?</summary><p data-es="Sí, está incluido. Eliges tus días y horarios, y tu página muestra un calendario con lo que tienes libre. Cada solicitud llega a tu panel; tú la confirmas y le avisas a tu cliente por WhatsApp con el mensaje ya escrito." data-en="Yes, it is included. You choose your days and hours, and your page shows a calendar with your free times. Each request arrives in your panel; you confirm it and let your client know on WhatsApp with the message already written.">Sí, está incluido. Eliges tus días y horarios, y tu página muestra un calendario con lo que tienes libre. Cada solicitud llega a tu panel; tú la confirmas y le avisas a tu cliente por WhatsApp con el mensaje ya escrito.</p></details>
       <details><summary data-es="No sé hacer páginas, ¿puedo?" data-en="I don't know how to make web pages. Can I do it?">No sé hacer páginas, ¿puedo?</summary><p data-es="Sí. Eliges a qué te dedicas y te damos los servicios ya escritos. Tú pones tu nombre, tu WhatsApp y tus precios, desde tu celular." data-en="Yes. You choose what you do and we give you the services already written. You add your name, your WhatsApp and your prices, from your phone.">Sí. Eliges a qué te dedicas y te damos los servicios ya escritos. Tú pones tu nombre, tu WhatsApp y tus precios, desde tu celular.</p></details>
       <details><summary data-es="Ya tengo Instagram y Facebook, ¿para qué la necesito?" data-en="I already have Instagram and Facebook. Why do I need it?">Ya tengo Instagram y Facebook, ¿para qué la necesito?</summary><p data-es="Consérvalos y pon tu link en el perfil. Ahí tus clientes ven todos tus servicios y precios juntos, sin buscarlos entre publicaciones, y te escriben por WhatsApp." data-en="Keep them and put your link in your profile. There your clients see all your services and prices together, without digging through posts, and message you on WhatsApp.">Consérvalos y pon tu link en el perfil. Ahí tus clientes ven todos tus servicios y precios juntos, sin buscarlos entre publicaciones, y te escriben por WhatsApp.</p></details>
-      <details><summary data-es="¿Qué pasa cuando terminan los 3 meses?" data-en="What happens when the 3 months end?">¿Qué pasa cuando terminan los 3 meses?</summary><p data-es="Tu página se pausa hasta que renueves. No se borra nada y no te cobramos nada en automático." data-en="Your page pauses until you renew. Nothing is deleted and nothing is charged automatically.">Tu página se pausa hasta que renueves. No se borra nada y no te cobramos nada en automático.</p></details>
+      <details><summary data-es="¿Qué pasa cuando termina mi periodo?" data-en="What happens when my period ends?">¿Qué pasa cuando termina mi periodo?</summary><p data-es="Te avisamos por correo antes de que termine. Si no renuevas, tu página se pausa: no se borra nada y no te cobramos nada en automático." data-en="We email you before it ends. If you do not renew, your page pauses: nothing is deleted and nothing is charged automatically.">Te avisamos por correo antes de que termine. Si no renuevas, tu página se pausa: no se borra nada y no te cobramos nada en automático.</p></details>
       <details><summary data-es="¿Mis clientes ven otros negocios?" data-en="Do my clients see other businesses?">¿Mis clientes ven otros negocios?</summary><p data-es="No. Tu página muestra solo lo tuyo, y cada botón de WhatsApp abre el chat contigo." data-en="No. Your page shows only your business, and every WhatsApp button opens a chat with you.">No. Tu página muestra solo lo tuyo, y cada botón de WhatsApp abre el chat contigo.</p></details>
     </div>
   </div>
@@ -792,7 +830,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   </div>
 </section>
 
-<div class="mn-bar" id="mn-bar"><small><b>$249</b><span data-es="por 3 meses" data-en="for 3 months">por 3 meses</span></small><a class="btn btn-gold js-start" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a></div>
+<div class="mn-bar" id="mn-bar"><small class="only-promo"><b>$49</b><span data-es="tu primer mes" data-en="your first month">tu primer mes</span></small><small class="no-promo"><b>$249</b><span data-es="por 3 meses" data-en="for 3 months">por 3 meses</span></small><a class="btn btn-gold js-start" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a></div>
 
 <footer class="mn-foot">
   <div class="mn-wrap">
@@ -814,7 +852,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 <script src="/js/meta-pixel.js?v=2026-12-24"></script>
 <script src="/js/phone.js?v=2026-12-21"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
-<script src="/js/webchat.js?v=2026-12-24" defer></script>
+<script src="/js/webchat.js?v=2026-12-24b" defer></script>
 <script>
 (function () {
   'use strict';

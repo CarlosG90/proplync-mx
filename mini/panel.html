@@ -110,6 +110,14 @@
   .pn-tabs button{border:0;background:none;border-radius:999px;padding:10px 4px;font:600 .8rem var(--body);color:var(--on-sand);cursor:pointer}
   .pn-tabs button[aria-selected=true]{background:var(--white);color:var(--ink);box-shadow:var(--shadow-sm)}
   /* client CRM */
+  .pn-plans{border:0;margin:0;padding:0;min-width:0;display:grid;gap:10px}
+  .pn-plans label{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--white);cursor:pointer}
+  .pn-plans label:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+  .pn-plans input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink)}
+  .pn-plans b{display:block;color:var(--ink);font-size:.98rem;line-height:1.3}
+  .pn-plans small{display:block;color:var(--on-sand);font-size:.84rem;line-height:1.45;margin-top:3px}
+  .pn-plans strong{color:var(--ink);font-size:1.1rem;line-height:1.3}
+  .pn-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .pn-crm-sum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
   .pn-crm-sum div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
   .pn-crm-sum b{display:block;font:700 1.05rem var(--mono);color:var(--ink)}
@@ -671,7 +679,7 @@
           <option value="other" data-es="Otro" data-en="Other">Otro</option>
         </select></label>
       <label id="pay-ref-wrap"><span data-es="Referencia o folio" data-en="Reference or receipt number">Referencia o folio</span> <small data-es="Opcional, nos ayuda a encontrar tu pago." data-en="Optional, helps us find your payment.">Opcional, nos ayuda a encontrar tu pago.</small><input class="pn-in" id="pay-ref" maxlength="80"></label>
-      <label><span data-es="Nota" data-en="Note">Nota</span><input class="pn-in" id="pay-note" maxlength="250"></label>
+      <label id="pay-note-wrap"><span data-es="Nota" data-en="Note">Nota</span><input class="pn-in" id="pay-note" maxlength="250"></label>
     </div>
     <div class="pn-msg" id="pay-msg" aria-live="polite"></div>
   </div>
@@ -687,9 +695,9 @@
 <script src="/js/escape.js"></script>
 <script src="/js/i18n.js"></script>
 <script src="/js/supabase-client.js"></script>
-<script src="/js/pay-config.js"></script>
+<script src="/js/pay-config.js?v=2026-12-24"></script>
 <script src="/js/track.js"></script>
-<script src="/js/meta-pixel.js?v=2026-12-21"></script>
+<script src="/js/meta-pixel.js?v=2026-12-24"></script>
 <script src="/js/phone.js?v=2026-12-21"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
 <script src="/js/setup-checklist.js"></script>
@@ -714,6 +722,8 @@
   function money(p) { return p.amount ? (p.currency || 'MXN') + ' $' + Number(p.amount).toLocaleString('en-US') + (p.operation === 'rental' ? t(' /mes', ' /mo') : '') : t('Sin precio', 'No price'); }
   var ERR = {
     payments_not_configured: ['El pago en línea aún no está disponible. Usa «Pedir datos de pago».', 'Online payment is not available yet. Use “Request payment details”.'],
+    promo_used: ['El primer mes por $49 es para páginas nuevas. Elige otro plan.', 'The MXN 49 first month is for new pages. Choose another plan.'],
+    promo_ended: ['La promoción del primer mes ya terminó. Elige otro plan.', 'The first-month promotion has ended. Choose another plan.'],
     checkout_failed: ['No pudimos abrir Mercado Pago. Intenta de nuevo en un momento.', 'Could not open Mercado Pago. Try again shortly.'],
     unauthorized: ['Tu sesión terminó. Vuelve a entrar.', 'Your session ended. Sign in again.'],
     listing_limit_reached: ['Ya tienes el máximo de propiedades de tu plan (10). Elimina una para agregar otra.', 'You already have the most properties your plan allows (10). Delete one to add another.'],
@@ -863,15 +873,16 @@
     $('pn-status').className = 'pn-status ' + m.state;
     if (m.state === 'pending') {
       $('pn-status-title').textContent = t('Tu página está lista, falta publicarla', 'Your page is ready to publish');
-      $('pn-status-text').textContent = t('Paga MXN ' + MINI_PAY.amount + ' por ' + MINI_PAY.periodEs + ' y la publicamos en cuanto confirmemos el pago. Mientras tanto puedes editarla.',
-        'Pay MXN ' + MINI_PAY.amount + ' for ' + MINI_PAY.periodEn + ' and we publish it as soon as the payment is confirmed. You can edit it meanwhile.');
+      $('pn-status-text').textContent = promoOpen()
+        ? t('Publícala hoy: tu primer mes cuesta $' + MINI_PAY.plans.starter + ' con todo incluido. Mientras tanto puedes editarla.', 'Publish it today: your first month is MXN ' + MINI_PAY.plans.starter + ' with everything included. You can edit it meanwhile.')
+        : t('Elige tu plan, desde $' + MINI_PAY.plans.page + ' por 3 meses, y se publica en cuanto se aprueba el pago. Mientras tanto puedes editarla.', 'Choose your plan, from MXN ' + MINI_PAY.plans.page + ' for 3 months, and it goes live once the payment is approved. You can edit it meanwhile.');
       acts.push('<button class="pn-btn pn-ink" type="button" data-preview><svg><use href="#i-eye"/></svg><span>' + escapeHtml(t('Ver mi página terminada', 'See my finished page')) + '</span></button>');
       acts.push('<button class="pn-btn pn-gold" type="button" data-pay>' + escapeHtml(t('Pagar y publicar', 'Pay and publish')) + '</button>');
     } else if (m.state === 'expired') {
       $('pn-status-title').textContent = t('Tu página está en pausa', 'Your page is paused');
       $('pn-status-text').textContent = t('Venció el ' + fmtDate(m.activeUntil) + '. No se borró nada: renueva y vuelve a estar en línea.', 'It expired on ' + fmtDate(m.activeUntil) + '. Nothing was deleted: renew and it is back online.');
       acts.push('<button class="pn-btn pn-ink" type="button" data-preview><svg><use href="#i-eye"/></svg><span>' + escapeHtml(t('Ver mi página', 'See my page')) + '</span></button>');
-      acts.push('<button class="pn-btn pn-gold" type="button" data-pay>' + escapeHtml(t('Renovar ' + MINI_PAY.periodEs, 'Renew ' + MINI_PAY.periodEn)) + '</button>');
+      acts.push('<button class="pn-btn pn-gold" type="button" data-pay>' + escapeHtml(t('Renovar', 'Renew')) + '</button>');
     } else {
       var days = m.activeUntil ? Math.ceil((Date.parse(m.activeUntil) - Date.now()) / 864e5) : null;
       $('pn-status-title').textContent = t('Tu página está publicada', 'Your page is live');
@@ -1691,7 +1702,7 @@
     var hasRows = (c.cases || []).length > 0;
     $('crm-locked').hidden = c.active;
     $('crm-app').hidden = !c.active && !hasRows;
-    $('crm-ask').textContent = t('Activar · MXN 149 al mes', 'Activate · MXN 149 a month');
+    $('crm-ask').textContent = t('Activar con el plan Negocio · $' + MINI_PAY.plans.negocio + ' por 3 meses', 'Activate with the Negocio plan · MXN ' + MINI_PAY.plans.negocio + ' for 3 months');
     $('crm-new').hidden = !c.active;
     var s = c.summary || {};
     $('crm-sum').innerHTML = [
@@ -1748,7 +1759,7 @@
     };
   });
   $('crm-ask').onclick = async function () {
-    if (MINI_PAY.mercadoPago) return goCheckout('crm', this, $('crm-ask-msg'));
+    if (MINI_PAY.mercadoPago) return openPay('negocio');
     this.disabled = true;
     var r = await api('/api/panel?action=paid-notice', jsonOpts('POST', { method: 'other', product: 'crm', note: t('Quiero activar el CRM de clientes', 'I want to activate the client CRM') }));
     this.disabled = false;
@@ -1977,23 +1988,40 @@
 
   /* ---------- payment: Mercado Pago Checkout Pro when MINI_PAY.mercadoPago, else manual ---------- */
   function hasBank() { return !!(MINI_PAY.clabe && MINI_PAY.bank); }
-  /* Opens Mercado Pago's checkout for 'page' or 'crm'; the price is the server's (plans.js). */
+  /* The promotional month: only a page that was never live, until the date in pay-config.js. The server checks both again. */
+  function promoOpen() { return miniState().state === 'pending' && Date.now() < Date.parse(MINI_PAY.promoEnds); }
+  function planChoices() {
+    var P = MINI_PAY.plans, list = [
+      ['page', t('Página, 3 meses', 'Página, 3 months'), P.page, t('Tu página, WhatsApp y calendario de citas.', 'Your page, WhatsApp and booking calendar.')],
+      ['page_year', t('Página, 1 año', 'Página, 1 year'), P.page_year, t('Lo mismo por 12 meses. Son $' + Math.round(P.page_year / 12) + ' al mes.', 'The same for 12 months. That is MXN ' + Math.round(P.page_year / 12) + ' a month.')],
+      ['negocio', t('Negocio, 3 meses', 'Negocio, 3 months'), P.negocio, t('Tu página y tu lista de clientes con pagos y saldos.', 'Your page and your client list with payments and balances.')]
+    ];
+    if (promoOpen()) list.unshift(['starter', t('Primer mes, con todo incluido', 'First month, everything included'), P.starter,
+      t('Página, citas y lista de clientes por 30 días. Después eliges: desde $' + P.page + ' por 3 meses.', 'Page, bookings and client list for 30 days. Then you choose: from MXN ' + P.page + ' for 3 months.')]);
+    return list;
+  }
+  /* Opens Mercado Pago's checkout for one plan; the price is the server's (plans.js). */
   async function goCheckout(product, btn, out) {
     btn.disabled = true; msg(out, t('Abriendo Mercado Pago…', 'Opening Mercado Pago…'));
     var r = await api('/api/panel?action=checkout', jsonOpts('POST', { product: product }));
     if (r.ok && r.data.url) { miniTrack('mini_checkout_open', { product: product }); location.href = r.data.url; return; }
     btn.disabled = false; msg(out, errText(r.data.error), 'err');
   }
-  function openPay() {
+  function openPay(want) {
     var m = miniState();
     miniTrack('mini_pay_open', { state: m.state });
     $('pay-title').textContent = m.state === 'pending' ? t('Publicar tu página', 'Publish your page') : t('Renovar tu página', 'Renew your page');
     var ref = (S.agency && S.agency.slug) || '';
     var bank = hasBank();
     if (MINI_PAY.mercadoPago) {
-      $('pay-lede').textContent = t('Paga MXN ' + MINI_PAY.amount + ' por ' + MINI_PAY.periodEs + ' con tarjeta, OXXO, SPEI o saldo de Mercado Pago. Tu página se publica sola en cuanto se aprueba el pago.',
-        'Pay MXN ' + MINI_PAY.amount + ' for ' + MINI_PAY.periodEn + ' by card, OXXO, SPEI or Mercado Pago balance. Your page goes live on its own as soon as the payment is approved.');
-      $('pay-details').hidden = true; $('pay-method-wrap').hidden = true; $('pay-ref-wrap').hidden = true;
+      $('pay-lede').textContent = t('Elige tu plan. Pagas con tarjeta, OXXO, SPEI o saldo de Mercado Pago. No hay cargos automáticos.',
+        'Choose your plan. Pay by card, OXXO, SPEI or Mercado Pago balance. There are no automatic charges.');
+      var plans = planChoices(), hadCrm = !!(S.crm && S.crm.crm_until);
+      var pick = typeof want === 'string' ? want : promoOpen() ? 'starter' : hadCrm ? 'negocio' : 'page';
+      $('pay-details').innerHTML = '<fieldset class="pn-plans"><legend class="pn-vh">' + escapeHtml(t('Plan', 'Plan')) + '</legend>' + plans.map(function (x) {
+        return '<label><input type="radio" name="pay-plan" value="' + x[0] + '"' + (x[0] === pick ? ' checked' : '') + '><span><b>' + escapeHtml(x[1]) + '</b><small>' + escapeHtml(x[3]) + '</small></span><strong>$' + x[2] + '</strong></label>';
+      }).join('') + '</fieldset>';
+      $('pay-details').hidden = false; $('pay-note-wrap').hidden = true; $('pay-method-wrap').hidden = true; $('pay-ref-wrap').hidden = true;
       $('pay-send').textContent = t('Pagar con Mercado Pago', 'Pay with Mercado Pago');
       $('pay-send').dataset.kind = 'mp';
       $('pay-send').disabled = false;
@@ -2022,7 +2050,7 @@
     sheet('pay');
   }
   $('pay-send').onclick = async function () {
-    if (this.dataset.kind === 'mp') return goCheckout('page', this, $('pay-msg'));
+    if (this.dataset.kind === 'mp') return goCheckout(document.querySelector('input[name=pay-plan]:checked').value, this, $('pay-msg'));
     var request = this.dataset.kind === 'request';
     var note = $('pay-note').value.trim();
     var body = request ? { method: 'other', reference: '', note: ('Pide datos de pago. ' + note).trim() }

@@ -13,7 +13,7 @@
   'use strict';
   var PIXEL_ID = '1101898939559405';
   var KEY = 'wl_ads_consent';          // 'yes' | 'no', kept in this browser
-  var PRICES = { page: 249, crm: 149 }; // MXN, same as js/pay-config.js and api/_lib/plans.js
+  var PRICES = { starter: 49, page: 249, page_year: 799, negocio: 499 }; // MXN, same as js/pay-config.js and api/_lib/plans.js
   var loaded = false;
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -47,7 +47,7 @@
     if (name === 'mini_preview') send('ViewContent', props.business_type ? { content_category: props.business_type } : {});
     else if (name === 'mini_signup') send('CompleteRegistration', props.business_type ? { content_category: props.business_type } : {});
     else if (name === 'mini_checkout_open') {
-      try { sessionStorage.setItem('wl_product', props.product === 'crm' ? 'crm' : 'page'); } catch (e) {}
+      try { sessionStorage.setItem('wl_product', PRICES[props.product] ? props.product : 'page'); } catch (e) {}
       send('InitiateCheckout', { value: PRICES[props.product] || PRICES.page, currency: 'MXN' });
     } else if (name === 'mini_checkout_return' && props.result === 'ok') {
       var p = 'page'; try { p = sessionStorage.getItem('wl_product') || 'page'; } catch (e) {}
