@@ -348,6 +348,7 @@
               <label><span data-es="Aviso mínimo (horas)" data-en="Minimum notice (hours)">Aviso mínimo (horas)</span><input class="pn-in" type="number" id="ag-notice" min="0" max="72"></label>
               <label><span data-es="Zona horaria" data-en="Time zone">Zona horaria</span><select class="pn-in" id="ag-tz"></select></label>
             </div>
+            <div id="ag-hours"></div>
             <button class="pn-btn pn-gold" type="button" id="ag-save" data-es="Guardar horarios" data-en="Save hours">Guardar horarios</button>
           </div>
         </details>
@@ -713,6 +714,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script src="/js/escape.js"></script>
+<script src="/js/hours.js?v=2026-12-25"></script>
 <script src="/js/i18n.js"></script>
 <script src="/js/supabase-client.js"></script>
 <script src="/js/pay-config.js?v=2026-12-24"></script>
@@ -788,7 +790,7 @@
     faq_answer_too_long: ['Una respuesta es muy larga (máximo 1,200).', 'An answer is too long (1,200 max).'],
     extra_too_long: ['La información extra es muy larga (máximo 4,000).', 'The extra information is too long (4,000 max).'],
     never_too_long: ['El texto de «nunca» es muy largo (máximo 800).', 'The “never” text is too long (800 max).'],
-    invalid_hours: ['La hora de fin debe ser después de la de inicio.', 'The end time must be after the start.'],
+    invalid_hours: ['Revisa los horarios: la hora de fin va después de la de inicio y los turnos no se enciman.', 'Check the hours: end after start, and shifts must not overlap.'],
     invalid_days: ['Elige al menos un día.', 'Pick at least one day.'],
     invalid_ahead: ['Días hacia adelante: de 1 a 90.', 'Days ahead: 1 to 90.'],
     invalid_notice: ['Aviso mínimo: de 0 a 72 horas.', 'Minimum notice: 0 to 72 hours.'],
@@ -1957,11 +1959,17 @@
     $('ag-ahead').value = a.ahead; $('ag-notice').value = a.notice;
     $('ag-tz').innerHTML = (S.agenda.time_zones || [a.tz]).map(function (z) { return '<option value="' + escapeHtml(z) + '">' + escapeHtml(z.replace('America/', '').replace('_', ' ')) + '</option>'; }).join('');
     $('ag-tz').value = a.tz;
+    agHours.set(a.hours);
   }
+  function agChosen() { return Array.from(document.querySelectorAll('[data-agday]')).filter(function (c) { return c.checked; }).map(function (c) { return Number(c.getAttribute('data-agday')); }); }
+  var agHours = WL_HOURS.mount($('ag-hours'), { days: agChosen, startEl: $('ag-start'), endEl: $('ag-end') });
+  $('ag-days').addEventListener('change', function () { agHours.refresh(); });
   $('ag-save').onclick = async function () {
     var body = { enabled: $('ag-on').checked, start: $('ag-start').value, end: $('ag-end').value, slot: Number($('ag-slot').value),
       ahead: Number($('ag-ahead').value), notice: Number($('ag-notice').value), tz: $('ag-tz').value,
-      days: Array.from(document.querySelectorAll('[data-agday]')).filter(function (c) { return c.checked; }).map(function (c) { return Number(c.getAttribute('data-agday')); }) };
+      days: agChosen(), hours: agHours.value() };
+    var bad = agHours.problem(body.slot);
+    if (bad) { msg($('ag-msg'), bad, 'err'); return; }
     this.disabled = true;
     var r = await api('/api/panel?resource=agenda', jsonOpts('PUT', body));
     this.disabled = false;

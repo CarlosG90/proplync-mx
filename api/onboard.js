@@ -113,7 +113,7 @@ async function signedInUser(req, svc) {
 }
 
 /**
- * POST ?action=mini { agencyName, whatsapp_number, business_type?, listings: [...], services?: [...], address?, bio? } with the session.
+ * POST ?action=mini { agencyName, whatsapp_number?, business_type?, listings: [...], services?: [...], address?, bio? } with the session.
  * Creates the agency on plan mini, not yet paid, and saves up to 10 listings as drafts and up to 20 services
  * (shown only once the page is paid); answers { slug }. It needs listings or services, at least one.
  * `deps` lets the tests replace the environment, the database and the operator alert.
@@ -130,7 +130,8 @@ export async function handleMiniSignup(req, res, deps = {}) {
   const name = String(agencyName || '').trim();
   if (!name || name.length > 120) { res.status(400).json({ error: 'missing_agency_name' }); return; }
   const whatsapp = String(wa || '').trim();
-  if (!PHONE.test(whatsapp)) { res.status(400).json({ error: 'invalid_whatsapp_number' }); return; }
+  // Optional (owner's decision 2026-12-25): without a number the page gets the chat instead.
+  if (whatsapp && !PHONE.test(whatsapp)) { res.status(400).json({ error: 'invalid_whatsapp_number' }); return; }
   // No type sent = the original real-estate landing, so older pages and ads keep working.
   const businessType = bt == null || bt === '' ? 'real_estate' : bt;
   if (!BUSINESS_TYPE_KEYS.includes(businessType)) { res.status(400).json({ error: 'invalid_business_type' }); return; }
@@ -158,8 +159,13 @@ export async function handleMiniSignup(req, res, deps = {}) {
     agency = await (deps.provisionAgency || provisionAgency)(svc, { userId: user.id, agencyName: name, plan: 'mini' });
     // plan_expires_at stays null: not paid yet, so the page is not live (plans.js pageActive).
     const { error: upErr } = await svc.from('agencies')
-      .update({ ...extra, whatsapp_number: whatsapp, plan_expires_at: null, business_type: businessType }).eq('id', agency.id);
+      .update({ ...extra, whatsapp_number: whatsapp || null, plan_expires_at: null, business_type: businessType }).eq('id', agency.id);
     if (upErr) throw upErr;
+    if (!whatsapp) {
+      // So visitors still have a way to reach the owner (supabase/032). Never fails the sign-up.
+      const { error: cErr } = await svc.from('mini_bot').upsert({ agency_id: agency.id, contact_mode: 'both' }, { onConflict: 'agency_id' });
+      if (cErr) logDegraded('onboard:mini-chat', cErr);
+    }
     // The ids come back so the page can attach the photos the agent picked (uploaded
     // under <agencyId>/… once they are a member, then saved through my-listings).
     if (rows.length) {
@@ -183,7 +189,7 @@ export async function handleMiniSignup(req, res, deps = {}) {
     subject: `WebListo: pagina lista para cobrar (${name})`,
     text: `${name} preparo su pagina (${businessType}) con ${[rows.length ? rows.length + ' propiedades' : '', svcRows.length ? svcRows.length + ' servicios' : ''].filter(Boolean).join(' y ')} ` +
       `y espera el pago (MXN ${MINI_PRICE_MXN}, ${MINI_PERIOD_DAYS} dias).\n` +
-      `Correo: ${user.email || '-'}\nWhatsApp: ${whatsapp}\nSlug: ${agency.slug}\n\n` +
+      `Correo: ${user.email || '-'}\nWhatsApp: ${whatsapp || '-'}\nSlug: ${agency.slug}\n\n` +
       `Cuando pague: node scripts/mini.mjs activate ${agency.slug}`
   }).catch((err) => logDegraded('onboard:mini-notify', err));
   if (deps.notifyOperator) await alert; else waitUntil(alert);
