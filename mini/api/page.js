@@ -124,6 +124,8 @@ export default async function handler(req, res, deps = {}) {
   const focus = PUBLIC_ID.test(String(req.query && req.query.p || '')) ? String(req.query.p) : null;
   const service = /^[0-9a-f-]{36}$/i.test(String(req.query && req.query.s || '')) ? String(req.query.s) : null;
   const vista = !!(req.query && req.query.vista !== undefined);
+  // "Ver mi página" in the panel: the owner must see what they just saved, not the CDN's copy.
+  const editing = !!(req.query && req.query.editar !== undefined);
   const host = req.headers['x-forwarded-host'] || req.headers.host || '';
   const origin = host ? `https://${host}` : '';
   const send = (status, model, cache) => {
@@ -171,8 +173,9 @@ export default async function handler(req, res, deps = {}) {
       chat = await loadPageChat(svc, agency.id);
     }
     const model = buildModel(agency, listings, Date.now(), { services, assets, chat });
-    // A live page can sit in the CDN for a minute; a hidden one never, so payment shows at once.
-    send(200, model, model.state === 'active' ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' : 'no-store');
+    // A live page can sit in the CDN for a minute; a hidden one never, so payment shows at once. No
+    // stale-while-revalidate: it served the previous colour on the first visit after a change.
+    send(200, model, model.state === 'active' && !editing ? 'public, max-age=0, s-maxage=60' : 'no-store');
   } catch (err) {
     logDegraded('mini:page', err);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');

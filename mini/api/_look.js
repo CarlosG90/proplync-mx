@@ -2,13 +2,13 @@
  * WebListo · the page's look: a theme and which sections show (agencies.look, supabase/026)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * Owners want the page to feel theirs without a designer. Three palettes that stay inside PropLync's family (navy
- * stays the default; forest and graphite are darker alternatives with the same gold), and four sections an owner
+ * Owners want the page to feel theirs without a designer. Five palettes with the same gold: navy (default), forest
+ * and graphite are dark; white and rose are light ones for cafés, beauty and similar. And four sections an owner
  * can hide when they don't use them. Colour tokens live in p.html (:root[data-mpt=…]); this file only validates
  * what may be stored, so the page can trust it.
  * -----------------------------------------------------------------------------
  */
-export const THEMES = ['navy', 'forest', 'graphite'];
+export const THEMES = ['navy', 'forest', 'graphite', 'white', 'rose'];
 export const SECTIONS = ['menu', 'cards', 'material', 'qr'];
 export const DEFAULT_LOOK = { theme: 'navy', hide: [] };
 

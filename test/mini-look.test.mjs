@@ -20,6 +20,7 @@ test('lookOf: anything stored becomes a complete, safe look (unknown theme → n
 
 test('cleanLook: only known themes and sections are accepted', () => {
   assert.deepEqual(cleanLook({ theme: 'graphite', hide: ['material'] }).look, { theme: 'graphite', hide: ['material'] });
+  for (const theme of ['white', 'rose']) assert.equal(cleanLook({ theme }).look.theme, theme);
   assert.equal(cleanLook({ theme: 'neon' }).error, 'invalid_theme');
   assert.equal(cleanLook({ hide: ['footer'] }).error, 'invalid_hide');
   assert.equal(cleanLook({ hide: 'qr' }).error, 'invalid_hide');
@@ -48,4 +49,12 @@ test('page model carries a safe look; the page defines every theme and every hid
   for (const k of SECTIONS) assert.match(PAGE, new RegExp(`hidden\\('${k}'\\)`), k);
   assert.equal((PAGE.match(/rgba\(10,22,40,/g) || []).length, 0, 'no hard-coded navy left: themes can recolour everything');
   assert.match(SQL, /add column if not exists look jsonb/);
+});
+
+test('light themes repaint the stage surfaces; a tap saves the look (no separate button)', () => {
+  assert.equal((PAGE.match(/rgba\(240,237,232,/g) || []).length, 0, 'no hard-coded cream hairlines: light themes recolour them');
+  for (const sel of ['.mp-hero{background:var(--mp-stage)', '.mp-sign{background:var(--mp-stage)', '.mp-foot-site{background:var(--mp-stage)']) assert.ok(PAGE.includes(sel), sel);
+  const PANEL = readFileSync(new URL('../mini/panel.html', import.meta.url), 'utf8');
+  assert.ok(!PANEL.includes('id="lk-save"'));
+  for (const th of THEMES) assert.ok(PANEL.includes(`${th}: [`), th);
 });
