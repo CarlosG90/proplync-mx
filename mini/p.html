@@ -142,6 +142,9 @@ __META__
   .mp-cta-g svg{width:18px;height:18px}
   /* "Agendar cita": a month grid (Monday first), then the day's times, then the client's details */
   .mp-book-btn{margin-top:22px}
+  button.mp-interest,button.mp-sv-wa{border:0;cursor:pointer}
+  .mp-float{gap:10px}
+  .has-chat .mp-float{right:84px}
   /* The calendar is part of the page, not a popup: a client who scrolls sees free days without looking for a button. */
   .mp-book{padding:40px 0;background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line);scroll-margin-top:56px}
   .is-preview .mp-book{scroll-margin-top:118px}
@@ -355,6 +358,7 @@ __META__
 <body data-page="page">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 8.4c.2-.4.5-.4.8-.4h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .4-.1.6l-.5.6c-.1.2-.1.3 0 .5a6 6 0 0 0 2.9 2.6c.2.1.4 0 .5-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.3.4.5 0 .9-.6 1.9-1.6 2.2-.8.3-1.9.2-3.5-.6a9.6 9.6 0 0 1-4-4c-.7-1.4-.6-2.6.1-3.6z" fill="currentColor"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
@@ -385,6 +389,7 @@ __META__
 <script src="/js/i18n.js"></script>
 <script src="/js/track.js"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
+<script src="/js/page-chat.js?v=2026-12-25b"></script>
 <!-- integrity: the browser refuses these CDN files if their bytes ever change (pinned versions; recompute the sha384 when bumping one). -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script>
@@ -401,6 +406,12 @@ __META__
   var PREVIEW = data.state === 'preview';
   var LIVE = data.state === 'active' || PREVIEW;
   var sheet = document.getElementById('mp-sheet');
+  /* The page chat (supabase/032, js/page-chat.js): where there is no WhatsApp button, it takes its place. */
+  function chatBtn(cls, label, question, aria) {
+    if (!data.chat) return '';
+    return '<button type="button" class="' + cls + '" data-chat="' + escapeHtml(question || '') + '"' + (aria ? ' aria-label="' + escapeHtml(aria) + '"' : '') + '>' + label + '</button>';
+  }
+  function about(name) { return t('Me interesa: ', 'I am interested in: ') + name; }
 
   function isEn() { return document.documentElement.lang === 'en'; }
   function t(es, en) { return isEn() ? en : es; }
@@ -556,7 +567,8 @@ __META__
           return '<div class="mp-sv">' +
             (x.id ? '<button class="mp-sv-main" type="button" data-svc-open="' + escapeHtml(x.id) + '" aria-label="' + escapeHtml(t('Ver detalles: ', 'See details: ') + x.name) + '">' + body + '</button>'
                   : '<div class="mp-sv-txt">' + body + '</div>') +
-            (x.wa ? '<a class="mp-sv-wa mp-gold" href="' + x.wa + '" target="_blank" rel="noopener" aria-label="' + escapeHtml(t('Pedir por WhatsApp: ', 'Ask on WhatsApp: ') + x.name) + '">' + icon('i-wa') + '</a>' : '') +
+            (x.wa ? '<a class="mp-sv-wa mp-gold" href="' + x.wa + '" target="_blank" rel="noopener" aria-label="' + escapeHtml(t('Pedir por WhatsApp: ', 'Ask on WhatsApp: ') + x.name) + '">' + icon('i-wa') + '</a>'
+                  : chatBtn('mp-sv-wa mp-gold', icon('i-chat'), about(x.name), t('Preguntar en el chat: ', 'Ask in the chat: ') + x.name)) +
           '</div>';
         }).join('') + '</div></div></div></div>';
   }
@@ -622,7 +634,8 @@ __META__
         '<span class="mp-svc-open" aria-hidden="true">' + escapeHtml(t('Ver detalles', 'See details')) + ' →</span></div>' +
       '</button>' +
       '<div class="mp-foot"><span class="mp-price">' + escapeHtml(money(p)) + (p.amount && per(p) ? ' <small>' + escapeHtml(per(p)) + '</small>' : '') + '</span>' +
-        (wa ? '<a class="mp-interest" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Me interesa', 'I\'m interested')) + '</a>' : '') +
+        (wa ? '<a class="mp-interest" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Me interesa', 'I\'m interested')) + '</a>'
+            : chatBtn('mp-interest', icon('i-chat') + escapeHtml(t('Me interesa', 'I\'m interested')), about(title(p)))) +
       '</div></article>';
   }
 
@@ -666,7 +679,8 @@ __META__
           (n ? ' <small>· ' + escapeHtml(n + ' ' + (n === 1 ? t('archivo', 'file') : t('archivos', 'files'))) + '</small>' : '') + '</button>' +
       '</div>' +
       '<div class="mp-foot"><span class="mp-price' + (price ? '' : ' quote') + '">' + escapeHtml(price || t('Precio a cotizar', 'Price on request')) + '</span>' +
-        (wa ? '<a class="mp-interest" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Pedir', 'Ask')) + '</a>' : '') +
+        (wa ? '<a class="mp-interest" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Pedir', 'Ask')) + '</a>'
+          : chatBtn('mp-interest', icon('i-chat') + escapeHtml(t('Pedir', 'Ask')), about(svcTitle(x)))) +
       '</div></article>';
   }
   function servicesHTML() {
@@ -716,7 +730,7 @@ __META__
           '<h2 class="mp-title" id="mp-sheet-title" style="font-size:1.45rem">' + escapeHtml(svcTitle(x)) + '</h2>' +
           '<div class="mp-facts">' + facts.map(function (f) { return '<div class="mp-fact"><span>' + escapeHtml(f[0]) + '</span><b>' + escapeHtml(f[1]) + '</b></div>'; }).join('') + '</div>' +
           (desc ? '<h3>' + escapeHtml(t('Descripción', 'Description')) + '</h3><p class="mp-desc">' + escapeHtml(desc) + '</p>'
-                : '<p class="mp-desc" style="margin-top:16px">' + escapeHtml(t('Escríbenos por WhatsApp y te damos todos los detalles de este servicio.', 'Message us on WhatsApp and we will give you all the details of this service.')) + '</p>') +
+                : '<p class="mp-desc" style="margin-top:16px">' + escapeHtml(data.chat && !waLink('') ? t('Pregúntanos por el chat y te damos todos los detalles de este servicio.', 'Ask us in the chat and we will give you all the details of this service.') : t('Escríbenos por WhatsApp y te damos todos los detalles de este servicio.', 'Message us on WhatsApp and we will give you all the details of this service.')) + '</p>') +
           (mats.length ? '<h3>' + escapeHtml(t('Material de este servicio', 'Material for this service')) + '</h3><div class="mp-sheet-assets">' + mats.map(function (a, i) {
             var label = assetTitle(a, i);
             return a.kind === 'pdf'
@@ -726,7 +740,8 @@ __META__
         '</div>' +
       '</div>' +
       '<div class="mp-sheet-bar">' +
-        (wa ? '<a class="mp-btn mp-btn-main" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Pedir este servicio', 'Ask for this service')) + '</a>' : '') +
+        (wa ? '<a class="mp-btn mp-btn-main" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Pedir este servicio', 'Ask for this service')) + '</a>'
+          : chatBtn('mp-btn mp-btn-main', icon('i-chat') + escapeHtml(t('Preguntar por este servicio', 'Ask about this service')), about(svcTitle(x)))) +
         (agency.agenda_on ? '<button class="mp-btn mp-btn-line" type="button" id="mp-svc-book">' + icon('i-cal') + escapeHtml(t('Agendar', 'Book')) + '</button>' : '') +
         (PREVIEW ? '' : '<button class="mp-btn mp-btn-line" type="button" id="mp-share" aria-label="' + escapeHtml(t('Compartir', 'Share')) + '">' + icon('i-share') + '</button>') +
       '</div>';
@@ -898,7 +913,7 @@ __META__
         var svcName = (BK.services.filter(function (s) { return s.id === svcId; })[0] || {}).title_es;
         var wa = waLink(t('Hola, soy ', 'Hi, I am ') + name + t('. Acabo de solicitar una cita', '. I just requested an appointment') + (svcName ? ' (' + svcName + ')' : '') + t(' para el ', ' for ') + fmtDay(BK.day) + ' ' + BK.time + '.');
         bkShell('<div class="mp-bk-ok">' + icon('i-cal') + '<b>' + escapeHtml(t('Solicitud enviada', 'Request sent')) + '</b>' +
-          '<p style="margin:0 0 16px;color:var(--on-sand)">' + escapeHtml(fmtDay(BK.day) + ' · ' + BK.time) + '<br>' + escapeHtml(t((agency.name || '') + ' te confirma por WhatsApp.', (agency.name || '') + ' will confirm on WhatsApp.')) + '</p>' +
+          '<p style="margin:0 0 16px;color:var(--on-sand)">' + escapeHtml(fmtDay(BK.day) + ' · ' + BK.time) + '<br>' + escapeHtml(waLink('') ? t((agency.name || '') + ' te confirma por WhatsApp.', (agency.name || '') + ' will confirm on WhatsApp.') : t((agency.name || '') + ' te confirmará tu cita.', (agency.name || '') + ' will confirm your appointment.')) + '</p>' +
           (wa ? '<a class="mp-cta-g mp-gold" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Avisar por WhatsApp', 'Let them know on WhatsApp')) + '</a>' : '') + '</div>');
         BK = null; bkTop();
         miniTrack('mini_book_request', { slug: agency.slug });
@@ -980,7 +995,7 @@ __META__
 
   function publishHTML() {
     var price = data.publish && data.publish.price;
-    var noWa = !digits(agency.whatsapp_number);
+    var noWa = !data.chat && !digits(agency.whatsapp_number);
     return '<div class="mp-publish" role="region" aria-label="' + escapeHtml(t('Publicar', 'Publish')) + '"><div class="mp-wrap">' +
       '<p><b>' + escapeHtml(t('Así la verán tus clientes', 'This is what your clients will see')) + '</b>' +
       escapeHtml(noWa ? t('Agrega tu WhatsApp en el panel para mostrar el botón «Me interesa».', 'Add your WhatsApp in the panel to show the “I\'m interested” button.')
@@ -1014,9 +1029,19 @@ __META__
     document.body.classList.toggle('is-preview', PREVIEW);
     var floatHTML = data.state === 'active' && wa
       ? '<a class="mp-btn mp-btn-main" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Escribir por WhatsApp', 'Message on WhatsApp')) + '</a>' : '';
+    // The page chat is its own pop-up (js/page-chat.js); the WhatsApp bar leaves room for its button.
+    document.body.classList.toggle('has-chat', !!data.chat);
+    if (data.chat && LIVE) PageChat.setup({ slug: agency.slug, name: agency.name || '', logo: agency.logo_url, whatsapp: wa, questions: data.chat.questions, preview: PREVIEW });
     document.getElementById('mp-float').innerHTML = floatHTML;
     document.body.classList.toggle('has-float', !!floatHTML);
   }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-chat]');
+    if (!b) return;
+    if (sheet.open) closeSheet();
+    PageChat.open(b.getAttribute('data-chat'));
+  });
 
   function openSheet(id) {
     var p = listings.filter(function (x) { return x.public_id === id; })[0];
@@ -1045,7 +1070,8 @@ __META__
         (desc ? '<h3>' + escapeHtml(t('Descripción', 'Description')) + '</h3><p class="mp-desc">' + escapeHtml(desc) + '</p>' : '') +
       '</div></div>' +
       '<div class="mp-sheet-bar">' +
-        (wa ? '<a class="mp-btn mp-btn-main" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Me interesa', 'I\'m interested')) + '</a>' : '') +
+        (wa ? '<a class="mp-btn mp-btn-main" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Me interesa', 'I\'m interested')) + '</a>'
+          : chatBtn('mp-btn mp-btn-main', icon('i-chat') + escapeHtml(t('Me interesa', 'I\'m interested')), about(title(p)))) +
         (PREVIEW ? '' : '<button class="mp-btn mp-btn-line" type="button" id="mp-share" aria-label="' + escapeHtml(t('Compartir', 'Share')) + '">' + icon('i-share') + '</button>') +
       '</div>';
     document.getElementById('mp-close').onclick = closeSheet;

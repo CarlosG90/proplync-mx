@@ -281,7 +281,7 @@
         <button type="button" role="tab" data-tab-btn="pagina" data-es="Mi página" data-en="My page">Mi página</button>
         <button type="button" role="tab" data-tab-btn="agenda" data-es="Agenda" data-en="Agenda">Agenda</button>
         <button type="button" role="tab" data-tab-btn="clientes" data-es="Clientes" data-en="Clients">Clientes</button>
-        <button type="button" role="tab" data-tab-btn="whatsapp" data-es="WhatsApp" data-en="WhatsApp">WhatsApp</button>
+        <button type="button" role="tab" data-tab-btn="whatsapp" data-es="Chat" data-en="Chat">Chat</button>
       </nav>
 
       <section class="pn-card" data-tab="pagina">
@@ -387,24 +387,24 @@
       </section>
 
       <section class="pn-card" id="pn-bot-card" data-tab="whatsapp">
-        <div class="pn-eyebrow"><span data-es="Asistente de WhatsApp" data-en="WhatsApp assistant">Asistente de WhatsApp</span><span class="pn-count" id="pn-bot-state"></span></div>
-        <h2 data-es="Entrena a tu asistente" data-en="Train your assistant">Entrena a tu asistente</h2>
-        <p class="pn-sub" data-es="Contesta a tus clientes de WhatsApp a cualquier hora, solo con lo que tú le enseñes aquí y lo que ya está en tu página (servicios, material, propiedades). Dice que es un asistente y te pasa el chat cuando piden precios que no pusiste, citas, descuentos o algo que no sabe." data-en="Answers your WhatsApp clients at any hour, only with what you teach it here and what is already on your page (services, material, properties). It says it is an assistant and hands you the chat for prices you didn't list, appointments, discounts or anything it doesn't know.">Contesta a tus clientes de WhatsApp a cualquier hora, solo con lo que tú le enseñes aquí y lo que ya está en tu página (servicios, material, propiedades). Dice que es un asistente y te pasa el chat cuando piden precios que no pusiste, citas, descuentos o algo que no sabe.</p>
-        <div class="pn-msg" id="pn-bot-conn"></div>
-        <details class="pn-convo" id="b-guide" style="margin-top:12px"><summary data-es="Cómo activarlo en tu WhatsApp (5 pasos)" data-en="How to turn it on in your WhatsApp (5 steps)">Cómo activarlo en tu WhatsApp (5 pasos)</summary>
-          <ol style="margin:10px 0 0;padding-left:20px;display:grid;gap:10px;font-size:.88rem;line-height:1.5">
-            <li><b>Entrénalo y pruébalo aquí.</b> Llena tu horario, la zona que atiendes y responde las preguntas frecuentes. Escribe en «Pruébalo» como si fueras un cliente hasta que te gusten sus respuestas.</li>
-            <li><b>Usa WhatsApp Business</b> (el ícono con la «B»), actualizado. Si hoy usas WhatsApp normal, descarga WhatsApp Business y entra con el mismo número: tus chats se pasan solos.</li>
-            <li><b>Pide la conexión</b> con el botón de abajo. Te contactamos para conectarlo juntos en unos 15 minutos. Ten a la mano tu Facebook y tu teléfono.</li>
-            <li><b>En tu teléfono, cuando te lo indiquemos:</b> abre WhatsApp Business → te llega un mensaje de <i>Facebook Business</i> → toca <b>Conectar</b> → <b>Conectar a la plataforma</b> → <b>Confirmar</b> para compartir tus chats → copia el código que aparece y nos lo dictas.</li>
-            <li><b>Activa la casilla «Asistente activado»</b> y guarda. Listo: contesta a tus clientes a cualquier hora.</li>
-          </ol>
-          <p class="pn-sub" style="font-size:.8rem;margin-top:12px"><b>Qué cambia:</b> sigues usando tu WhatsApp Business como siempre, y tus chats y contactos se sincronizan. Si tú contestas un chat desde tu teléfono, el asistente se queda callado en ese chat por 12 horas. Las listas de difusión se desactivan. Abre la app al menos una vez cada 14 días o se desconecta.<br><b>Cuánto cuesta:</b> gratis hasta 1,000 respuestas al mes; el asistente se detiene solo en 950.</p>
-          <div class="pn-row"><button class="pn-btn pn-gold" type="button" id="b-connect">Pedir la conexión de mi WhatsApp</button></div>
-          <div class="pn-msg" id="b-connect-msg" aria-live="polite"></div>
-        </details>
+        <div class="pn-eyebrow"><span data-es="Chat de tu página" data-en="Your page chat">Chat de tu página</span><span class="pn-count" id="pn-chat-state"></span></div>
+        <h2 data-es="Contesta solo, sin conectar nada" data-en="It answers by itself, nothing to connect">Contesta solo, sin conectar nada</h2>
+        <p class="pn-sub" data-es="Un chat dentro de tu página, aparte de tu WhatsApp. Tus clientes tocan una pregunta y ven tu respuesta, o escriben la suya. Si no la sabe, les pide sus datos y te avisa por correo." data-en="A chat inside your page, apart from your WhatsApp. Clients tap a question and see your answer, or write their own. If it doesn't know, it asks for their details and emails you.">Un chat dentro de tu página, aparte de tu WhatsApp. Tus clientes tocan una pregunta y ven tu respuesta, o escriben la suya. Si no la sabe, les pide sus datos y te avisa por correo.</p>
+        <fieldset id="pc-modes" style="border:0;padding:0;margin:14px 0 0;display:grid;gap:12px">
+          <legend style="font-weight:600;font-size:.86rem;padding:0 0 8px" data-es="¿Cómo quieres que te contacten desde tu página?" data-en="How should clients reach you from your page?">¿Cómo quieres que te contacten desde tu página?</legend>
+          <label class="pn-check"><input type="radio" name="pc-mode" value="whatsapp"><span><b data-es="Solo WhatsApp" data-en="WhatsApp only">Solo WhatsApp</b><br><small data-es="Como hoy, sin chat." data-en="As today, no chat.">Como hoy, sin chat.</small></span></label>
+          <label class="pn-check"><input type="radio" name="pc-mode" value="both"><span><b data-es="Chat y WhatsApp" data-en="Chat and WhatsApp">Chat y WhatsApp</b><br><small data-es="El chat contesta y el botón de WhatsApp sigue visible." data-en="The chat answers and the WhatsApp button stays.">El chat contesta y el botón de WhatsApp sigue visible.</small></span></label>
+          <label class="pn-check"><input type="radio" name="pc-mode" value="chat"><span><b data-es="Solo chat" data-en="Chat only">Solo chat</b><br><small data-es="Tu número y el botón de llamar no aparecen. Revisa que no esté escrito en tu descripción o tus imágenes." data-en="Your number and the call button are hidden. Check it is not written in your description or images.">Tu número y el botón de llamar no aparecen. Revisa que no esté escrito en tu descripción o tus imágenes.</small></span></label>
+        </fieldset>
+        <div class="pn-msg" id="pc-mode-msg" aria-live="polite"></div>
+        <div id="pc-inbox-wrap" hidden>
+          <h3 style="margin:22px 0 8px;font-size:1.05rem" data-es="Preguntas que te dejaron" data-en="Questions left for you">Preguntas que te dejaron</h3>
+          <div id="pc-inbox" style="display:grid;gap:8px"></div>
+        </div>
+
+        <h3 style="margin:22px 0 4px;font-size:1.05rem" data-es="Tus preguntas y respuestas" data-en="Your questions and answers">Tus preguntas y respuestas</h3>
+        <p class="pn-sub" style="font-size:.82rem" data-es="Las primeras 10 con respuesta salen como botones en el chat, tal como las escribas. Las vacías no aparecen." data-en="The first 10 with an answer show as buttons in the chat, exactly as you write them. Empty ones are hidden.">Las primeras 10 con respuesta salen como botones en el chat, tal como las escribas. Las vacías no aparecen.</p>
         <div class="pn-form" style="margin-top:12px">
-          <label class="pn-check"><input type="checkbox" id="b-enabled"><span data-es="Asistente activado (contesta cuando tu número esté conectado)" data-en="Assistant on (answers once your number is connected)">Asistente activado (contesta cuando tu número esté conectado)</span></label>
           <div class="pn-grid2">
             <label><span data-es="Trato" data-en="Address clients as">Trato</span><select class="pn-in" id="b-tone"><option value="usted" data-es="De usted" data-en="Formal (usted)">De usted</option><option value="tu" data-es="De tú" data-en="Informal (tú)">De tú</option></select></label>
             <label><span data-es="Horario de atención" data-en="Opening hours">Horario de atención</span><input class="pn-in" id="b-hours" maxlength="300" placeholder="Lun a vie 9 a 18 h, sáb 9 a 14 h"></label>
@@ -432,6 +432,25 @@
         </div>
         <div class="pn-row"><button class="pn-btn pn-line" type="button" id="b-reset" data-es="Empezar de nuevo" data-en="Start over">Empezar de nuevo</button></div>
 
+      </section>
+
+      <section class="pn-card" id="pn-wa-card" data-tab="whatsapp">
+        <div class="pn-eyebrow"><span data-es="WhatsApp · aparte y opcional" data-en="WhatsApp · separate, optional">WhatsApp · aparte y opcional</span><span class="pn-count" id="pn-bot-state"></span></div>
+        <p class="pn-sub" data-es="Tu chat de arriba no necesita esto. Si además quieres que el asistente conteste dentro de tu WhatsApp Business, lo conectamos contigo." data-en="Your chat above does not need this. If you also want the assistant to answer inside your WhatsApp Business, we connect it with you.">Tu chat de arriba no necesita esto. Si además quieres que el asistente conteste dentro de tu WhatsApp Business, lo conectamos contigo.</p>
+        <div class="pn-msg" id="pn-bot-conn"></div>
+        <details class="pn-convo" id="b-guide" style="margin-top:12px"><summary data-es="Cómo activarlo en tu WhatsApp (5 pasos)" data-en="How to turn it on in your WhatsApp (5 steps)">Cómo activarlo en tu WhatsApp (5 pasos)</summary>
+          <ol style="margin:10px 0 0;padding-left:20px;display:grid;gap:10px;font-size:.88rem;line-height:1.5">
+            <li><b>Entrénalo y pruébalo arriba.</b> Llena tu horario, la zona que atiendes y responde las preguntas frecuentes. Escribe en «Pruébalo» como si fueras un cliente hasta que te gusten sus respuestas.</li>
+            <li><b>Usa WhatsApp Business</b> (el ícono con la «B»), actualizado. Si hoy usas WhatsApp normal, descarga WhatsApp Business y entra con el mismo número: tus chats se pasan solos.</li>
+            <li><b>Pide la conexión</b> con el botón de abajo. Te contactamos para conectarlo juntos en unos 15 minutos. Ten a la mano tu Facebook y tu teléfono.</li>
+            <li><b>En tu teléfono, cuando te lo indiquemos:</b> abre WhatsApp Business → te llega un mensaje de <i>Facebook Business</i> → toca <b>Conectar</b> → <b>Conectar a la plataforma</b> → <b>Confirmar</b> para compartir tus chats → copia el código que aparece y nos lo dictas.</li>
+            <li><b>Activa la casilla «Asistente en WhatsApp activado»</b> de abajo. Listo: contesta a tus clientes a cualquier hora.</li>
+          </ol>
+          <p class="pn-sub" style="font-size:.8rem;margin-top:12px"><b>Qué cambia:</b> sigues usando tu WhatsApp Business como siempre, y tus chats y contactos se sincronizan. Si tú contestas un chat desde tu teléfono, el asistente se queda callado en ese chat por 12 horas. Las listas de difusión se desactivan. Abre la app al menos una vez cada 14 días o se desconecta.<br><b>Cuánto cuesta:</b> gratis hasta 1,000 respuestas al mes; el asistente se detiene solo en 950.</p>
+          <div class="pn-row"><button class="pn-btn pn-gold" type="button" id="b-connect">Pedir la conexión de mi WhatsApp</button></div>
+          <div class="pn-msg" id="b-connect-msg" aria-live="polite"></div>
+        </details>
+        <label class="pn-check" style="margin-top:12px"><input type="checkbox" id="b-enabled"><span data-es="Asistente en WhatsApp activado (cuando tu número esté conectado)" data-en="WhatsApp assistant on (once your number is connected)">Asistente en WhatsApp activado (cuando tu número esté conectado)</span></label>
         <div id="b-log-wrap" hidden>
           <h3 style="margin:22px 0 4px;font-size:1.05rem" data-es="Conversaciones recientes" data-en="Recent conversations">Conversaciones recientes</h3>
           <p class="pn-sub" style="font-size:.82rem" data-es="Revísalas cada semana: cada respuesta que corrijas aquí arriba mejora al asistente." data-en="Review them weekly: every answer you fix above makes the assistant better.">Revísalas cada semana: cada respuesta que corrijas aquí arriba mejora al asistente.</p>
@@ -1400,7 +1419,7 @@
   function renderFaq(list) { $('b-faq').innerHTML = list.map(faqRowHTML).join(''); }
   function readTraining() {
     return {
-      enabled: $('b-enabled').checked, tone: $('b-tone').value,
+      tone: $('b-tone').value,
       hours: $('b-hours').value.trim() || null, area: $('b-area').value.trim() || null,
       never: $('b-never').value.trim() || null, handoff: $('b-handoff').value.trim() || null,
       extra: $('b-extra').value.trim() || null,
@@ -1408,8 +1427,8 @@
     };
   }
   function renderBot() {
-    if (!S.botInfo) { $('pn-bot-card').hidden = true; return; }
-    $('pn-bot-card').hidden = false;
+    if (!S.botInfo) { $('pn-bot-card').hidden = true; $('pn-wa-card').hidden = true; return; }
+    $('pn-bot-card').hidden = false; $('pn-wa-card').hidden = false;
     var b = S.bot, info = S.botInfo, u = info.usage || { replies: 0, cap: 950, free: 1000 };
     $('pn-bot-state').textContent = info.connected ? (b.enabled ? t('Activo', 'On') : t('En pausa', 'Paused')) : t('Sin conectar', 'Not connected');
     var pct = Math.min(100, Math.round(100 * u.replies / Math.max(1, u.cap)));
@@ -1426,8 +1445,50 @@
     var faq = (b.faq || []).slice(), have = faq.map(function (f) { return f.q.toLowerCase(); });
     (type().botFaq || []).forEach(function (q) { if (have.indexOf(q.toLowerCase()) === -1) faq.push({ q: q, a: '' }); });
     renderFaq(faq);
-    renderChat(); renderLog();
+    renderChat(); renderLog(); renderPageChat();
   }
+  /* The page chat (supabase/032). S.botInfo.page is null until the migration is applied. */
+  function renderPageChat() {
+    var p = S.botInfo && S.botInfo.page;
+    $('pc-modes').hidden = !p;
+    $('pn-chat-state').textContent = !p ? '' : p.mode === 'whatsapp' ? t('Apagado', 'Off') : t('Activo', 'On');
+    if (!p) { $('pc-inbox-wrap').hidden = true; return; }
+    document.querySelectorAll('input[name="pc-mode"]').forEach(function (r) { r.checked = r.value === p.mode; });
+    var list = p.inquiries || [];
+    $('pc-inbox-wrap').hidden = !list.length;
+    $('pc-inbox').innerHTML = list.map(function (q) {
+      var done = q.status === 'done';
+      var mail = q.contact.indexOf('@') !== -1, n = q.contact.replace(/\D/g, '');
+      var href = mail ? 'mailto:' + q.contact : 'https://wa.me/' + (n.length === 10 ? '52' + n : n);
+      return '<div class="pn-convo" style="padding:10px 12px' + (done ? ';opacity:.6' : '') + '"><b>' + escapeHtml(q.name) + '</b> <small>· ' + escapeHtml(fmtDate(q.created_at)) + '</small>' +
+        '<p style="margin:6px 0">' + escapeHtml(q.question) + '</p><small>' + escapeHtml(q.contact) + '</small>' +
+        (done ? '' : '<div class="pn-row"><a class="pn-btn pn-gold" href="' + (mail ? escapeHtml(href) : safeUrl(href)) + '" target="_blank" rel="noopener">' + escapeHtml(t('Contestar', 'Reply')) + '</a>' +
+          '<button class="pn-btn pn-line" type="button" data-pc-done="' + escapeHtml(q.id) + '">' + escapeHtml(t('Ya contesté', 'Answered')) + '</button></div>') + '</div>';
+    }).join('');
+  }
+  $('pc-modes').addEventListener('change', async function (e) {
+    var mode = e.target.value;
+    var r = await api('/api/panel?resource=bot', jsonOpts('PUT', { contact_mode: mode }));
+    if (!r.ok) { msg($('pc-mode-msg'), errText(r.data.error), 'err'); renderPageChat(); return; }
+    S.botInfo.page.mode = mode; renderPageChat();
+    msg($('pc-mode-msg'), mode === 'whatsapp' ? t('Chat apagado.', 'Chat off.')
+      : t('Listo. Guarda tus preguntas y respuestas abajo; en tu página se ve en un minuto.', 'Done. Save your questions and answers below; your page updates within a minute.'), 'ok');
+  });
+  $('pc-inbox').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-pc-done]'); if (!b) return;
+    var id = b.getAttribute('data-pc-done');
+    b.disabled = true;
+    var r = await api('/api/panel?resource=bot', jsonOpts('PUT', { inquiry_done: id }));
+    if (!r.ok) { b.disabled = false; msg($('pc-mode-msg'), errText(r.data.error), 'err'); return; }
+    S.botInfo.page.inquiries.forEach(function (q) { if (q.id === id) q.status = 'done'; });
+    renderPageChat();
+  });
+  $('b-enabled').addEventListener('change', async function () {
+    var r = await api('/api/panel?resource=bot', jsonOpts('PUT', { enabled: this.checked }));
+    if (!r.ok) { this.checked = !this.checked; msg($('b-connect-msg'), errText(r.data.error), 'err'); return; }
+    S.bot = r.data.bot; S.botInfo.bot = r.data.bot;
+    $('pn-bot-state').textContent = S.botInfo.connected ? (S.bot.enabled ? t('Activo', 'On') : t('En pausa', 'Paused')) : t('Sin conectar', 'Not connected');
+  });
   $('b-connect').onclick = async function () {
     this.disabled = true;
     var r = await api('/api/panel?action=paid-notice', jsonOpts('POST', { method: 'other', product: 'whatsapp', note: 'Quiero conectar mi WhatsApp al asistente' }));
@@ -1461,7 +1522,7 @@
     $('b-say').value = '';
     S.chat.push({ role: 'user', body: text }); renderChat();
     $('b-send').disabled = true;
-    var r = await api('/api/panel?action=bot-test', jsonOpts('POST', { messages: S.chat.map(function (m) { return { role: m.role, body: m.body }; }), draft: readTraining() }));
+    var r = await api('/api/panel?action=bot-test', jsonOpts('POST', { channel: S.botInfo.page ? 'page' : undefined, messages: S.chat.map(function (m) { return { role: m.role, body: m.body }; }), draft: readTraining() }));
     $('b-send').disabled = false;
     if (!r.ok) {
       S.chat.push({ role: 'bot', body: r.data.error === 'bot_busy' ? t('(El asistente está ocupado. Intenta en un minuto.)', '(The assistant is busy. Try again in a minute.)') : t('(No se pudo responder: ', '(Could not answer: ') + errText(r.data.error) + ')' });

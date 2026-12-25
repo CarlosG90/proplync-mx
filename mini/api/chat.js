@@ -9,14 +9,16 @@
  *
  *   POST { slug, messages: [{ role: 'user'|'bot', body }] }  → { reply, handoff, whatsapp }
  *
- * WHY ONLY LISTED PAGES (WEB_CHAT)
- * Customers turned their assistant on for WhatsApp, not for a public endpoint
- * anyone can call. Only pages listed here answer; today that is WebListo's own.
- * Opening it to customers' pages later means adding the widget to p.html and an
- * opt-in in the panel, not removing this list.
+ *   POST { slug, inquiry: { name, contact, question } }  → { ok }   (customers' pages)
+ *
+ * WHY ONLY LISTED PAGES (WEB_CHAT) OR OPTED-IN ONES
+ * WebListo's own page is listed here and hands off to WhatsApp. A customer's
+ * page answers only when the owner chose the chat in the panel (contact_mode,
+ * supabase/032) and the page is paid: _pagechat.js. There the handoff asks for
+ * the visitor's details, which are stored for the owner and emailed.
  *
  * WHY NOTHING IS STORED
- * A web visitor has no phone number, so there is no lead to create and no one
+ * The conversation is never stored. A web visitor has no phone number, so there is no lead to create and no one
  * the owner could answer. The conversation lives in the visitor's tab
  * (sessionStorage) and is sent with each turn; the server keeps nothing. When
  * the assistant hands off, the reply points to WhatsApp, where a person can
@@ -32,7 +34,8 @@ import { getServiceClient } from './_proplync/_lib/supabase.js';
 import { pageActive } from './_proplync/_lib/plans.js';
 import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
-import { loadBotContext, botReply } from './_bot.js';
+import { loadBotContext, botReply, pageHandoffText } from './_bot.js';
+import { pageChat, loadPageChat, cleanInquiry, alertOwner, underAlertCap } from './_pagechat.js';
 
 // slug → the WhatsApp number (digits, with country code) a handoff sends the visitor to.
 export const WEB_CHAT = { weblisto: { whatsapp: '353851647172' } };
@@ -65,24 +68,44 @@ export default async function handler(req, res, deps = {}) {
   const b = req.body && typeof req.body === 'object' ? req.body : {};
   const slug = String(b.slug || '').toLowerCase();
   const site = Object.prototype.hasOwnProperty.call(WEB_CHAT, slug) ? WEB_CHAT[slug] : null;
-  if (!site) { res.status(404).json({ error: 'not_found' }); return; }
-  const history = cleanHistory(b.messages);
-  if (!history) { res.status(400).json({ error: 'missing_message' }); return; }
-  const whatsapp = `https://wa.me/${site.whatsapp}`;
+  if (!site && !/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug)) { res.status(404).json({ error: 'not_found' }); return; }
+  // WebListo's own chat falls back to its WhatsApp; a customer's page never gets a number from here.
+  const extra = site ? { whatsapp: `https://wa.me/${site.whatsapp}` } : {};
+  const isInquiry = !site && b.inquiry !== undefined;
+  const history = isInquiry ? null : cleanHistory(b.messages);
+  if (!isInquiry && !history) { res.status(400).json({ error: 'missing_message' }); return; }
   try {
     const svc = (deps.getServiceClient || getServiceClient)();
-    const { data: ag, error } = await svc.from('agencies').select('id').eq('slug', slug).maybeSingle();
+    const { data: ag, error } = await svc.from('agencies').select('id, name, plan, plan_expires_at').eq('slug', slug).maybeSingle();
     if (error) throw error;
     if (!ag) { res.status(404).json({ error: 'not_found' }); return; }
+    if (!site) {
+      const on = String(ag.plan || '').toLowerCase() === 'mini' && pageActive(ag) && await (deps.loadPageChat || loadPageChat)(svc, ag.id);
+      if (!on) { res.status(404).json({ error: 'not_found' }); return; }
+    }
+    if (isInquiry) {
+      if (await (deps.enforceRateLimit || enforceRateLimit)(req, res, { bucket: 'mini-inquiry', limit: 5, windowSec: 3600 })) return;
+      const { inquiry, error: bad } = cleanInquiry(b.inquiry);
+      if (bad) { res.status(400).json({ error: bad }); return; }
+      const { error: iErr } = await svc.from('mini_inquiries').insert({ agency_id: ag.id, ...inquiry });
+      if (iErr) throw iErr;
+      if (await underAlertCap(svc, 'mini_inquiries', ag.id)) {
+        await (deps.alertOwner || alertOwner)(ag.id, `${inquiry.name} te dejó una pregunta en tu página`,
+          [['Nombre', inquiry.name], ['Contacto', inquiry.contact], ['Pregunta', inquiry.question]]);
+      }
+      res.status(201).json({ ok: true });
+      return;
+    }
     const ctx = await (deps.loadBotContext || loadBotContext)(svc, ag.id);
-    if (!ctx || !ctx.bot.enabled || !pageActive(ctx.agency)) { res.status(503).json({ error: 'chat_off', whatsapp }); return; }
+    // "enabled" is the WhatsApp switch; a customer's page chat has its own (contact_mode).
+    if (!ctx || (site && !ctx.bot.enabled) || !pageActive(ctx.agency)) { res.status(503).json({ error: 'chat_off', ...extra }); return; }
     // Same training; only the handoff line changes, because on the web nobody can answer later.
-    const bot = { ...ctx.bot, handoff: webHandoffText(ctx.agency, ctx.bot) };
-    const out = await (deps.botReply || botReply)({ ...ctx, bot, history, channel: 'web' });
-    if (out.busy) { res.status(503).json({ error: 'bot_busy', whatsapp }); return; }
-    res.status(200).json({ reply: out.reply, handoff: !!out.handoff, whatsapp });
+    const bot = { ...ctx.bot, handoff: site ? webHandoffText(ctx.agency, ctx.bot) : pageHandoffText(ctx.bot) };
+    const out = await (deps.botReply || botReply)({ ...ctx, bot, history, channel: site ? 'web' : 'page' });
+    if (out.busy) { res.status(503).json({ error: 'bot_busy', ...extra }); return; }
+    res.status(200).json({ reply: out.reply, handoff: !!out.handoff, ...extra });
   } catch (err) {
     logDegraded('mini:webchat', err);
-    res.status(500).json({ error: 'chat_failed', detail: safeDetail(err), whatsapp });
+    res.status(500).json({ error: 'chat_failed', detail: safeDetail(err), ...extra });
   }
 }

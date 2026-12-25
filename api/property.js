@@ -13,6 +13,7 @@ import { getServiceClient } from './_lib/supabase.js';
 import { redisGet, redisSet } from './_lib/redis.js';
 import { logDegraded, safeDetail } from './_lib/health.js';
 import { pageActive } from './_lib/plans.js';
+import { numberHidden } from './_lib/number-hidden.js';
 
 const EB_URL = 'https://api.easybroker.com/v1';
 
@@ -216,6 +217,7 @@ export default async function handler(req, res) {
           return;
         }
         if (agencyRow) {
+          if (await numberHidden(svc, row.agency_id, agencyRow.plan)) agencyRow.whatsapp_number = null;
           const { plan, plan_expires_at, ...publicAgency } = agencyRow;   // the plan stays internal
           agencyRow = publicAgency;
         }
