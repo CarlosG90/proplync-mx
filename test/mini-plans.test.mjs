@@ -149,3 +149,26 @@ test('the reminder job is schedule-only', () => {
   assert.deepEqual(v.functions['api/remind.js'].experimentalTriggers, [{ type: 'schedule/v1beta' }]);
   assert.equal(v.schedules['renewal-notices'].function, 'api/remind');
 });
+
+test('the landing quotes each plan\'s monthly equivalent', () => {
+  const page = read('mini/index.html');
+  for (const k of ['page', 'page_year', 'negocio']) {
+    const plan = plans.MINI_PLANS[k], months = k === 'page_year' ? 12 : plan.days / 30;
+    const each = k === 'negocio' ? Math.floor(plan.amount / months) : Math.round(plan.amount / months);
+    assert.match(page, new RegExp(`\\$${each} al mes`), k);
+    assert.match(page, new RegExp(`MXN ${each} a month`), k);
+  }
+});
+
+test('each niche ad link borrows a real template and speaks both languages', () => {
+  const src = read('mini/index.html').match(/var NICHE = (\{[\s\S]*?\n  \});/)[1];
+  const niches = new Function('return ' + src)();
+  assert.deepEqual(Object.keys(niches).sort(), ['barberia', 'entrenador', 'fisioterapia']);
+  for (const [key, n] of Object.entries(niches)) {
+    assert.ok(['professional', 'trades', 'beauty', 'commerce', 'general'].includes(n.type), key);
+    assert.equal(n.hero.length, 4, key);
+    assert.ok(n.hero.every(Boolean), key);
+    assert.ok(n.services.length >= 3 && n.services.every(([es, en]) => es && en), key);
+    assert.equal(n.demo[1].length, 3, key);
+  }
+});

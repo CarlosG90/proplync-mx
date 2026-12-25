@@ -392,6 +392,13 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-tier .alt{margin:4px 0 var(--sp-5);color:var(--on-sand-dim)}
   .mn-tier .mn-feats{align-content:start;color:var(--ink)}
   .mn-tier .mn-feats svg{color:var(--gold-deep)}
+  .mn-tier .eq{margin-top:2px;color:var(--on-sand-dim);font-size:.95rem;line-height:1.45}
+  .mn-tier .eq + .alt{margin-top:var(--sp-3);color:var(--ink);font-weight:600}
+  .mn-crm-ex{margin:var(--sp-6) 0 0;background:#fff;border:1px solid var(--sand-2);border-radius:14px;padding:4px 14px}
+  .mn-crm-ex figcaption{padding:8px 0;font-size:.8rem;color:var(--on-sand-dim)}
+  .mn-crm-ex div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--sand-2);font-size:.92rem;color:var(--ink)}
+  .mn-crm-ex span{color:var(--on-sand-dim)}
+  .mn-crm-ex em{font-style:normal;font-weight:600;min-width:6.5em;text-align:right}
   .mn-tier-cta{margin-top:var(--sp-6)}
 
   .mn-faq-list{margin-top:var(--sp-8);max-width:780px;border-top:1px solid var(--sand-2)}
@@ -506,7 +513,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   <div class="mn-wrap mn-hero-grid">
     <div class="mn-hero-copy">
       <h1 id="hero-h1" data-es="Tus servicios y precios en <em>un solo link</em>" data-en="Your services and prices in <em>one link</em>">Tus servicios y precios en <em>un solo link</em></h1>
-      <p class="lede" id="hero-lede" data-es="Tus clientes lo abren, ven lo que ofreces y apartan su cita. Empieza aquí y mira cómo queda." data-en="Your clients open it, see what you offer and book a time. Start here and see how it looks.">Tus clientes lo abren, ven lo que ofreces y apartan su cita. Empieza aquí y mira cómo queda.</p>
+      <p class="lede" id="hero-lede" data-es="Tus clientes lo abren, ven lo que ofreces, piden su cita o te escriben por WhatsApp." data-en="Your clients open it, see what you offer, book a time or message you on WhatsApp.">Tus clientes lo abren, ven lo que ofreces, piden su cita o te escriben por WhatsApp.</p>
       <form class="mn-start" id="mn-start" novalidate>
         <fieldset>
           <legend data-es="¿A qué te dedicas?" data-en="What do you do?">¿A qué te dedicas?</legend>
@@ -518,7 +525,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
           <button class="btn btn-gold" type="submit" data-es="Crear mi página" data-en="Create my page">Crear mi página</button>
         </div>
         <div class="mn-msg" id="mn-start-msg" role="alert"></div>
-        <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49, con todo incluido.</b> Después, desde $249 por 3 meses. Ves tu página terminada antes de pagar." data-en="<b>Your first month for MXN 49, everything included.</b> Then from MXN 249 for 3 months. You see your finished page before you pay."><b>Tu primer mes por $49, con todo incluido.</b> Después, desde $249 por 3 meses. Ves tu página terminada antes de pagar.</p><p class="mn-price-line no-promo" data-es="<b>Desde $249 por 3 meses, sin cargos automáticos.</b> Ves tu página terminada antes de pagar." data-en="<b>From MXN 249 for 3 months, no automatic charges.</b> You see your finished page before you pay."><b>Desde $249 por 3 meses, sin cargos automáticos.</b> Ves tu página terminada antes de pagar.</p>
+        <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49, con todo incluido.</b> Para negocios nuevos, hasta el 7 de febrero. Un solo pago; después, desde $249 por 3 meses. Ves tu página terminada antes de pagar." data-en="<b>Your first month for MXN 49, everything included.</b> For new businesses, until 7 February. One payment; then from MXN 249 for 3 months. You see your finished page before you pay."><b>Tu primer mes por $49, con todo incluido.</b> Para negocios nuevos, hasta el 7 de febrero. Un solo pago; después, desde $249 por 3 meses. Ves tu página terminada antes de pagar.</p><p class="mn-price-line no-promo" data-es="<b>Desde $249 por 3 meses, sin cargos automáticos.</b> Ves tu página terminada antes de pagar." data-en="<b>From MXN 249 for 3 months, no automatic charges.</b> You see your finished page before you pay."><b>Desde $249 por 3 meses, sin cargos automáticos.</b> Ves tu página terminada antes de pagar.</p>
       </form>
     </div>
     <div class="mn-visual" aria-hidden="true">
@@ -778,7 +785,9 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <div class="mn-tier">
         <h3 data-es="Página" data-en="Página">Página</h3>
         <p class="amt"><b>$249</b> <span data-es="por 3 meses" data-en="for 3 months">por 3 meses</span></p>
-        <p class="alt" data-es="O $799 por un año." data-en="Or MXN 799 for a year.">O $799 por un año.</p>
+        <p class="eq" data-es="Equivale a $83 al mes, en un solo pago." data-en="Works out to MXN 83 a month, in one payment.">Equivale a $83 al mes, en un solo pago.</p>
+        <p class="eq" data-es="O $799 por un año: equivale a $67 al mes." data-en="Or MXN 799 for a year: MXN 67 a month.">O $799 por un año: equivale a $67 al mes.</p>
+        <p class="alt" data-es="Para que vean lo que ofreces y pidan su cita." data-en="So clients see what you offer and book a time.">Para que vean lo que ofreces y pidan su cita.</p>
         <ul class="mn-feats">
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu página con hasta 20 servicios o 10 propiedades" data-en="Your page with up to 20 services or 10 properties">Tu página con hasta 20 servicios o 10 propiedades</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Botón a tu WhatsApp y calendario de citas" data-en="WhatsApp button and booking calendar">Botón a tu WhatsApp y calendario de citas</span></li>
@@ -790,13 +799,20 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <div class="mn-tier">
         <h3 data-es="Negocio" data-en="Negocio">Negocio</h3>
         <p class="amt"><b>$499</b> <span data-es="por 3 meses" data-en="for 3 months">por 3 meses</span></p>
-        <p class="alt" data-es="Para llevar el control de tus clientes." data-en="To keep track of your clients.">Para llevar el control de tus clientes.</p>
+        <p class="eq" data-es="Equivale a $166 al mes, en un solo pago." data-en="Works out to MXN 166 a month, in one payment.">Equivale a $166 al mes, en un solo pago.</p>
+        <p class="alt" data-es="Para saber en qué va cada cliente y cuánto te debe." data-en="To know where each client stands and what they owe you.">Para saber en qué va cada cliente y cuánto te debe.</p>
         <ul class="mn-feats">
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Todo lo del plan Página" data-en="Everything in the Página plan">Todo lo del plan Página</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Lista de clientes: cada trabajo con su etapa, costo, anticipo y saldo" data-en="Client list: each job with its stage, cost, deposit and balance">Lista de clientes: cada trabajo con su etapa, costo, anticipo y saldo</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Cada solicitud de cita se guarda sola como prospecto" data-en="Every booking request is saved by itself as a prospect">Cada solicitud de cita se guarda sola como prospecto</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tus totales: lo que te deben y tus comisiones por cobrar" data-en="Your totals: what you are owed and commissions pending">Tus totales: lo que te deben y tus comisiones por cobrar</span></li>
         </ul>
+        <figure class="mn-crm-ex">
+          <figcaption data-es="Datos de ejemplo" data-en="Example data">Datos de ejemplo</figcaption>
+          <div><b>Mariana G.</b><span data-es="En proceso" data-en="In progress">En proceso</span><em data-es="Debe $400" data-en="Owes MXN 400">Debe $400</em></div>
+          <div><b>Luis R.</b><span data-es="Nuevo" data-en="New">Nuevo</span><em data-es="Debe $1,200" data-en="Owes MXN 1,200">Debe $1,200</em></div>
+          <div><b>Carmen T.</b><span data-es="Terminado" data-en="Done">Terminado</span><em data-es="Pagado" data-en="Paid">Pagado</em></div>
+        </figure>
       </div>
     </div>
     <a class="btn btn-outline js-start no-promo mn-tier-cta" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
@@ -811,6 +827,8 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <details><summary data-es="¿Mis clientes pueden agendar citas?" data-en="Can my clients book appointments?">¿Mis clientes pueden agendar citas?</summary><p data-es="Sí, está incluido. Eliges tus días y horarios, y tu página muestra un calendario con lo que tienes libre. Cada solicitud llega a tu panel; tú la confirmas y le avisas a tu cliente por WhatsApp con el mensaje ya escrito." data-en="Yes, it is included. You choose your days and hours, and your page shows a calendar with your free times. Each request arrives in your panel; you confirm it and let your client know on WhatsApp with the message already written.">Sí, está incluido. Eliges tus días y horarios, y tu página muestra un calendario con lo que tienes libre. Cada solicitud llega a tu panel; tú la confirmas y le avisas a tu cliente por WhatsApp con el mensaje ya escrito.</p></details>
       <details><summary data-es="No sé hacer páginas, ¿puedo?" data-en="I don't know how to make web pages. Can I do it?">No sé hacer páginas, ¿puedo?</summary><p data-es="Sí. Eliges a qué te dedicas y te damos los servicios ya escritos. Tú pones tu nombre, tu WhatsApp y tus precios, desde tu celular." data-en="Yes. You choose what you do and we give you the services already written. You add your name, your WhatsApp and your prices, from your phone.">Sí. Eliges a qué te dedicas y te damos los servicios ya escritos. Tú pones tu nombre, tu WhatsApp y tus precios, desde tu celular.</p></details>
       <details><summary data-es="Ya tengo Instagram y Facebook, ¿para qué la necesito?" data-en="I already have Instagram and Facebook. Why do I need it?">Ya tengo Instagram y Facebook, ¿para qué la necesito?</summary><p data-es="Consérvalos y pon tu link en el perfil. Ahí tus clientes ven todos tus servicios y precios juntos, sin buscarlos entre publicaciones, y te escriben por WhatsApp." data-en="Keep them and put your link in your profile. There your clients see all your services and prices together, without digging through posts, and message you on WhatsApp.">Consérvalos y pon tu link en el perfil. Ahí tus clientes ven todos tus servicios y precios juntos, sin buscarlos entre publicaciones, y te escriben por WhatsApp.</p></details>
+      <details><summary data-es="¿Cobran comisión por cita o por venta?" data-en="Do you charge a fee per booking or sale?">¿Cobran comisión por cita o por venta?</summary><p data-es="No. Pagas tu plan y nada más: tus clientes te pagan directo a ti." data-en="No. You pay for your plan and nothing else: your clients pay you directly.">No. Pagas tu plan y nada más: tus clientes te pagan directo a ti.</p></details>
+      <details><summary data-es="¿Cómo sé si me está sirviendo?" data-en="How do I know it is working for me?">¿Cómo sé si me está sirviendo?</summary><p data-es="Antes de que termine tu periodo te mandamos un correo con las visitas y las solicitudes de cita que tuvo tu página en los últimos 30 días." data-en="Before your period ends we email you the visits and booking requests your page had in the last 30 days.">Antes de que termine tu periodo te mandamos un correo con las visitas y las solicitudes de cita que tuvo tu página en los últimos 30 días.</p></details>
       <details><summary data-es="¿Qué pasa cuando termina mi periodo?" data-en="What happens when my period ends?">¿Qué pasa cuando termina mi periodo?</summary><p data-es="Te avisamos por correo antes de que termine. Si no renuevas, tu página se pausa: no se borra nada y no te cobramos nada en automático." data-en="We email you before it ends. If you do not renew, your page pauses: nothing is deleted and nothing is charged automatically.">Te avisamos por correo antes de que termine. Si no renuevas, tu página se pausa: no se borra nada y no te cobramos nada en automático.</p></details>
       <details><summary data-es="¿Mis clientes ven otros negocios?" data-en="Do my clients see other businesses?">¿Mis clientes ven otros negocios?</summary><p data-es="No. Tu página muestra solo lo tuyo, y cada botón de WhatsApp abre el chat contigo." data-en="No. Your page shows only your business, and every WhatsApp button opens a chat with you.">No. Tu página muestra solo lo tuyo, y cada botón de WhatsApp abre el chat contigo.</p></details>
     </div>
@@ -903,6 +921,31 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   var svcs = [];          // [{ title_es, title_en, on }]
   var TIPO = { inmobiliaria: 'real_estate', 'bienes-raices': 'real_estate', profesional: 'professional', profesionistas: 'professional',
                oficios: 'trades', hogar: 'trades', belleza: 'beauty', bienestar: 'beauty', comercio: 'commerce', comercios: 'commerce', pymes: 'commerce', negocio: 'commerce', servicios: 'general', otro: 'general' };
+  /* Trades that have their own ad link but no template of their own: they borrow a template and change what the
+     visitor sees first (headline, suggested services, phone example). No health or result promises. */
+  var NICHE = {
+    barberia: { type: 'beauty',
+      hero: ['Tus cortes y precios en <em>un solo link</em>', 'Your cuts and prices in <em>one link</em>',
+        'Tus clientes ven tus cortes y precios, piden su cita o te escriben por WhatsApp.',
+        'Clients see your cuts and prices, book a time or message you on WhatsApp.'],
+      services: [['Corte de cabello', 'Haircut'], ['Arreglo de barba', 'Beard trim'], ['Corte y barba', 'Haircut and beard'], ['Corte para niño', 'Kids haircut']],
+      demo: ['Barbería Don Beto', [['Corte de cabello', 'MXN $150'], ['Arreglo de barba', 'MXN $100'], ['Corte y barba', 'MXN $220']]] },
+    fisioterapia: { type: 'professional',
+      hero: ['Tus terapias y horarios en <em>un solo link</em>', 'Your therapies and hours in <em>one link</em>',
+        'Tus pacientes ven tus servicios, piden su cita o te escriben por WhatsApp.',
+        'Patients see your services, book a time or message you on WhatsApp.'],
+      services: [['Valoración inicial', 'First assessment'], ['Sesión de fisioterapia', 'Physiotherapy session'], ['Terapia a domicilio', 'Home visit'], ['Masaje terapéutico', 'Therapeutic massage']],
+      demo: ['Fisio Laura Méndez', [['Valoración inicial', 'MXN $400'], ['Sesión de fisioterapia', 'MXN $500'], ['Terapia a domicilio', 'Desde MXN $650']]] },
+    entrenador: { type: 'beauty',
+      hero: ['Tus planes de entrenamiento en <em>un solo link</em>', 'Your training plans in <em>one link</em>',
+        'Tus alumnos ven tus planes y precios, apartan su horario o te escriben por WhatsApp.',
+        'Clients see your plans and prices, book a time or message you on WhatsApp.'],
+      services: [['Sesión de entrenamiento personal', 'Personal training session'], ['Plan mensual', 'Monthly plan'], ['Clase en grupo', 'Group class'], ['Rutina por escrito', 'Written routine']],
+      demo: ['Coach Daniel Ortiz', [['Sesión personal', 'MXN $250'], ['Plan mensual', 'Desde MXN $1,200'], ['Clase en grupo', 'MXN $100']]] }
+  };
+  var NICHE_ALIAS = { barbero: 'barberia', fisioterapeuta: 'fisioterapia', entrenamiento: 'entrenador' };
+  var niche = null;   // a NICHE entry, when the ad link named one
+  function nicheFor(k) { return niche && niche.type === k ? niche : null; }
   function pair(p) { return document.documentElement.lang === 'en' ? p[1] : p[0]; }
   function isRE() { return TYPE === 'real_estate'; }
   /* Set a bilingual element: its data-es/data-en (so i18n.js keeps it on a language switch) and its current text. */
@@ -916,8 +959,8 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
      leaves the headline alone: text changing length above the buttons would move them under the visitor's thumb. */
   var HERO = {
     any: ['Tus servicios y precios en <em>un solo link</em>', 'Your services and prices in <em>one link</em>',
-      'Tus clientes lo abren, ven lo que ofreces y apartan su cita. Empieza aquí y mira cómo queda.',
-      'Your clients open it, see what you offer and book a time. Start here and see how it looks.'],
+      'Tus clientes lo abren, ven lo que ofreces, piden su cita o te escriben por WhatsApp.',
+      'Your clients open it, see what you offer, book a time or message you on WhatsApp.'],
     real_estate: ['Todas tus propiedades en <em>un solo link</em>', 'All your properties in <em>one link</em>',
       'Deja de reenviar fotos y fichas una por una. Tus clientes abren tu página y te escriben por WhatsApp desde la propiedad que les interesó.',
       'Stop forwarding photos and details one by one. Your clients open your page and message you on WhatsApp from the property they liked.'],
@@ -936,7 +979,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   };
   var heroKey = 'any';
   function renderHero() {
-    var h = HERO[heroKey] || HERO.any;
+    var n = nicheFor(heroKey), h = n ? n.hero : HERO[heroKey] || HERO.any;
     setBi($('hero-h1'), h[0], h[1], true); setBi($('hero-lede'), h[2], h[3]);
   }
   /* Step 1's heading: the type was already chosen in the hero, so the card goes straight to what they offer. */
@@ -967,7 +1010,9 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     if (!TYPES[k]) return;
     var changed = TYPE !== k;
     TYPE = k;
-    if (changed) svcs = TYPES[k].services.map(function (x) { return { title_es: x.title_es, title_en: x.title_en, on: true }; });
+    var n = nicheFor(k);
+    if (changed) svcs = (n ? n.services.map(function (x) { return { title_es: x[0], title_en: x[1] }; }) : TYPES[k].services)
+      .map(function (x) { return { title_es: x.title_es, title_en: x.title_en, on: true }; });
     if (fromUrl) { heroKey = k; renderHero(); }
     var radio = document.querySelector('#mn-types input[value="' + k + '"]');
     if (radio) radio.checked = true;
@@ -1110,7 +1155,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   var IP_ICONS = '<svg viewBox="0 0 66 13" aria-hidden="true"><path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3zM31 3c3.500 0 6 1.500 7.500 3L37 7.500C35.500 6 33.500 5 31 5s-4.500 1-6 2.500L23.500 6C25 4.500 27.500 3 31 3zm0 4c1.800 0 3 .700 4 1.700L31 13l-4-4.300C28 7.700 29.200 7 31 7z"/><rect x="42" y=".500" width="21" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="44" y="2.500" width="17" height="8" rx="2"/><path d="M64.500 4.500v4c1-.300 1.500-1 1.500-2s-.500-1.700-1.500-2z" opacity=".5"/></svg>';
   function renderDemo() {
     // No type yet: the generic example (a photographer). Real estate keeps the houses. The name is theirs as they type it.
-    var key = TYPE || 'general', d = DEMO_SVC[key], typed = $('mn-hname').value.trim();
+    var key = TYPE || 'general', d = nicheFor(key) ? nicheFor(key).demo : DEMO_SVC[key], typed = $('mn-hname').value.trim();
     var name = typed || (d ? d[0] : 'Nadia Domínguez'), list, wants;
     if (d) {
       wants = d[1][0][0];
@@ -1138,7 +1183,9 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   renderTypes();
   (function () {
     var q = new URLSearchParams(location.search).get('tipo');
-    var k = q && (TIPO[q.toLowerCase()] || (TYPES[q] ? q : null));
+    var slug = q && q.toLowerCase();
+    niche = slug ? NICHE[NICHE_ALIAS[slug] || slug] || null : null;
+    var k = niche ? niche.type : q && (TIPO[slug] || (TYPES[q] ? q : null));
     if (k) chooseType(k, true); else { renderHero(); renderDemo(); }
   })();
   miniTrack('mini_view', TYPE ? { business_type: TYPE } : {});

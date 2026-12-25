@@ -12,7 +12,7 @@ search) is a separate product that is on hold. Don't edit root files for a WebLi
 
 | What | File |
 |---|---|
-| Landing (live at https://weblisto.app) | `index.html`: the sign-up starts in the hero (type + name), whose light takes the business type's colour (`data-wall` → `--glow`); headline per type in `HERO`, only for `?tipo=`. `#citas` promotes booking (say only what `api/agenda.js` does: request, held time, owner confirms). Both phone mockups are drawn at 390×844 |
+| Landing (live at https://weblisto.app) | `index.html`: the sign-up starts in the hero (type + name), whose light takes the business type's colour (`data-wall` → `--glow`); headline per type in `HERO`, only for `?tipo=`; `NICHE` adds ad links (`barberia`, `fisioterapia`, `entrenador`) that borrow a template and change headline, services and phone example. `#citas` promotes booking (say only what `api/agenda.js` does: request, held time, owner confirms). Both phone mockups are drawn at 390×844 |
 | Chat on the landing | `js/webchat.js` + `api/chat.js`: never opens by itself; common questions answered in the file (`QUICK`), the rest by the assistant |
 | Owner panel | `panel.html` + `api/panel.js` |
 | Public page `/:slug` | `p.html` rendered by `api/page.js` (model in `api/_page-model.js`) |
