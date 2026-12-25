@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const { handleAnalytics, isAllowed, compute } = await import('../mini/api/_analytics.js');
+const { handleAnalytics, isAllowed, compute, effectiveSince, BASELINE } = await import('../mini/api/_analytics.js');
 
 function fakeRes() {
   return { statusCode: 200, body: null, headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
@@ -65,4 +65,36 @@ test('analytics page: noindex, no pixel, no tracking, token sent as a header', (
   assert.match(html, /Authorization:'Bearer '/);
   const cfg = readFileSync(new URL('../mini/vercel.json', import.meta.url), 'utf8');
   assert.match(cfg, /"source": "\/analiticas"/);
+});
+
+test('analytics clean start: nothing before the baseline unless history is asked for', () => {
+  const now = Date.parse(BASELINE) + 3 * 864e5;
+  assert.equal(effectiveSince(30, false, now), BASELINE.replace('Z', '.000Z'));
+  assert.equal(effectiveSince(1, false, now), new Date(now - 864e5).toISOString());
+  assert.equal(effectiveSince(30, true, now), new Date(now - 30 * 864e5).toISOString());
+});
+
+test('analytics ads-only: keeps visitors whose first touch was a Meta source', () => {
+  const t = '2026-12-24T12:00:00Z';
+  const rows = [
+    { created_at: t, name: 'mini_view', session: 'aaaaaaaa', utm_source: 'facebook' },
+    { created_at: t, name: 'mini_type', session: 'aaaaaaaa', utm_source: 'facebook' },
+    { created_at: t, name: 'mini_view', session: 'bbbbbbbb' },
+    { created_at: t, name: 'mini_view', session: 'cccccccc', ref_host: 'l.instagram.com' },
+  ];
+  assert.equal(compute(rows, true, true).totalSessions, 2);
+  assert.equal(compute(rows, true, false).totalSessions, 3);
+});
+
+test('analytics: the Facebook filter counts approved returns, anonymously', () => {
+  const t = '2026-12-29T12:00:00Z';
+  const rows = [
+    { created_at: t, name: 'mini_view', session: 'aaaaaaaa', utm_source: 'facebook' },
+    { created_at: t, name: 'mini_checkout_return', session: 'aaaaaaaa', utm_source: 'facebook', props: { result: 'ok' } },
+    { created_at: t, name: 'mini_activated', session: 'agency-id-1', props: { slug: 'ana' } },
+  ];
+  const d = compute(rows, true, true);
+  assert.equal(d.funnel.find((x) => x.name === 'mini_activated').sessions, 1);
+  assert.equal(d.sources[0].pays, 1);
+  assert.equal(compute(rows, true, false).funnel.find((x) => x.name === 'mini_activated').sessions, 1);
 });
