@@ -142,10 +142,9 @@ __META__
   .mp-cta-g svg{width:18px;height:18px}
   /* "Agendar cita": a month grid (Monday first), then the day's times, then the client's details */
   .mp-book-btn{margin-top:22px}
-  button.mp-row-chat{width:100%;border:0;text-align:left;font:inherit;cursor:pointer}
   button.mp-interest,button.mp-sv-wa{border:0;cursor:pointer}
   .mp-float{gap:10px}
-  .mp-btn-chat{background:var(--white);color:var(--ink);border-color:var(--line)}
+  .has-chat .mp-float{right:84px}
   /* The calendar is part of the page, not a popup: a client who scrolls sees free days without looking for a button. */
   .mp-book{padding:40px 0;background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line);scroll-margin-top:56px}
   .is-preview .mp-book{scroll-margin-top:118px}
@@ -390,7 +389,7 @@ __META__
 <script src="/js/i18n.js"></script>
 <script src="/js/track.js"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
-<script src="/js/page-chat.js?v=2026-12-25"></script>
+<script src="/js/page-chat.js?v=2026-12-25b"></script>
 <!-- integrity: the browser refuses these CDN files if their bytes ever change (pinned versions; recompute the sha384 when bumping one). -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script>
@@ -582,7 +581,6 @@ __META__
     var web = agency.website ? safeUrl(agency.website) : '';
     var rows = [
       rowHTML(wa, 'i-wa', 'WhatsApp', t('Escríbeme directo', 'Message me directly'), true),
-      chatBtn('mp-row mp-row-chat', '<span class="mp-row-ic">' + icon('i-chat') + '</span><span class="mp-row-t"><b>Chat</b><small>' + escapeHtml(t('Pregunta aquí, responde al momento', 'Ask here, instant replies')) + '</small></span><span class="mp-row-go" aria-hidden="true">›</span>'),
       rowHTML(tel ? 'tel:' + tel : '', 'i-phone', t('Llamar', 'Call'), prettyPhone(agency.phone), false),
       rowHTML(mail, 'i-mail', t('Correo', 'Email'), agency.public_email, false),
       rowHTML(map, 'i-pin', t('Ubicación', 'Location'), agency.address || t('Ver en el mapa', 'See on the map'), true),
@@ -1029,10 +1027,11 @@ __META__
     if (es) { es.classList.toggle('on', !isEn()); en.classList.toggle('on', isEn()); es.onclick = function () { setLang('es'); }; en.onclick = function () { setLang('en'); }; }
     var wa = waLink(greeting());
     document.body.classList.toggle('is-preview', PREVIEW);
-    if (data.chat) PageChat.setup({ slug: agency.slug, name: agency.name || '', questions: data.chat.questions, preview: PREVIEW });
-    var floatHTML = data.state !== 'active' ? '' :
-      (wa ? '<a class="mp-btn mp-btn-main" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(data.chat ? 'WhatsApp' : t('Escribir por WhatsApp', 'Message on WhatsApp')) + '</a>' : '') +
-      chatBtn('mp-btn ' + (wa ? 'mp-btn-chat' : 'mp-btn-main'), icon('i-chat') + escapeHtml(wa ? 'Chat' : t('Preguntar en el chat', 'Ask in the chat')));
+    var floatHTML = data.state === 'active' && wa
+      ? '<a class="mp-btn mp-btn-main" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Escribir por WhatsApp', 'Message on WhatsApp')) + '</a>' : '';
+    // The page chat is its own pop-up (js/page-chat.js); the WhatsApp bar leaves room for its button.
+    document.body.classList.toggle('has-chat', !!data.chat);
+    if (data.chat && LIVE) PageChat.setup({ slug: agency.slug, name: agency.name || '', logo: agency.logo_url, whatsapp: wa, questions: data.chat.questions, preview: PREVIEW });
     document.getElementById('mp-float').innerHTML = floatHTML;
     document.body.classList.toggle('has-float', !!floatHTML);
   }
