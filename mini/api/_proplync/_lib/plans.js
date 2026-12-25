@@ -73,6 +73,9 @@ export const MINI_PLANS = {
   page: { amount: MINI_PRICE_MXN, days: MINI_PERIOD_DAYS, crm: false, sold: true },
   page_year: { amount: 799, days: 365, crm: false, sold: true },
   negocio: { amount: 499, days: 90, crm: true, sold: true },
+  // Paid by hand each month: nothing is charged by itself (owner's decision 2026-12-25).
+  page_month: { amount: 99, days: 30, crm: false, sold: true },
+  negocio_month: { amount: 199, days: 30, crm: true, sold: true },
   crm: { amount: MINI_MONTHLY_PRICE_MXN, days: 30, crm: true, sold: false }
 };
 

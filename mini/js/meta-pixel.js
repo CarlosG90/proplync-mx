@@ -13,7 +13,7 @@
   'use strict';
   var PIXEL_ID = '1101898939559405';
   var KEY = 'wl_ads_consent';          // 'yes' | 'no', kept in this browser
-  var PRICES = { starter: 49, page: 249, page_year: 799, negocio: 499 }; // MXN, same as js/pay-config.js and api/_lib/plans.js
+  var PRICES = { starter: 49, page: 249, page_year: 799, negocio: 499, page_month: 99, negocio_month: 199 }; // MXN, same as js/pay-config.js and api/_lib/plans.js
   var loaded = false;
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }

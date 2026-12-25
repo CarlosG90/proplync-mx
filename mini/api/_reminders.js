@@ -52,8 +52,8 @@ export function reminderEmail({ agency, kind, visits, bookings, site = 'https://
   const state = kind === 'd0'
     ? `El periodo de ${agency.name} terminó el ${day} y tu página dejó de verse. No se borró nada: en cuanto renueves, vuelve a estar en línea en el mismo link.`
     : `El periodo de ${agency.name} termina el ${day}. No hacemos ningún cargo automático: si no renuevas, tu página se pausa y no se borra nada.`;
-  const prices = `Página: $${MINI_PLANS.page.amount} por 3 meses o $${MINI_PLANS.page_year.amount} por un año. ` +
-    `Negocio, con tu lista de clientes: $${MINI_PLANS.negocio.amount} por 3 meses.`;
+  const prices = `Página: $${MINI_PLANS.page_month.amount} al mes, $${MINI_PLANS.page.amount} por 3 meses o $${MINI_PLANS.page_year.amount} por un año. ` +
+    `Negocio, con tu lista de clientes: $${MINI_PLANS.negocio_month.amount} al mes o $${MINI_PLANS.negocio.amount} por 3 meses.`;
   const p = (t) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#14202f">${esc(t)}</p>`;
   const html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:520px;margin:0 auto;padding:24px">
 <h1 style="margin:0 0 16px;font-size:23px;line-height:1.25;color:#0a1628">${esc(subject)}</h1>
@@ -77,6 +77,13 @@ async function results(svc, agency, now) {
 }
 
 /** One daily run. Returns counts for the log. */
+async function paysMonthly(svc, agencyId) {
+  const { data, error } = await svc.from('mini_payments').select('product').eq('agency_id', agencyId)
+    .order('created_at', { ascending: false }).limit(1);
+  if (error) { logDegraded('mini:remind', error); return false; }
+  return /_month$/.test((data && data[0] && data[0].product) || '');
+}
+
 export async function sendReminders(svc, { now = Date.now(), send = notifyOwner } = {}) {
   const out = { due: 0, sent: 0, already: 0, failed: 0 };
   const { data: pages, error } = await svc.from('agencies').select('id, name, slug, plan_expires_at').eq('plan', 'mini')
@@ -87,6 +94,8 @@ export async function sendReminders(svc, { now = Date.now(), send = notifyOwner 
     if (out.sent + out.failed >= PER_RUN) break;
     const kind = reminderDue(agency.plan_expires_at, now);
     if (!kind) continue;
+    // A one-month plan would get "10 days left" after three weeks of use: those only get the 3-day and ended notices.
+    if (kind === 'd10' && await paysMonthly(svc, agency.id)) continue;
     out.due++;
     const key = { agency_id: agency.id, kind, expires_on: new Date(agency.plan_expires_at).toISOString().slice(0, 10) };
     const { error: lockErr } = await svc.from('mini_reminders').insert(key);

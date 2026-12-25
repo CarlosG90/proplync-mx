@@ -10,7 +10,7 @@ var MINI_PAY = {
   amount: 249,          // MXN, must match MINI_PRICE_MXN in api/_lib/plans.js (manual payment only)
   // What the payment sheet offers. Amounts and the date must match MINI_PLANS / MINI_PROMO_ENDS in api/_lib/plans.js
   // (test/mini-plans.test.mjs checks it); the server decides the price and who may buy the promotion.
-  plans: { starter: 49, page: 249, page_year: 799, negocio: 499 },
+  plans: { starter: 49, page: 249, page_year: 799, negocio: 499, page_month: 99, negocio_month: 199 },
   promoEnds: '2027-02-08T06:00:00Z',
   periodEs: '3 meses',
   periodEn: '3 months',
