@@ -37,9 +37,9 @@
   var QUICK = [
     { q: ['¿Cuánto cuesta?', 'How much is it?'],
       a: [(PROMO ? 'Tu primer mes cuesta $49 pesos con todo incluido, si tu negocio es nuevo en WebListo (hasta el 7 de febrero). Después eliges: ' : 'Hay dos planes: ') +
-            'Página, $249 pesos por 3 meses o $799 por un año; o Negocio, con tu lista de clientes, $499 por 3 meses. No hay cargos automáticos y ves tu página terminada antes de pagar.',
+            'Página, $99 pesos al mes, $249 por 3 meses o $799 por un año; o Negocio, con tu lista de clientes, $199 al mes o $499 por 3 meses. No hay cargos automáticos y ves tu página terminada antes de pagar.',
           (PROMO ? 'Your first month is MXN 49 with everything included, if your business is new to WebListo (until 7 February). Then you choose: ' : 'There are two plans: ') +
-            'Página, MXN 249 for 3 months or MXN 799 for a year; or Negocio, with your client list, MXN 499 for 3 months. No automatic charges, and you see your finished page before you pay.'] },
+            'Página, MXN 99 a month, MXN 249 for 3 months or MXN 799 for a year; or Negocio, with your client list, MXN 199 a month or MXN 499 for 3 months. No automatic charges, and you see your finished page before you pay.'] },
     { q: ['¿Sirve para mi negocio?', 'Does it work for my business?'],
       a: ['Sirve si ofreces servicios, productos o propiedades y tus clientes te escriben por WhatsApp. No es una tienda con carrito: el cliente ve tus precios y te escribe. ¿A qué te dedicas?',
           'It works if you offer services, products or properties and your clients message you on WhatsApp. It is not a store with a cart: clients see your prices and message you. What do you do?'] },

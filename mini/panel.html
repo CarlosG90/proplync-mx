@@ -876,7 +876,7 @@
       $('pn-status-title').textContent = t('Tu página está lista, falta publicarla', 'Your page is ready to publish');
       $('pn-status-text').textContent = promoOpen()
         ? t('Publícala hoy: tu primer mes cuesta $' + MINI_PAY.plans.starter + ' con todo incluido. Mientras tanto puedes editarla.', 'Publish it today: your first month is MXN ' + MINI_PAY.plans.starter + ' with everything included. You can edit it meanwhile.')
-        : t('Elige tu plan, desde $' + MINI_PAY.plans.page + ' por 3 meses, y se publica en cuanto se aprueba el pago. Mientras tanto puedes editarla.', 'Choose your plan, from MXN ' + MINI_PAY.plans.page + ' for 3 months, and it goes live once the payment is approved. You can edit it meanwhile.');
+        : t('Elige tu plan, desde $' + MINI_PAY.plans.page_month + ' al mes, y se publica en cuanto se aprueba el pago. Mientras tanto puedes editarla.', 'Choose your plan, from MXN ' + MINI_PAY.plans.page_month + ' a month, and it goes live once the payment is approved. You can edit it meanwhile.');
       acts.push('<button class="pn-btn pn-ink" type="button" data-preview><svg><use href="#i-eye"/></svg><span>' + escapeHtml(t('Ver mi página terminada', 'See my finished page')) + '</span></button>');
       acts.push('<button class="pn-btn pn-gold" type="button" data-pay>' + escapeHtml(t('Pagar y publicar', 'Pay and publish')) + '</button>');
     } else if (m.state === 'expired') {
@@ -1703,7 +1703,7 @@
     var hasRows = (c.cases || []).length > 0;
     $('crm-locked').hidden = c.active;
     $('crm-app').hidden = !c.active && !hasRows;
-    $('crm-ask').textContent = t('Activar con el plan Negocio · $' + MINI_PAY.plans.negocio + ' por 3 meses', 'Activate with the Negocio plan · MXN ' + MINI_PAY.plans.negocio + ' for 3 months');
+    $('crm-ask').textContent = t('Activar con el plan Negocio · $' + MINI_PAY.plans.negocio_month + ' al mes', 'Activate with the Negocio plan · MXN ' + MINI_PAY.plans.negocio_month + ' a month');
     $('crm-new').hidden = !c.active;
     var s = c.summary || {};
     $('crm-sum').innerHTML = [
@@ -1760,7 +1760,7 @@
     };
   });
   $('crm-ask').onclick = async function () {
-    if (MINI_PAY.mercadoPago) return openPay('negocio');
+    if (MINI_PAY.mercadoPago) return openPay('negocio_month');
     this.disabled = true;
     var r = await api('/api/panel?action=paid-notice', jsonOpts('POST', { method: 'other', product: 'crm', note: t('Quiero activar el CRM de clientes', 'I want to activate the client CRM') }));
     this.disabled = false;
@@ -1993,12 +1993,14 @@
   function promoOpen() { return miniState().state === 'pending' && Date.now() < Date.parse(MINI_PAY.promoEnds); }
   function planChoices() {
     var P = MINI_PAY.plans, list = [
-      ['page', t('Página, 3 meses', 'Página, 3 months'), P.page, t('Tu página, WhatsApp y calendario de citas.', 'Your page, WhatsApp and booking calendar.')],
-      ['page_year', t('Página, 1 año', 'Página, 1 year'), P.page_year, t('Lo mismo por 12 meses. Son $' + Math.round(P.page_year / 12) + ' al mes.', 'The same for 12 months. That is MXN ' + Math.round(P.page_year / 12) + ' a month.')],
-      ['negocio', t('Negocio, 3 meses', 'Negocio, 3 months'), P.negocio, t('Tu página y tu lista de clientes con pagos y saldos.', 'Your page and your client list with payments and balances.')]
+      ['page_month', t('Página, 1 mes', 'Página, 1 month'), P.page_month, t('Tu página, WhatsApp y calendario de citas.', 'Your page, WhatsApp and booking calendar.')],
+      ['page', t('Página, 3 meses', 'Página, 3 months'), P.page, t('Lo mismo y ahorras $' + (P.page_month * 3 - P.page) + '.', 'The same and you save MXN ' + (P.page_month * 3 - P.page) + '.')],
+      ['page_year', t('Página, 1 año', 'Página, 1 year'), P.page_year, t('Lo mismo y ahorras $' + (P.page_month * 12 - P.page_year) + '.', 'The same and you save MXN ' + (P.page_month * 12 - P.page_year) + '.')],
+      ['negocio_month', t('Negocio, 1 mes', 'Negocio, 1 month'), P.negocio_month, t('Tu página y tu lista de clientes con pagos y saldos.', 'Your page and your client list with payments and balances.')],
+      ['negocio', t('Negocio, 3 meses', 'Negocio, 3 months'), P.negocio, t('Lo mismo y ahorras $' + (P.negocio_month * 3 - P.negocio) + '.', 'The same and you save MXN ' + (P.negocio_month * 3 - P.negocio) + '.')]
     ];
     if (promoOpen()) list.unshift(['starter', t('Primer mes, con todo incluido', 'First month, everything included'), P.starter,
-      t('Página, citas y lista de clientes por 30 días. Después eliges: desde $' + P.page + ' por 3 meses.', 'Page, bookings and client list for 30 days. Then you choose: from MXN ' + P.page + ' for 3 months.')]);
+      t('Página, citas y lista de clientes por 30 días. Después eliges: desde $' + P.page_month + ' al mes.', 'Page, bookings and client list for 30 days. Then you choose: from MXN ' + P.page_month + ' a month.')]);
     return list;
   }
   /* Opens Mercado Pago's checkout for one plan; the price is the server's (plans.js). */
@@ -2018,7 +2020,7 @@
       $('pay-lede').textContent = t('Elige tu plan. Pagas con tarjeta, OXXO, SPEI o saldo de Mercado Pago. No hay cargos automáticos.',
         'Choose your plan. Pay by card, OXXO, SPEI or Mercado Pago balance. There are no automatic charges.');
       var plans = planChoices(), hadCrm = !!(S.crm && S.crm.crm_until);
-      var pick = typeof want === 'string' ? want : promoOpen() ? 'starter' : hadCrm ? 'negocio' : 'page';
+      var pick = typeof want === 'string' ? want : promoOpen() ? 'starter' : hadCrm ? 'negocio_month' : 'page_month';
       $('pay-details').innerHTML = '<fieldset class="pn-plans"><legend class="pn-vh">' + escapeHtml(t('Plan', 'Plan')) + '</legend>' + plans.map(function (x) {
         return '<label><input type="radio" name="pay-plan" value="' + x[0] + '"' + (x[0] === pick ? ' checked' : '') + '><span><b>' + escapeHtml(x[1]) + '</b><small>' + escapeHtml(x[3]) + '</small></span><strong>$' + x[2] + '</strong></label>';
       }).join('') + '</fieldset>';

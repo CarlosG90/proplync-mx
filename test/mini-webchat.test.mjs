@@ -110,6 +110,6 @@ test('webchat.js: never opens by itself, and its written answers match the price
   const js = await readFile(new URL('../mini/js/webchat.js', import.meta.url), 'utf8');
   const page = await readFile(new URL('../mini/index.html', import.meta.url), 'utf8');
   assert.doesNotMatch(js, /setTimeout\(\s*open/);
-  assert.match(js, /\$249 pesos por 3 meses/); assert.match(page, /\$249 por 3 meses/);
+  assert.match(js, /\$99 pesos al mes, \$249 por 3 meses/); assert.match(page, /desde \$99 al mes/);
   assert.match(js, /WL_START/); assert.match(page, /window\.WL_START = /);
 });

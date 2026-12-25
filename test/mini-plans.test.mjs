@@ -48,7 +48,7 @@ const agency = (over = {}) => ({ id: AG, name: 'QA', slug: 'qa', plan: 'mini', p
 const order = (product, amount, id = 'ORD1') => ({ id, status: 'processed', currency: 'MXN', total_amount: amount, total_paid_amount: amount, external_reference: `mini_${AG}_${product}` });
 
 test('each plan: exact price, its own days, and the client list only where it is included', async () => {
-  for (const [product, amount, days, crm] of [['starter', '49.00', 30, true], ['page', '249.00', 90, false], ['page_year', '799.00', 365, false], ['negocio', '499.00', 90, true]]) {
+  for (const [product, amount, days, crm] of [['starter', '49.00', 30, true], ['page', '249.00', 90, false], ['page_year', '799.00', 365, false], ['negocio', '499.00', 90, true], ['page_month', '99.00', 30, false], ['negocio_month', '199.00', 30, true]]) {
     const built = mp.buildOrder({ agency: { id: AG }, product, email: 'a@b.co', site: 'https://s' });
     assert.equal(built.total_amount, amount, product);
     assert.match(built.external_reference, /^[A-Za-z0-9_-]{1,64}$/);
@@ -108,7 +108,7 @@ test('the pages quote the same prices and date as plans.js', () => {
   assert.equal(MINI_PAY.promoEnds, plans.MINI_PROMO_ENDS);
   for (const f of ['mini/index.html', 'mini/js/webchat.js']) assert.ok(read(f).includes(`Date.parse('${plans.MINI_PROMO_ENDS}')`), f);
   for (const f of ['mini/index.html', 'mini/js/webchat.js', 'mini/terminos.html']) for (const n of Object.values(sold)) assert.match(read(f), new RegExp(`(\\$|MXN )${n}\\b`), `${f} ${n}`);
-  const sql = read('supabase/030_mini_plans.sql');
+  const sql = read('supabase/031_mini_monthly.sql');
   for (const k of Object.keys(plans.MINI_PLANS)) assert.ok(sql.includes(`'${k}'`), k);
 });
 
@@ -150,13 +150,11 @@ test('the reminder job is schedule-only', () => {
   assert.equal(v.schedules['renewal-notices'].function, 'api/remind');
 });
 
-test('the landing quotes each plan\'s monthly equivalent', () => {
-  const page = read('mini/index.html');
-  for (const k of ['page', 'page_year', 'negocio']) {
-    const plan = plans.MINI_PLANS[k], months = k === 'page_year' ? 12 : plan.days / 30;
-    const each = k === 'negocio' ? Math.floor(plan.amount / months) : Math.round(plan.amount / months);
-    assert.match(page, new RegExp(`\\$${each} al mes`), k);
-    assert.match(page, new RegExp(`MXN ${each} a month`), k);
+test('the landing quotes the monthly price and what the longer plans save', () => {
+  const page = read('mini/index.html'), P = plans.MINI_PLANS;
+  for (const n of [P.page_month.amount, P.negocio_month.amount]) assert.match(page, new RegExp(`<b>\\$${n}</b> <span data-es="al mes"`));
+  for (const n of [P.page_month.amount * 3 - P.page.amount, P.page_month.amount * 12 - P.page_year.amount, P.negocio_month.amount * 3 - P.negocio.amount]) {
+    assert.match(page, new RegExp(`ahorras \\$${n}`)); assert.match(page, new RegExp(`save MXN ${n}`));
   }
 });
 
@@ -171,4 +169,16 @@ test('each niche ad link borrows a real template and speaks both languages', () 
     assert.ok(n.services.length >= 3 && n.services.every(([es, en]) => es && en), key);
     assert.equal(n.demo[1].length, 3, key);
   }
+});
+
+test('a monthly page skips the 10-day notice but still gets the 3-day one', async () => {
+  const run = async (days, product) => {
+    const svc = fakeSvc({ agencies: [agency({ plan_expires_at: inDays(days) })], mini_payments: [{ agency_id: AG, product }] });
+    let sent = 0;
+    await sendReminders(svc, { now: NOW, send: async () => { sent++; return { sent: true }; } });
+    return sent;
+  };
+  assert.equal(await run(9, 'page_month'), 0);
+  assert.equal(await run(2, 'page_month'), 1);
+  assert.equal(await run(9, 'negocio'), 1);
 });

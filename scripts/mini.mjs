@@ -12,7 +12,7 @@
  *   node scripts/mini.mjs list                      pages waiting, active and lapsed
  *   node scripts/mini.mjs activate <slug>           one paid period (3 months)
  *   node scripts/mini.mjs activate <slug> --periods 2
- *   node scripts/mini.mjs activate <slug> --plan negocio     starter | page | page_year | negocio (default page)
+ *   node scripts/mini.mjs activate <slug> --plan negocio     starter | page | page_year | negocio | page_month | negocio_month (default page)
  *   node scripts/mini.mjs login-link <email>        one-time sign-in link to that customer's panel
  *   node scripts/mini.mjs crm <slug> [--days 30]     turn on (or extend) the client CRM add-on after its payment
  *   node scripts/mini.mjs create <email> --name "<business>" [--type real_estate|professional|trades|beauty|general]
@@ -191,7 +191,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2), ['help', 'suggested', 'dry-run']);
   const [cmd, slug] = args._;
   if (!cmd || args.flags.has('help')) {
-    console.log('\n  node scripts/mini.mjs list\n  node scripts/mini.mjs activate <slug> [--periods n] [--plan starter|page|page_year|negocio]\n  node scripts/mini.mjs crm <slug> [--days 30]\n  node scripts/mini.mjs login-link <email>\n' +
+    console.log('\n  node scripts/mini.mjs list\n  node scripts/mini.mjs activate <slug> [--periods n] [--plan starter|page|page_year|negocio|page_month|negocio_month]\n  node scripts/mini.mjs crm <slug> [--days 30]\n  node scripts/mini.mjs login-link <email>\n' +
       '  node scripts/mini.mjs create <email> --name "<business>" [--type ' + BUSINESS_TYPE_KEYS.join('|') + ']\n' +
       '       [--whatsapp "+52 …"] [--phone "+52 …"] [--public-email <addr>] [--tags "A, B"] [--suggested] [--dry-run]\n');
     return;
@@ -208,7 +208,7 @@ async function main() {
     const periods = Number(args.periods || 1);
     if (!Number.isInteger(periods) || periods < 1 || periods > 8) die('--periods must be a whole number from 1 to 8.');
     const planKey = args.plan || 'page';
-    if (!Object.hasOwn(MINI_PLANS, planKey) || !MINI_PLANS[planKey].sold) die('--plan must be starter, page, page_year or negocio.');
+    if (!Object.hasOwn(MINI_PLANS, planKey) || !MINI_PLANS[planKey].sold) die('--plan must be starter, page, page_year, negocio, page_month or negocio_month.');
     return activate(svc, slug, periods, planKey);
   }
   if (cmd === 'crm') {

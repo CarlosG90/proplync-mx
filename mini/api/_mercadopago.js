@@ -49,6 +49,8 @@ export const PRODUCTS = {
   page: { ...MINI_PLANS.page, title: 'WebListo · Página por 3 meses' },
   page_year: { ...MINI_PLANS.page_year, title: 'WebListo · Página por 1 año' },
   negocio: { ...MINI_PLANS.negocio, title: 'WebListo · Negocio por 3 meses' },
+  page_month: { ...MINI_PLANS.page_month, title: 'WebListo · Página por 1 mes' },
+  negocio_month: { ...MINI_PLANS.negocio_month, title: 'WebListo · Negocio por 1 mes' },
   crm: { ...MINI_PLANS.crm, title: 'WebListo · lista de clientes por 1 mes' }
 };
 
@@ -58,7 +60,7 @@ export const PRODUCTS = {
  */
 export function makeReference(agencyId, product) { return `mini_${agencyId}_${product}`; }
 export function parseReference(ref) {
-  const m = /^mini_([0-9a-f-]{36})_(starter|page_year|page|negocio|crm)$/i.exec(String(ref || ''));
+  const m = /^mini_([0-9a-f-]{36})_(starter|page_year|page_month|page|negocio_month|negocio|crm)$/i.exec(String(ref || ''));
   return m && UUID.test(m[1]) ? { agencyId: m[1].toLowerCase(), product: m[2].toLowerCase() } : null;
 }
 
