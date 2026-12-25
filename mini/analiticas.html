@@ -65,7 +65,7 @@ details{margin-top:8px}summary{color:var(--mut);font-size:12.5px;cursor:pointer}
  <div class="brand"><img src="/favicon.svg" alt=""><div><h1>Web<em>Listo</em> · Analíticas</h1><div class="stamp" id="stamp">Cargando…</div></div></div>
  <div class="bar">
   <div class="seg" id="seg" role="group" aria-label="Periodo"><button data-d="7" aria-pressed="false">7 días</button><button data-d="30" aria-pressed="true">30 días</button><button data-d="90" aria-pressed="false">90 días</button></div>
-  <div class="seg" id="seg2" role="group" aria-label="Tráfico"><button data-a="0" aria-pressed="true">Todo el tráfico</button><button data-a="1" aria-pressed="false">Solo anuncios de Meta</button></div>
+  <div class="seg" id="seg2" role="group" aria-label="Tráfico"><button data-a="0" aria-pressed="true">Todo el tráfico</button><button data-a="1" aria-pressed="false">Solo Facebook e Instagram</button></div>
   <label class="chk"><input type="checkbox" id="hist"> historial de pruebas</label>
   <label class="chk"><input type="checkbox" id="tests"> incluir utm test</label>
   <button class="b" id="re">Actualizar</button>
@@ -152,7 +152,7 @@ async function load(){
     var r=await fetch('/api/panel?action=analytics&days='+days+'&tests='+($('tests').checked?1:0)+'&history='+($('hist').checked?1:0)+'&ads='+adsOnly,{headers:{Authorization:'Bearer '+ses.access_token},cache:'no-store'});
     if(r.status===401){await initSupabase().auth.signOut();showLogin();return}
     var d=await r.json();if(!r.ok)throw new Error(r.status===403?'este correo no tiene acceso':(d.error||r.status));
-    var bl=new Date(d.baseline).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Mexico_City'});$('stamp').textContent=(d.history?'Incluye el historial de pruebas · ':'Métricas limpias desde el '+bl+' · ')+(d.ads?'solo anuncios de Meta · ':'')+'actualizado '+new Date(d.generated_at).toLocaleString('es-MX')+' · '+num(d.totalSessions)+' visitantes · '+num(d.totalEvents)+' eventos'+(d.capped?' · aviso: solo se leyeron los primeros 50 000':'');
+    var bl=new Date(d.baseline).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Mexico_City'});$('stamp').textContent=(d.history?'Incluye el historial de pruebas · ':'Métricas limpias desde el '+bl+' · ')+(d.ads?'solo Facebook e Instagram · ':'')+'actualizado '+new Date(d.generated_at).toLocaleString('es-MX')+' · '+num(d.totalSessions)+' visitantes · '+num(d.totalEvents)+' eventos'+(d.capped?' · aviso: solo se leyeron los primeros 50 000':'');
     var f={};d.funnel.forEach(function(x){f[x.name]=x.sessions});var v=f.mini_view||0;
     var k=$('kpis');k.replaceChildren();
     [['Visitantes de la portada',v,'Pestañas distintas',1],['Vista previa',f.mini_preview,pct(f.mini_preview,v)+' de los visitantes'],['Registros',f.mini_signup,pct(f.mini_signup,v)+' de los visitantes'],['Abrieron el pago',(f.mini_pay_open||0),pct(f.mini_pay_open,f.mini_signup)+' de los registros'],['Pagos activados',f.mini_activated,pct(f.mini_activated,f.mini_signup)+' de los registros']].forEach(function(a){var c=el('div','card kpi'+(a[3]?' main':''));c.appendChild(el('b','',num(a[1])));c.appendChild(el('div','l',a[0]));c.appendChild(el('div','r',a[2]));k.appendChild(c)});

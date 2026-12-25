@@ -46,9 +46,26 @@ export function effectiveSince(days, history = false, now = Date.now()) {
   return new Date(history ? since : Math.max(since, Date.parse(BASELINE))).toISOString();
 }
 
-/* adsOnly keeps the visitors whose first event came from a Meta ad or link (utm_source / referrer). */
+/* Payments are recorded by the server under the agency's id, with no visit source. Without this join the
+   Facebook/Instagram filter would drop every sale. The signup event carries the page's slug, so payment steps
+   for that slug are counted in the visit that signed up. */
+const PAY_STEPS = new Set(['mini_pay_open', 'mini_checkout_open', 'mini_activated', 'mini_crm_activated']);
+export function joinPayments(rows) {
+  const bySlug = new Map();
+  for (const r of rows) if (r.name === 'mini_signup' && r.props && r.props.slug) bySlug.set(r.props.slug, r.session);
+  return rows.map((r) => {
+    const session = PAY_STEPS.has(r.name) && r.props && bySlug.get(r.props.slug);
+    return session ? { ...r, session } : r;
+  });
+}
+
+/* adsOnly keeps the visitors whose first event came from Facebook or Instagram, paid ad or not. */
 export function compute(rows, hideTests = true, adsOnly = false) {
-  if (hideTests) rows = rows.filter((r) => r.utm_source !== 'test');
+  rows = joinPayments(rows);
+  if (hideTests) {
+    const testers = new Set(rows.filter((r) => r.utm_source === 'test').map((r) => r.session));
+    rows = rows.filter((r) => !testers.has(r.session));
+  }
   if (adsOnly) {
     const keep = new Set(); const seen = new Set();
     for (const r of rows) {

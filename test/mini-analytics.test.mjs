@@ -85,3 +85,16 @@ test('analytics ads-only: keeps visitors whose first touch was a Meta source', (
   assert.equal(compute(rows, true, true).totalSessions, 2);
   assert.equal(compute(rows, true, false).totalSessions, 3);
 });
+
+test('analytics: a payment counts in the visit that signed up, under the Facebook filter too', () => {
+  const t = '2026-12-24T12:00:00Z';
+  const rows = [
+    { created_at: t, name: 'mini_view', session: 'aaaaaaaa', utm_source: 'facebook' },
+    { created_at: t, name: 'mini_signup', session: 'aaaaaaaa', utm_source: 'facebook', props: { slug: 'ana' } },
+    { created_at: t, name: 'mini_activated', session: 'agency-id-1', props: { slug: 'ana' } },
+  ];
+  const d = compute(rows, true, true);
+  assert.equal(d.funnel.find((x) => x.name === 'mini_activated').sessions, 1);
+  assert.equal(d.sources[0].pays, 1);
+  assert.equal(compute([{ ...rows[1], utm_source: 'test' }, rows[2]], true).totalEvents, 0);
+});
