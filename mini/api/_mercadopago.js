@@ -32,7 +32,7 @@
  * index (23505) and does nothing. If the activation fails after the insert, the row is
  * removed so Mercado Pago's next retry tries again.
  *
- * Env (Mini's Vercel project): MERCADOPAGO_ACCESS_TOKEN (production or test credentials),
+ * Env (WebListo's Vercel project): MERCADOPAGO_ACCESS_TOKEN (production or test credentials),
  * MERCADOPAGO_WEBHOOK_SECRET (Your integrations → Webhooks), MINI_SITE_URL (public address).
  * -----------------------------------------------------------------------------
  */

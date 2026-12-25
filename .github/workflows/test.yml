@@ -1,7 +1,7 @@
 # Proplync.mx · unit tests on every pull request
 #
 # WHY THIS EXISTS
-# `npm test` (Scout, search, Mini, Concierge…) only ran when someone remembered to run it
+# `npm test` (Scout, search, WebListo, Concierge…) only ran when someone remembered to run it
 # locally. This runs it on every PR and on main, so a red test blocks the merge instead of
 # reaching production. No secrets: the tests mock every external service.
 #

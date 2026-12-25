@@ -33,7 +33,7 @@ test('every plan except mini is always live; a mini page only while paid for', (
   assert.equal(pageActive({ plan: 'mini', plan_expires_at: 'not a date' }, now), false, 'shown only on proof of payment');
 });
 
-test('the dashboard gets the Mini state: pending, active or expired', () => {
+test('the dashboard gets the WebListo state: pending, active or expired', () => {
   const now = Date.parse('2026-11-13T12:00:00Z');
   assert.equal(miniState({ plan: 'pro' }, now), null);
   assert.equal(miniState({ plan: 'mini', plan_expires_at: null }, now).state, 'pending');

@@ -39,9 +39,9 @@ import { validateListingFields, validateAgencyFields, BUSINESS_TYPE_KEYS } from 
 import { notifyOperator } from './_lib/notify.js';
 import { waitUntil } from '@vercel/functions';
 
-/* ── PropLync Mini: self-serve signup (?action=mini, ?action=mini-status) ──────
-   WHY A SECOND DOOR: the Mini page is sold from social ads to agents who have
-   never heard of us (docs/CONTEXT-MAP.md, "Mini pages"), so an invite code is the
+/* ── WebListo: self-serve signup (?action=mini, ?action=mini-status) ──────
+   WHY A SECOND DOOR: the WebListo page is sold from social ads to agents who have
+   never heard of us (docs/CONTEXT-MAP.md, "WebListo pages"), so an invite code is the
    wrong gate. What replaces it:
      - the agent has already proven the email with a Supabase code (the page
        does signInWithOtp/verifyOtp), so the request carries a real session;
@@ -181,7 +181,7 @@ export async function handleMiniSignup(req, res, deps = {}) {
 
   /* Until Mercado Pago is connected, a person collects the payment, so tell them now. */
   const alert = (deps.notifyOperator || notifyOperator)({
-    subject: `Mini: pagina lista para cobrar (${name})`,
+    subject: `WebListo: pagina lista para cobrar (${name})`,
     text: `${name} preparo su pagina (${businessType}) con ${[rows.length ? rows.length + ' propiedades' : '', svcRows.length ? svcRows.length + ' servicios' : ''].filter(Boolean).join(' y ')} ` +
       `y espera el pago (MXN ${MINI_PRICE_MXN}, ${MINI_PERIOD_DAYS} dias).\n` +
       `Correo: ${user.email || '-'}\nWhatsApp: ${whatsapp}\nSlug: ${agency.slug}\n\n` +

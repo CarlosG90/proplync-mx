@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Proplync.mx · PropLync Mini: see who is waiting to pay, and activate a page by hand
+ * Proplync.mx · WebListo: see who is waiting to pay, and activate a page by hand
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * A Mini page goes live only once it is paid (MXN 249 for 3 months; plans.js).
+ * A WebListo page goes live only once it is paid (MXN 249 for 3 months; plans.js).
  * Until Mercado Pago is connected, the agent pays by transfer or WhatsApp and a
  * person releases the page. This is that release, so it is done the same way
  * every time: the paid period is extended (never shortened) and the drafts the
@@ -48,16 +48,16 @@ async function list(svc) {
   const { data, error } = await svc.from('agencies')
     .select('id, name, slug, whatsapp_number, plan_expires_at, created_at')
     .eq('plan', 'mini').order('created_at', { ascending: false }).limit(100);
-  if (error) die(`Could not read Mini pages: ${error.message}`);
-  if (!data.length) { console.log('\n  No Mini pages yet.\n'); return; }
-  // "Ya pagué" / "Pedir datos de pago" from the Mini panel (mini/api/panel.js) are events rows,
+  if (error) die(`Could not read WebListo pages: ${error.message}`);
+  if (!data.length) { console.log('\n  No WebListo pages yet.\n'); return; }
+  // "Ya pagué" / "Pedir datos de pago" from the WebListo panel (mini/api/panel.js) are events rows,
   // so a notice is never lost to a failed email. Show each page's latest one.
   const { data: notices } = await svc.from('events')
     .select('session, created_at, props').eq('name', 'mini_paid_notice')
     .gt('created_at', new Date(Date.now() - 120 * 864e5).toISOString())
     .order('created_at', { ascending: false }).limit(500);
   const lastNotice = latestNoticeByAgency(notices || []);
-  console.log('\n  Mini pages (newest first)\n');
+  console.log('\n  WebListo pages (newest first)\n');
   for (const a of data) {
     const state = !a.plan_expires_at ? 'PENDING' : pageActive({ plan: 'mini', plan_expires_at: a.plan_expires_at }) ? 'active' : 'lapsed';
     console.log(`    ${state.padEnd(8)} until ${day(a.plan_expires_at)}  ${String(a.slug).padEnd(28)} ${a.whatsapp_number || '-'}  ${a.name}`);
@@ -118,7 +118,7 @@ async function crm(svc, slug, days) {
 }
 
 async function loginLink(svc, email) {
-  const site = (process.env.MINI_SITE_URL || 'https://proplync-mini.vercel.app').replace(/\/$/, '');
+  const site = (process.env.MINI_SITE_URL || 'https://weblisto.app').replace(/\/$/, '');
   const { data, error } = await svc.auth.admin.generateLink({ type: 'magiclink', email, options: { redirectTo: site + '/panel' } });
   if (error) die(`Could not create a sign-in link for ${email}: ${error.message}`);
   console.log(`\n  One-time sign-in link for ${email} (works once, expires in about an hour):\n\n  ${data.properties.action_link}\n`);
@@ -156,7 +156,7 @@ async function create(svc, email, args, dryRun) {
   try { plan = createCard(args); } catch (err) { die(err.message); }
   const { name, card } = plan;
   const suggested = args.flags.has('suggested') ? typeFor(card.business_type).services : [];
-  console.log(`\n  ${dryRun ? 'DRY RUN, nothing written.' : 'Creating'} Mini page "${name}" (${card.business_type}) for ${email}`);
+  console.log(`\n  ${dryRun ? 'DRY RUN, nothing written.' : 'Creating'} WebListo page "${name}" (${card.business_type}) for ${email}`);
   console.log(`  Card: WhatsApp ${card.whatsapp_number || '-'} · phone ${card.phone || '-'} · public email ${card.public_email || '-'} · tags ${card.services.join(', ') || '-'}`);
   console.log(`  Services to add: ${suggested.length ? '\n    - ' + suggested.map((x) => x.title_es).join('\n    - ') : 'none'}`);
   if (dryRun) { console.log(''); return; }
@@ -180,7 +180,7 @@ async function create(svc, email, args, dryRun) {
     const { error: sErr } = await svc.from('mini_services').insert(rows);
     if (sErr) die(`Page ${agency.slug} created but the services did not save: ${sErr.message}`);
   }
-  const site = (process.env.MINI_SITE_URL || 'https://proplync-mini.vercel.app').replace(/\/$/, '');
+  const site = (process.env.MINI_SITE_URL || 'https://weblisto.app').replace(/\/$/, '');
   console.log(`\n  ✓ Page ready, unpaid: ${site}/${agency.slug}  (agency ${agency.id}, user ${user.id})`);
   console.log(`    The customer signs in at ${site}/panel with ${email} (email code), or hand them:`);
   console.log(`      node scripts/mini.mjs login-link ${email}`);

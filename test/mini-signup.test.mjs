@@ -130,9 +130,9 @@ test('listing fields go through the dashboard rules', () => {
   assert.throws(() => miniListingFields(listing({ amount: 'mucho' })), /invalid_amount/);
 });
 
-// ---------- the Mini cap and state (plans.js) ----------
+// ---------- the WebListo cap and state (plans.js) ----------
 
-test('a Mini page holds 10 listings, paid or not; other plans unchanged', () => {
+test('a WebListo page holds 10 listings, paid or not; other plans unchanged', () => {
   assert.equal(listingLimit({ plan: 'mini', plan_expires_at: null }), 10);
   assert.equal(listingLimit({ plan: 'mini', plan_expires_at: '2027-01-01T00:00:00Z' }), 10);
   assert.equal(listingLimit({ plan: 'pro' }), Infinity);

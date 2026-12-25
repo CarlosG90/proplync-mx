@@ -71,7 +71,7 @@ Reglas:
 - Si el material trae varias propiedades, extrae la primera y menciona en "notes" cuantas viste.`;
 
 /* ── Batch import (?action=batch) ────────────────────────────────────────────
-   WHY: the Mini page (docs/CONTEXT-MAP.md, "Mini pages") is sold against an ad
+   WHY: the WebListo page (docs/CONTEXT-MAP.md, "WebListo pages") is sold against an ad
    that promises "up to 10 properties in one link". An agent's real material is
    one WhatsApp dump with several properties in it, so this returns all of them
    (up to 10), each through the same field rules as the single extraction.

@@ -1,4 +1,4 @@
--- Proplync.mx · 018 · Mini pages: the agent's card, and a plan that can expire
+-- Proplync.mx · 018 · WebListo pages: the agent's card, and a plan that can expire
 -- -----------------------------------------------------------------------------
 -- WHY THIS EXISTS
 -- A competitor's ad sells "all your properties in one link, with your brand" as a
@@ -6,7 +6,7 @@
 -- up to 10 properties, built by hand within 24 hours. /agencia/:slug already is
 -- that page, minus the card fields and a way to sell it on its own. This adds the
 -- card fields and a `mini` plan that can expire, so the page can be offered
--- self-serve from an ad (docs/CONTEXT-MAP.md, "Mini pages").
+-- self-serve from an ad (docs/CONTEXT-MAP.md, "WebListo pages").
 --
 -- plan_expires_at is null for every existing agency: nothing changes for them.
 -- Only the mini free trial gets a date; once it passes, the public page shows a

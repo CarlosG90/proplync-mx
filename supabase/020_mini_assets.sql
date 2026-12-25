@@ -1,4 +1,4 @@
--- Proplync.mx · 020 · Mini pages: the owner's material (infographics, brochures, price lists)
+-- Proplync.mx · 020 · WebListo pages: the owner's material (infographics, brochures, price lists)
 -- -----------------------------------------------------------------------------
 -- WHY THIS EXISTS
 -- Service businesses already have their offer designed as infographics and PDFs

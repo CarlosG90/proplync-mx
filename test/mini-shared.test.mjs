@@ -1,4 +1,4 @@
-/* The Mini project's copy of PropLync code (mini/api/_proplync) must match api/ exactly,
+/* The WebListo project's copy of PropLync code (mini/api/_proplync) must match api/ exactly,
    and mini/package.json must declare every package that code imports. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

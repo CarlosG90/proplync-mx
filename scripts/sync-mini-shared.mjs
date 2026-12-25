@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Proplync.mx · copy PropLync's shared rules into the Mini project
+ * Proplync.mx · copy PropLync's shared rules into the WebListo project
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * PropLync Mini is its own Vercel project (Root Directory mini). Vercel bundles a
+ * WebListo is its own Vercel project (Root Directory mini). Vercel bundles a
  * function with the files it imports, but it installs and traces npm packages only
  * inside mini/, so code imported from ../api could not find @supabase/supabase-js
- * at runtime (first deploy, 2026-11-20: ERR_MODULE_NOT_FOUND). So the Mini project
+ * at runtime (first deploy, 2026-11-20: ERR_MODULE_NOT_FOUND). So the WebListo project
  * carries a copy of exactly the PropLync files it uses, under mini/api/_proplync/
  * (an underscore folder: never a function, never served), and declares the npm
  * packages they need in mini/package.json.
@@ -14,7 +14,7 @@
  * WHY A COPY IS SAFE HERE
  * api/ stays the only place anyone edits. This script regenerates the copy from the
  * real import graph, and test/mini-shared.test.mjs fails whenever the copy differs
- * from api/, so a change to PropLync's rules can't silently skip the Mini.
+ * from api/, so a change to PropLync's rules can't silently skip the WebListo.
  *
  *   node scripts/sync-mini-shared.mjs          rewrite the copy
  *   node scripts/sync-mini-shared.mjs --check  exit 1 if it is out of date

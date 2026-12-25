@@ -1,4 +1,4 @@
-/* PropLync Mini · AI that fills the page (mini/api/_ai.js). Groq is faked: no network, no key. */
+/* WebListo · AI that fills the page (mini/api/_ai.js). Groq is faked: no network, no key. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

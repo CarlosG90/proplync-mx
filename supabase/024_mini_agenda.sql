@@ -1,9 +1,9 @@
--- Proplync.mx · 024 · Mini: "Agendar cita", appointment requests the owner approves
+-- Proplync.mx · 024 · WebListo: "Agendar cita", appointment requests the owner approves
 -- -----------------------------------------------------------------------------
 -- WHY THIS EXISTS
 -- Service businesses live on appointments, and the competing card offer sells
 -- "tus clientes agendan, tú autorizas". A client picks a day and a time on the
--- Mini page (mini/api/agenda.js); the owner confirms or declines it in the panel
+-- WebListo page (mini/api/agenda.js); the owner confirms or declines it in the panel
 -- and the client gets the answer on WhatsApp.
 --
 -- agencies.agenda: the owner's settings (on/off, working days, hours, length of

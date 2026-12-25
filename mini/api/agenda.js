@@ -2,7 +2,7 @@
  * WebListo · "Agendar cita" for clients (public)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * The Mini page's "Agendar cita": a client sees the free days and times and asks
+ * The WebListo page's "Agendar cita": a client sees the free days and times and asks
  * for one; the owner approves it in the panel and answers on WhatsApp.
  *
  *   GET  ?slug=           the free times for the next days, and the services to pick

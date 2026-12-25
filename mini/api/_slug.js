@@ -7,7 +7,7 @@
  * free; POST ?action=slug saves it. The old link stops working, so the panel says so before it saves.
  *
  * WHY A RESERVED LIST
- * The Mini domain serves /:slug for pages and also /panel, /privacidad, /terminos, /api…, so a page named
+ * The WebListo domain serves /:slug for pages and also /panel, /privacidad, /terminos, /api…, so a page named
  * "panel" would shadow (or be shadowed by) a real route. Those names are refused.
  * -----------------------------------------------------------------------------
  */

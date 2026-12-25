@@ -47,17 +47,17 @@ export const PLANS = {
   pro:  { id: 'pro',  label: 'Pro',     listings: Infinity, photos: 30, agents: 4,  marketing: true,  marketingTrials: Infinity, instagram: true,  reelsPerMonth: 8  },
   vip:  { id: 'vip',  label: 'VIP',     listings: Infinity, photos: 30, agents: 10, marketing: true,  marketingTrials: Infinity, instagram: true,  reelsPerMonth: 25 },
   // `mini` is the self-serve "all your properties in one link" page sold from
-  // ads (docs/CONTEXT-MAP.md, "Mini pages"). It is a page, not the SaaS: no
+  // ads (docs/CONTEXT-MAP.md, "WebListo pages"). It is a page, not the SaaS: no
   // marketing, no Instagram, no Reels, one agent. 10 properties, as in the offer
   // it competes with. It is PAID before it goes live: MXN 249 buys 3 months
   // (MINI_PERIOD_DAYS), carried on agencies.plan_expires_at (migration 018) and
   // read by pageActive() below; renewing adds another period.
-  mini: { id: 'mini', label: 'Mini',    listings: 10,       photos: 10, agents: 1,  marketing: false, marketingTrials: 0,        instagram: false, reelsPerMonth: 0  }
+  mini: { id: 'mini', label: 'WebListo',    listings: 10,       photos: 10, agents: 1,  marketing: false, marketingTrials: 0,        instagram: false, reelsPerMonth: 0  }
 };
 
 export const DEFAULT_PLAN = 'free';
 
-/* What one Mini payment buys, and the prices the pages quote. The monthly plan
+/* What one WebListo payment buys, and the prices the pages quote. The monthly plan
    with the CRM (30 properties) arrives with Mercado Pago; until then both
    payments are placeholders and an operator activates by hand (scripts/mini.mjs). */
 export const MINI_PERIOD_DAYS = 90;
@@ -85,7 +85,7 @@ export function starterBlocked(agency, now = Date.now()) {
   return now < Date.parse(MINI_PROMO_ENDS) ? null : 'promo_ended';
 }
 
-/* The client CRM ("Clientes", supabase/022) is a monthly add-on to a Mini page (owner's decision
+/* The client CRM ("Clientes", supabase/022) is a monthly add-on to a WebListo page (owner's decision
    2026-11-27: MXN 149 a month, activated by hand like the page: scripts/mini.mjs crm <slug>).
    agencies.crm_until carries the paid period; writes need it, reads never stop (data is kept). */
 export const CRM_PERIOD_DAYS = 30;
@@ -135,7 +135,7 @@ export function pageActive(agency, now = Date.now()) {
   return Number.isFinite(t) && t > now;
 }
 
-/** The Mini page's state for the dashboard: not yet paid, active until a date, or lapsed. */
+/** The WebListo page's state for the dashboard: not yet paid, active until a date, or lapsed. */
 export function miniState(agency, now = Date.now()) {
   if (!isMini(agency)) return null;
   const until = agency.plan_expires_at || null;
@@ -200,7 +200,7 @@ export function planStatus(agency, listingCount) {
     listingsLimit: limit === Infinity ? null : limit,
     photosPerListing: plan.photos,
     atListingLimit: listingCount >= limit,
-    // A Mini page's payment state, so the dashboard can say "activa hasta ..." and offer to pay or renew.
+    // A WebListo page's payment state, so the dashboard can say "activa hasta ..." and offer to pay or renew.
     mini: miniState(agency),
     // Drives the lock on the dashboard's Marketing button. The server enforces
     // the same rule in api/generate.js; this only decides what the UI shows.

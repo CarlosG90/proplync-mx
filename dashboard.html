@@ -231,7 +231,7 @@
     </div>
   </div>
 
-  <!-- PropLync Mini: is the page paid (live until a date), waiting for payment, or
+  <!-- WebListo: is the page paid (live until a date), waiting for payment, or
        lapsed, and the way to pay or renew. The buttons are placeholders until
        Mercado Pago is connected; meanwhile we collect by hand (scripts/mini.mjs). -->
   <div class="wa-nudge" id="mini-trial" hidden style="margin-bottom:18px">
@@ -663,7 +663,7 @@
     renderMini(p.mini);
   }
 
-  /* The Mini page's notice: waiting for payment, live until a date, or lapsed (plans.js miniState). */
+  /* The WebListo page's notice: waiting for payment, live until a date, or lapsed (plans.js miniState). */
   function renderMini(mini) {
     const box = document.getElementById('mini-trial');
     if (!box) return;

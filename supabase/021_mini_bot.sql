@@ -1,7 +1,7 @@
--- Proplync.mx · 021 · Mini: the owner's WhatsApp assistant (training + conversation log)
+-- Proplync.mx · 021 · WebListo: the owner's WhatsApp assistant (training + conversation log)
 -- -----------------------------------------------------------------------------
 -- WHY THIS EXISTS
--- A Mini customer's clients write on WhatsApp. The assistant answers them at any
+-- A WebListo customer's clients write on WhatsApp. The assistant answers them at any
 -- hour from what the owner taught it (mini/api/_bot.js), says it is an assistant,
 -- and hands the chat to the owner for anything it doesn't know or must not
 -- promise. mini_bot is what the owner teaches it in the panel; mini_bot_messages

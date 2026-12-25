@@ -1,4 +1,4 @@
-/* The separate PropLync Mini project (mini/): its public page renderer, the payment notice,
+/* The separate WebListo project (mini/): its public page renderer, the payment notice,
    and the operator script's notice lookup. Network and database are faked. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -111,7 +111,7 @@ const deps = (svc, user = { id: 'u1', email: 'n@x.com' }, mail = []) => ({
   notifyOperator: async (m) => { mail.push(m); return { sent: true }; }
 });
 
-test('payment notice handler: POST only, signed in, Mini pages only', async () => {
+test('payment notice handler: POST only, signed in, WebListo pages only', async () => {
   let res = fakeRes();
   await handlePaidNotice({ method: 'GET', body: {} }, res, deps(fakeSvc(agency())));
   assert.equal(res.statusCode, 405);
@@ -165,7 +165,7 @@ test('events: fixed names, anonymous session, contact-looking values dropped', (
   assert.deepEqual(row.props, { slug: 'nadia', ok: 3 });
 });
 
-test('Mini events endpoint: only Mini names, POST only, payment steps are server-side only', async () => {
+test('WebListo events endpoint: only WebListo names, POST only, payment steps are server-side only', async () => {
   assert.ok(!MINI_EVENTS.has('mini_paid_notice') && !MINI_EVENTS.has('mini_activated'));
   assert.ok(MINI_EVENTS.has('mini_checkout_open') && MINI_EVENTS.has('mini_checkout_return'));
   const inserts = [];
@@ -236,7 +236,7 @@ test('public page: over the per-IP limit it stops before touching the database',
   assert.equal(opts.bucket, 'mini-page');
 });
 
-test('preview data: GET only, signed in, Mini only, own page only, drafts included', async () => {
+test('preview data: GET only, signed in, WebListo only, own page only, drafts included', async () => {
   const unpaid = agency({ plan_expires_at: null });
   let res = fakeRes();
   await handlePreview({ method: 'POST', query: {} }, res, deps(previewSvc(unpaid)));
