@@ -65,6 +65,7 @@ test('reference: round-trips, and refuses anything that is not ours', () => {
 
 test('order: Orders API body with the plans.js price as strings, our reference, payer email and return URLs on our site', () => {
   const o = mp.buildOrder({ agency: { id: AG, slug: 'qa' }, product: 'page', email: 'a@b.co', site: 'https://mini.example' });
+  assert.deepEqual(o.config.payment_method, { not_allowed_types: ['ticket', 'atm'] }, 'no cash: the customer pays electronically, with no code to hand out');
   assert.equal(o.type, 'online');
   assert.equal(o.processing_mode, 'manual');
   assert.equal(o.total_amount, '249.00');

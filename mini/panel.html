@@ -852,7 +852,7 @@
       $('pn-status-text').textContent = mp === 'ok'
         ? t('Pago aprobado. Lo activamos en unos segundos; si no cambia, recarga la página.', 'Payment approved. We activate it in a few seconds; if nothing changes, reload the page.')
         : mp === 'pending'
-          ? t('Tu pago está en proceso (por ejemplo, OXXO o SPEI). Lo activamos en cuanto Mercado Pago lo apruebe.', 'Your payment is in process (for example OXXO or SPEI). We activate it as soon as Mercado Pago approves it.')
+          ? t('Tu pago está en proceso (por ejemplo, SPEI). Lo activamos en cuanto Mercado Pago lo apruebe.', 'Your payment is in process (for example SPEI). We activate it as soon as Mercado Pago approves it.')
           : t('El pago no se completó. Puedes intentarlo de nuevo.', 'The payment was not completed. You can try again.');
       miniTrack('mini_checkout_return', { result: mp });
       if (mp === 'ok') setTimeout(load, 6000);
@@ -2015,8 +2015,8 @@
     var ref = (S.agency && S.agency.slug) || '';
     var bank = hasBank();
     if (MINI_PAY.mercadoPago) {
-      $('pay-lede').textContent = t('Elige tu plan. Pagas con tarjeta, OXXO, SPEI o saldo de Mercado Pago. No hay cargos automáticos.',
-        'Choose your plan. Pay by card, OXXO, SPEI or Mercado Pago balance. There are no automatic charges.');
+      $('pay-lede').textContent = t('Elige tu plan. Pagas con tarjeta, SPEI o saldo de Mercado Pago. No hay cargos automáticos.',
+        'Choose your plan. Pay by card, SPEI or Mercado Pago balance. There are no automatic charges.');
       var plans = planChoices(), hadCrm = !!(S.crm && S.crm.crm_until);
       var pick = typeof want === 'string' ? want : promoOpen() ? 'starter' : hadCrm ? 'negocio' : 'page';
       $('pay-details').innerHTML = '<fieldset class="pn-plans"><legend class="pn-vh">' + escapeHtml(t('Plan', 'Plan')) + '</legend>' + plans.map(function (x) {

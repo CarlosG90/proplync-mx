@@ -47,8 +47,8 @@
       a: ['Sí, está incluido. Tu página muestra un calendario con tus días y horarios libres. Cada solicitud llega a tu panel y tú la confirmas.',
           'Yes, it is included. Your page shows a calendar with your free days and times. Each request arrives in your panel and you confirm it.'] },
     { q: ['¿Cómo pago?', 'How do I pay?'],
-      a: ['Al final, cuando ya viste tu página. Con Mercado Pago: tarjeta, OXXO, SPEI o saldo. Se publica sola en cuanto se aprueba el pago.',
-          'At the end, once you have seen your page. With Mercado Pago: card, OXXO, SPEI or balance. It goes live by itself once the payment is approved.'] }
+      a: ['Al final, cuando ya viste tu página. Con Mercado Pago: tarjeta, SPEI o saldo. Se publica sola en cuanto se aprueba el pago.',
+          'At the end, once you have seen your page. With Mercado Pago: card, SPEI or balance. It goes live by itself once the payment is approved.'] }
   ];
 
   var css = [

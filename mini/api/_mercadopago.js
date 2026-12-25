@@ -3,8 +3,8 @@
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * Until now a customer paid by hand and an operator ran `scripts/mini.mjs activate`.
- * With Checkout Pro the customer pays on Mercado Pago's own page (card, OXXO, SPEI,
- * Mercado Pago balance; we never see card data), Mercado Pago calls our webhook
+ * With Checkout Pro the customer pays on Mercado Pago's own page (card, SPEI,
+ * Mercado Pago balance; cash is switched off; we never see card data), Mercado Pago calls our webhook
  * (mini/api/pay.js), and the page or the client list switches on by itself.
  *
  *   createCheckout   the panel's "Pagar con Mercado Pago" (mini/api/panel.js ?action=checkout)
@@ -69,6 +69,12 @@ export function siteUrl(req) {
   return host ? `https://${host}` : 'https://weblisto.app';
 }
 
+/**
+ * Cash is switched off in the checkout: "ticket" is OXXO and Paycash, "atm" is a bank deposit.
+ * What stays is electronic (card, SPEI, Mercado Pago balance), approved without anyone handing out a code.
+ */
+export const CASH_TYPES = ['ticket', 'atm'];
+
 const money = (n) => Number(n).toFixed(2);
 
 /** The Checkout Pro order for one product (Orders API body). Pure, for tests. */
@@ -83,6 +89,7 @@ export function buildOrder({ agency, product, email, site }) {
     payer: { email },
     items: [{ title: p.title, quantity: 1, unit_price: money(p.amount), external_code: `mini-${product.replace('_', '-')}` }],
     config: {
+      payment_method: { not_allowed_types: [...CASH_TYPES] },
       online: {
         success_url: `${site}/panel?mp=ok`,
         pending_url: `${site}/panel?mp=pending`,
