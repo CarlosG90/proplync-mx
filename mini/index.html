@@ -538,11 +538,6 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <div class="mn-step" data-step="done"><i></i><span data-es="Lista" data-en="Ready">Lista</span></div>
     </div>
 
-    <div class="mn-card" id="mn-closed" hidden>
-      <h2 data-es="Abrimos muy pronto" data-en="Opening very soon">Abrimos muy pronto</h2>
-      <p class="mn-hint" data-es="Estamos preparando las primeras páginas. Vuelve en unos días." data-en="We are preparing the first pages. Come back in a few days.">Estamos preparando las primeras páginas. Vuelve en unos días.</p>
-    </div>
-
     <!-- 1. Start: paste a message or upload photos -->
     <section class="mn-card" id="step-paste">
       <h2 id="mn-s1-h">Tus servicios</h2>
@@ -905,7 +900,6 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
      from its template's services, already ticked. Ads can preselect with ?tipo= so the visitor skips the choice. */
   var TYPES = MINI_TYPES.TYPES;
   var TYPE = null;        // a key of TYPES once chosen
-  var closedDoor = false; // MINI_SIGNUP off
   var svcs = [];          // [{ title_es, title_en, on }]
   var TIPO = { inmobiliaria: 'real_estate', 'bienes-raices': 'real_estate', profesional: 'professional', profesionistas: 'professional',
                oficios: 'trades', hogar: 'trades', belleza: 'beauty', bienestar: 'beauty', comercio: 'commerce', comercios: 'commerce', pymes: 'commerce', negocio: 'commerce', servicios: 'general', otro: 'general' };
@@ -959,7 +953,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   var TYPE_IC = { real_estate: 'home', professional: 'briefcase', trades: 'wrench', beauty: 'scissors', commerce: 'bag', general: 'camera' };   // general: the example is a photographer
   function renderTypes() {
     $('mn-types').innerHTML = MINI_TYPES.KEYS.map(function (k) {
-      return '<label><input type="radio" name="mn-type" value="' + k + '"' + (TYPE === k ? ' checked' : '') + (closedDoor ? ' disabled' : '') + '><span><svg aria-hidden="true"><use href="#i-' + (k === 'general' ? 'plus' : TYPE_IC[k]) + '"/></svg>' + escapeHtml(pair(TYPES[k].label)) + '</span></label>';
+      return '<label><input type="radio" name="mn-type" value="' + k + '"' + (TYPE === k ? ' checked' : '') + '><span><svg aria-hidden="true"><use href="#i-' + (k === 'general' ? 'plus' : TYPE_IC[k]) + '"/></svg>' + escapeHtml(pair(TYPES[k].label)) + '</span></label>';
     }).join('');
   }
   function renderSvcs() {
@@ -993,7 +987,6 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   /* Every "Crear mi página" on the page (hero, price, footer, phone bar, chat) comes through here. */
   var builtType = null, prefilled = '';
   function startBuild() {
-    if (closedDoor) { $('app').hidden = false; $('app').scrollIntoView({ block: 'start' }); return; }
     if (!TYPE) {
       msg($('mn-start-msg'), t('Elige a qué te dedicas para empezar.', 'Pick what you do to start.'));
       $('inicio').scrollIntoView({ block: 'start' });
@@ -1055,16 +1048,6 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   });
   $('mn-svc-new').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addSvc(); } });
   function chosenSvcs() { return svcs.filter(function (x) { return x.on; }); }
-
-  /* The door can be closed with one setting (MINI_SIGNUP); say so up front instead of after the work. */
-  fetch('/api/signup?action=status').then(function (r) { return r.json(); }).then(function (d) {
-    if (d && d.open) return;
-    $('mn-closed').hidden = false;
-    $('mn-read').disabled = true;
-    $('mn-photo-files').disabled = true;
-    closedDoor = true; renderTypes();
-    $('app').hidden = false; $('step-paste').hidden = true;
-  }).catch(function () { /* unknown: let them try; the publish answer will say */ });
 
   var SAMPLE = 'Buen día, les comparto mi inventario:\n🏡 Casa en Jardines del Moral, 3 rec, 2.5 baños, 180 m² de construcción, cochera para 2. $3,450,000\n🏢 Departamento en el Centro, 2 rec, 1 baño, 95 m², amueblado. Renta $12,500 al mes\n✨ Departamento con balcón en Col. Del Valle, 2 rec, 2 baños, 110 m², alberca y gym. 2.15 mdp';
   $('mn-sample').addEventListener('click', function () { $('mn-text').value = SAMPLE; $('mn-text').focus(); });
@@ -1496,7 +1479,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   /* ---------- 4. save the page, then its photos ---------- */
   var ERRORS = {
     already_has_agency: ['Este correo ya tiene una página. Entra a tu panel para editarla.', 'This email already has a page. Open your dashboard to edit it.'],
-    mini_closed: ['Abrimos muy pronto. Vuelve en unos días.', 'Opening very soon. Come back in a few days.'],
+    mini_closed: ['El registro está en pausa. Vuelve a intentarlo más tarde.', 'Sign-up is paused. Please try again later.'],
     sign_in_required: ['Tu sesión venció. Confirma tu correo de nuevo.', 'Your session expired. Confirm your email again.'],
     rate_limited: ['Demasiados intentos. Espera un momento.', 'Too many attempts. Wait a moment.'],
     invalid_whatsapp_number: ['Revisa tu WhatsApp.', 'Check your WhatsApp.'],
