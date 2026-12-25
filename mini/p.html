@@ -24,12 +24,22 @@ __META__
   goes through escapeHtml, links through safeUrl and backgrounds through cssUrl.
 -->
 <style>
-  /* THEMES (agencies.look, supabase/026): three palettes in PropLync's family. Navy is the default; every dark
-     surface reads --ink / --mp-ink-rgb, so a theme is just these two values (the gold and cream stay). */
-  :root{--mp-ink-rgb:10,22,40}
+  /* THEMES (agencies.look, supabase/026). Navy is the default. --ink / --mp-ink-rgb are the dark colour (text, chips,
+     buttons). The "stage" surfaces (bar, hero, booking header, signature, footer) paint with --mp-stage and draw their
+     hairlines with --mp-line-rgb: the same as ink on the three dark themes, light on white and rose. */
+  :root{--mp-ink-rgb:10,22,40;--mp-stage:var(--ink);--mp-stage-rgb:var(--mp-ink-rgb);--mp-line-rgb:240,237,232}
   :root[data-mpt=forest]{--ink:#0d2b2a;--ink-2:#143a38;--mp-ink-rgb:13,43,42}
   :root[data-mpt=graphite]{--ink:#17171c;--ink-2:#222229;--mp-ink-rgb:23,23,28}
+  :root[data-mpt=white]{--ink:#1f2430;--ink-2:#2c3240;--mp-ink-rgb:31,36,48;--mp-stage:#ffffff;--mp-stage-rgb:255,255,255;--mp-line-rgb:31,36,48}
+  :root[data-mpt=rose]{--ink:#3b2430;--ink-2:#503342;--mp-ink-rgb:59,36,48;--mp-stage:#fbe6ec;--mp-stage-rgb:251,230,236;--mp-line-rgb:59,36,48;--paper:#fdf6f7}
+  :root:is([data-mpt=white],[data-mpt=rose]) :is(.mp-bar,.mp-hero,.mp-bk-h,.mp-sign,.mp-foot-site){--on-ink:var(--ink);--on-ink-dim:rgba(var(--mp-ink-rgb),.74);--on-ink-faint:rgba(var(--mp-ink-rgb),.62)}
+  :root:is([data-mpt=white],[data-mpt=rose]) .mp-bar{border-bottom-color:rgba(var(--mp-ink-rgb),.1)}
+  :root:is([data-mpt=white],[data-mpt=rose]) .mp-lang{border-color:rgba(var(--mp-ink-rgb),.18)}
+  :root:is([data-mpt=white],[data-mpt=rose]) .mp-qr{border:1px solid rgba(var(--mp-ink-rgb),.14)}
+  :root[data-mpt=white] .mp-row{background:#f6f3ee}
+  :root[data-mpt=rose] .mp-row{background:#fff}
   :root{--mp-accent:var(--gold);--mp-accent-ink:var(--ink);--mp-accent-hi:var(--mp-accent)}
+  :root:is([data-mpt=white],[data-mpt=rose]){--mp-accent-ink:#1f2430;--mp-accent-hi:#74592a}
   /* --mp-accent-hi: the accent as text on navy. A dark brand colour is lifted toward cream so it stays readable there. */
   body{background:var(--paper);color:var(--ink);font-family:var(--body);margin:0}
   /* the footer sits at the bottom even on a short page (paused, not found) */
@@ -39,7 +49,7 @@ __META__
   .mp-wrap{max-width:1080px;margin:0 auto;padding:0 var(--gutter)}
 
   /* top bar: the agent's mark, not ours */
-  .mp-bar{position:sticky;top:0;z-index:20;background:rgba(var(--mp-ink-rgb),.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+  .mp-bar{position:sticky;top:0;z-index:20;background:rgba(var(--mp-stage-rgb),.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
   .mp-bar .mp-wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
   .mp-brand{display:flex;align-items:center;gap:10px;min-width:0;color:var(--on-ink);text-decoration:none}
   .mp-mark{width:32px;height:32px;border-radius:9px;flex:none;background:var(--mp-accent) center/cover no-repeat;color:var(--mp-accent-ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1rem}
@@ -50,13 +60,13 @@ __META__
 
   /* hero: the agent's card, in the landing's language (navy, a glow in the agent's colour, a faint grid,
      Fraunces with one italic word). The glow and accents follow --mp-accent, so a branded page stays theirs. */
-  .mp-hero{background:var(--ink) center/cover no-repeat;color:var(--on-ink);position:relative;overflow:hidden}
+  .mp-hero{background:var(--mp-stage) center/cover no-repeat;color:var(--on-ink);position:relative;overflow:hidden}
   .mp-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:
     radial-gradient(50% 60% at 88% 12%,color-mix(in srgb,var(--mp-accent) 26%,transparent),transparent 70%),
     radial-gradient(40% 45% at 6% 100%,rgba(45,138,133,.2),transparent 70%)}
-  .mp-hero:not(.has-cover)::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(240,237,232,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(240,237,232,.035) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(75% 70% at 75% 30%,#000,transparent);mask-image:radial-gradient(75% 70% at 75% 30%,#000,transparent)}
+  .mp-hero:not(.has-cover)::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(var(--mp-line-rgb),.035) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--mp-line-rgb),.035) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(75% 70% at 75% 30%,#000,transparent);mask-image:radial-gradient(75% 70% at 75% 30%,#000,transparent)}
   .mp-hero .mp-wrap{position:relative;z-index:1;padding-top:44px;padding-bottom:40px}
-  .mp-logo{width:68px;height:68px;border-radius:18px;background:var(--mp-accent) center/cover no-repeat;color:var(--mp-accent-ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.9rem;box-shadow:0 14px 36px -10px rgba(0,0,0,.55),0 0 0 1px rgba(240,237,232,.14)}
+  .mp-logo{width:68px;height:68px;border-radius:18px;background:var(--mp-accent) center/cover no-repeat;color:var(--mp-accent-ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.9rem;box-shadow:0 14px 36px -10px rgba(0,0,0,.55),0 0 0 1px rgba(var(--mp-line-rgb),.14)}
   .mp-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mp-accent-hi);margin:24px 0 0;display:flex;align-items:center;gap:12px}
   .mp-eyebrow::before{content:"";width:28px;height:1px;background:currentColor;flex:none}
   .mp-name{font-family:var(--display);font-weight:300;font-size:clamp(2.4rem,10.5vw,4.2rem);line-height:1.02;margin:14px 0 0;letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -67,11 +77,11 @@ __META__
   .mp-btn:active{transform:scale(.98)}
   .mp-btn svg{width:17px;height:17px;flex:none}
   .mp-btn-main{background:var(--mp-accent);color:var(--mp-accent-ink);box-shadow:0 10px 26px -12px color-mix(in srgb,var(--mp-accent) 80%,transparent)}
-  .mp-btn-ghost{background:rgba(240,237,232,.06);border-color:rgba(240,237,232,.18);color:var(--on-ink)}
-  .mp-btn-ghost:hover{background:rgba(240,237,232,.12)}
+  .mp-btn-ghost{background:rgba(var(--mp-line-rgb),.06);border-color:rgba(var(--mp-line-rgb),.18);color:var(--on-ink)}
+  .mp-btn-ghost:hover{background:rgba(var(--mp-line-rgb),.12)}
   .mp-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding:0;list-style:none}
-  .mp-tags li{font-size:.76rem;color:var(--on-ink-dim);border:1px solid rgba(240,237,232,.16);border-radius:999px;padding:5px 12px}
-  .mp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px;padding-top:22px;border-top:1px solid rgba(240,237,232,.1);max-width:520px}
+  .mp-tags li{font-size:.76rem;color:var(--on-ink-dim);border:1px solid rgba(var(--mp-line-rgb),.16);border-radius:999px;padding:5px 12px}
+  .mp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px;padding-top:22px;border-top:1px solid rgba(var(--mp-line-rgb),.1);max-width:520px}
   .mp-stats b{display:block;font-family:var(--display);font-weight:300;font-size:clamp(1.7rem,7vw,2.3rem);line-height:1;color:var(--mp-accent-hi)}
   .mp-stats span{display:block;font-size:.74rem;color:var(--on-ink-dim);margin-top:6px;line-height:1.35}
   @media (min-width:900px){.mp-hero .mp-wrap{padding-top:72px;padding-bottom:64px}}
@@ -87,12 +97,12 @@ __META__
      bottom line. Now it keeps its own shape (capped for very tall ones, the blurred fill around it) and the
      logo sits below it. */
   .mp-cover{position:relative;margin:0 auto;max-width:560px}
-  .mp-cover .mp-fit{background:var(--ink)}
+  .mp-cover .mp-fit{background:var(--mp-stage)}
   .mp-cover .mp-fit img{width:100%;height:auto;max-height:min(110vw,560px)}
   @media (min-width:600px){.mp-cover .mp-fit{border-radius:0 0 22px 22px}}
   .mp-card-hero.no-cover .mp-wrap{padding-top:44px}
   .mp-card-hero .mp-logo{width:96px;height:96px;border-radius:50%;margin:22px auto 0;position:relative;font-size:2.4rem;
-    box-shadow:0 0 0 3px var(--ink),0 0 0 4.5px color-mix(in srgb,var(--mp-accent) 85%,#fff),0 18px 40px -12px rgba(0,0,0,.6)}
+    box-shadow:0 0 0 3px var(--mp-stage),0 0 0 4.5px color-mix(in srgb,var(--mp-accent) 85%,#fff),0 18px 40px -12px rgba(0,0,0,.6)}
   .mp-card-hero.no-cover .mp-logo{margin-top:0}
   .mp-card-hero .mp-name{font-size:clamp(2rem,8.4vw,3rem);margin-top:18px}
   .mp-prof{font:600 .7rem var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--on-ink-dim);margin-top:10px}
@@ -123,12 +133,12 @@ __META__
   .mp-acc-panel{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility 0s linear .3s}
   .mp-acc.open .mp-acc-panel{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s ease,visibility 0s}
   .mp-acc-in{min-height:0;overflow:hidden}
-  .mp-acc-list{margin-top:8px;border:1px solid rgba(240,237,232,.14);border-radius:16px;background:rgba(240,237,232,.045);
+  .mp-acc-list{margin-top:8px;border:1px solid rgba(var(--mp-line-rgb),.14);border-radius:16px;background:rgba(var(--mp-line-rgb),.045);
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
   .mp-sv{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px}
-  .mp-sv + .mp-sv{border-top:1px solid rgba(240,237,232,.09)}
+  .mp-sv + .mp-sv{border-top:1px solid rgba(var(--mp-line-rgb),.09)}
   .mp-sv-main{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:13px 10px;cursor:pointer;border-radius:12px}
-  .mp-sv-main:hover{background:rgba(240,237,232,.05)}
+  .mp-sv-main:hover{background:rgba(var(--mp-line-rgb),.05)}
   .mp-sv-main::before,.mp-sv-txt::before{content:"";flex:none;width:6px;height:6px;margin-top:.55em;background:var(--mp-accent);transform:rotate(45deg);opacity:.9}
   .mp-sv-txt{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:13px 10px}
   .mp-sv-t{display:block;font:500 .95rem var(--body);line-height:1.35;color:var(--on-ink)}
@@ -155,7 +165,7 @@ __META__
   .mp-bk-hint{color:var(--on-sand);font-size:.95rem;margin:18px 0 0}
   @media (min-width:760px){.mp-bk-cols{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
   .mp-bk{padding:20px 18px 8px}
-  .mp-bk-h{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--on-ink);margin:-20px -18px 16px;padding:18px}
+  .mp-bk-h{display:flex;align-items:center;gap:12px;background:var(--mp-stage);color:var(--on-ink);margin:-20px -18px 16px;padding:18px}
   .mp-bk-h .mp-mark{width:40px;height:40px;border-radius:50%}
   .mp-bk-h b{display:block;font-family:var(--display);font-weight:400;font-size:1.15rem}
   .mp-bk-h small{font-family:var(--display);font-style:italic;color:var(--mp-accent-hi);font-size:.85rem}
@@ -183,7 +193,7 @@ __META__
   .mp-bk-ok b{display:block;font-family:var(--display);font-weight:400;font-size:1.4rem;margin:8px 0}
 
   /* closing card: QR, signature, "Quiero una página así" */
-  .mp-sign{background:var(--ink);color:var(--on-ink);text-align:center;padding:40px 0 34px}
+  .mp-sign{background:var(--mp-stage);color:var(--on-ink);text-align:center;padding:40px 0 34px}
   .mp-sign .mp-wrap{max-width:560px}
   .mp-qr{display:inline-block;background:#fff;border-radius:18px;padding:12px;box-shadow:0 14px 34px -16px rgba(0,0,0,.7)}
   .mp-qr img{display:block;width:132px;height:132px;image-rendering:pixelated}
@@ -327,7 +337,7 @@ __META__
   .mp-off p{color:var(--on-ink-dim);margin:14px auto 0;max-width:40ch;line-height:1.65}
 
   /* our footprint: one quiet line on a navy band that closes the page */
-  .mp-foot-site{background:var(--ink);color:var(--on-ink-faint);padding:26px 0 calc(30px + env(safe-area-inset-bottom));font-size:.78rem;margin:0}
+  .mp-foot-site{background:var(--mp-stage);color:var(--on-ink-faint);padding:26px 0 calc(30px + env(safe-area-inset-bottom));font-size:.78rem;margin:0}
   .mp-foot-site .mp-wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
   .mp-foot-mail{color:var(--on-ink-dim);text-decoration:underline;text-underline-offset:3px;word-break:break-all}
   .mp-made{display:inline-flex;align-items:center;gap:8px;color:var(--on-ink-dim);text-decoration:none;font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase}
@@ -345,6 +355,13 @@ __META__
   .mp-publish .mp-btn{flex:none;background:var(--ink);color:var(--on-ink);box-shadow:none}
   body.is-preview .mp-foot-site{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
   @media (max-width:420px){.mp-publish p{font-size:.74rem}.mp-publish p b{font-size:.84rem}.mp-publish .mp-btn{padding:0 14px;font-size:.84rem}}
+
+  /* "Seguir editando": only for the owner who came from the panel (see editBack). Left side: the chat button is right. */
+  .mp-editback{position:fixed;left:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:18;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:#1f2430;color:#fff;font:600 .88rem var(--body);box-shadow:0 10px 26px -10px rgba(0,0,0,.55);cursor:pointer}
+  body.has-float .mp-editback,body.has-chat .mp-editback{bottom:calc(78px + env(safe-area-inset-bottom))}
+  body.is-preview .mp-editback{bottom:calc(104px + env(safe-area-inset-bottom))}
+  body.has-editback.has-editback .mp-foot-site{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  body.is-preview.has-editback.has-editback .mp-foot-site{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
 
   /* sticky contact on phones, once the hero button has scrolled away */
   .mp-float{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;display:none}
@@ -483,13 +500,16 @@ __META__
     var th = agency.look && agency.look.theme;
     if (th && th !== 'navy') document.documentElement.setAttribute('data-mpt', th); else document.documentElement.removeAttribute('data-mpt');
   }
+  function lightTheme() { var th = agency.look && agency.look.theme; return th === 'white' || th === 'rose'; }
   function brand() {
     var L = agency.primary_color ? lum(agency.primary_color) : null;
     if (L === null) return;
     var s = document.documentElement.style;
     s.setProperty('--mp-accent', agency.primary_color);
     s.setProperty('--mp-accent-ink', ratio(L, lum(INK_DARK)) >= ratio(L, lum(INK_LIGHT)) ? INK_DARK : INK_LIGHT);
-    if (ratio(L, lum(INK_DARK)) < 4.5) s.setProperty('--mp-accent-hi', 'color-mix(in srgb, ' + agency.primary_color + ' 45%, ' + INK_LIGHT + ')');
+    // As text: lifted toward cream on a dark stage, darkened on a light one.
+    if (lightTheme()) s.setProperty('--mp-accent-hi', ratio(L, 1) >= 4.5 ? agency.primary_color : 'color-mix(in srgb, ' + agency.primary_color + ' ' + (L > 0.6 ? 35 : 50) + '%, #1f2430)');
+    else if (ratio(L, lum(INK_DARK)) < 4.5) s.setProperty('--mp-accent-hi', 'color-mix(in srgb, ' + agency.primary_color + ' 45%, ' + INK_LIGHT + ')');
   }
 
   /* The last word in italics and the accent colour, the landing headline's signature. One word stays plain. */
@@ -1192,9 +1212,30 @@ __META__
       .catch(function (code) { if (code === 401) viaPanel(); else showPrivate(); });
   }
 
+  /* "Seguir editando": the panel opens the page in the same tab (?editar=1, or the preview). The session check keeps
+     the button away from visitors if the owner forwards that address; it grants nothing, it only goes back. */
+  function editBack() {
+    var q = new URLSearchParams(location.search);
+    var fromPanel = q.has('editar') || q.has('vista');
+    var b = document.getElementById('mp-editback');
+    if (!fromPanel || !storedSession()) return;
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'mp-editback'; b.className = 'mp-editback';
+      b.onclick = function () {
+        var ref = ''; try { var u = new URL(document.referrer); if (u.origin === location.origin) ref = u.pathname; } catch (e) {}
+        if (ref === '/panel' && history.length > 1) history.back(); else location.href = '/panel';
+      };
+      document.body.appendChild(b);
+      document.body.classList.add('has-editback');
+    }
+    b.textContent = '✏️ ' + t('Seguir editando', 'Keep editing');
+  }
+
   if (data.state === 'preview_private') loadPreview(agency.slug || location.pathname.slice(1));
   else start(data);
+  editBack();
   document.addEventListener('langchange', function () {
+    editBack();
     var openId = sheet.open && new URLSearchParams(location.search).get('p');
     render();
     if (openId) openSheet(openId);

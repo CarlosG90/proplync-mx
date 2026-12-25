@@ -42,7 +42,7 @@
   .pn-lang button.on{background:var(--gold);color:var(--ink)}
   .pn-out{background:none;border:1px solid rgba(255,255,255,.16);color:var(--on-ink-dim);border-radius:999px;padding:7px 12px;font:500 .74rem var(--body);cursor:pointer}
 
-  main{padding:22px 0 64px}
+  main{padding:22px 0 96px}
   .pn-card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
   .pn-card h1,.pn-card h2{font-family:var(--display);font-weight:400;margin:0;line-height:1.2}
   .pn-card h1{font-size:1.6rem}
@@ -92,9 +92,9 @@
   .pn-ord button[disabled]{opacity:.25;cursor:default}
   /* tabs: Mi página · Clientes · WhatsApp */
   .pn-off-tab{display:none !important}
-  .pn-themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .pn-themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
   .pn-themes button{border:2px solid var(--line);background:var(--white);border-radius:14px;padding:10px 8px;cursor:pointer;font:600 .78rem var(--body);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px}
-  .pn-themes button i{display:block;width:100%;height:34px;border-radius:9px;box-shadow:inset 0 -10px 0 rgba(201,169,110,.9)}
+  .pn-themes button i{display:block;width:100%;height:34px;border-radius:9px;box-shadow:inset 0 -10px 0 rgba(201,169,110,.9),inset 0 0 0 1px rgba(10,22,40,.14)}
   .pn-themes button[aria-checked=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,169,110,.25)}
   .pn-flash{animation:pnflash 1.6s ease}
   @keyframes pnflash{0%,60%{box-shadow:0 0 0 3px rgba(201,169,110,.85)}100%{box-shadow:0 0 0 3px rgba(201,169,110,0)}}
@@ -155,8 +155,14 @@
   .pn-count{font-family:var(--mono);font-size:.7rem;color:var(--on-sand-light)}
 
   /* forms */
-  .pn-form{display:grid;gap:12px;margin-top:14px}
-  .pn-grid2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+  /* minmax(0,1fr) and min-width:0: a grid column otherwise grows to its widest content (the business-type menu made
+     the card form 771px wide), and on an iPhone the whole panel could be dragged sideways. */
+  .pn-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+  .pn-grid2{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pn-form label,.pn-grid2 label{grid-template-columns:minmax(0,1fr);min-width:0}
+  .pn-form select{max-width:100%;min-width:0;text-overflow:ellipsis}
+  .pn-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;box-shadow:0 12px 28px -10px rgba(10,22,40,.6)}
+  .pn-fab[hidden]{display:none}
   .pn-form label{display:grid;gap:5px;font-size:.78rem;font-weight:600;color:var(--on-sand)}
   .pn-form label small{font-weight:400;color:var(--on-sand-light)}
   .pn-in{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:400 .95rem var(--body);background:var(--white);color:var(--ink);min-height:44px}
@@ -288,7 +294,7 @@
         <div class="pn-eyebrow"><span data-es="Tu link" data-en="Your link">Tu link</span></div>
         <div class="pn-link"><code id="pn-url"></code></div>
         <div class="pn-row">
-          <a class="pn-btn pn-ink" id="pn-view" target="_blank" rel="noopener"><svg><use href="#i-eye"/></svg><span data-es="Ver mi página" data-en="View my page">Ver mi página</span></a>
+          <a class="pn-btn pn-ink" id="pn-view"><svg><use href="#i-eye"/></svg><span data-es="Ver mi página" data-en="View my page">Ver mi página</span></a>
           <button class="pn-btn pn-line" id="pn-copy" type="button" data-es="Copiar link" data-en="Copy link">Copiar link</button>
           <a class="pn-btn pn-line" id="pn-wa-share" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg><span data-es="Compartir" data-en="Share">Compartir</span></a>
           <button class="pn-btn pn-line" id="pn-qr-dl" type="button" data-es="Descargar QR para imprimir" data-en="Download QR to print">Descargar QR para imprimir</button>
@@ -509,7 +515,7 @@
             <div class="pn-themes" id="lk-themes" role="radiogroup" aria-label="Tema"></div></div>
           <div><span style="font-weight:600;font-size:.86rem" data-es="Qué mostrar" data-en="What to show">Qué mostrar</span>
             <div style="display:grid;gap:8px;margin-top:8px" id="lk-sections"></div></div>
-          <button class="pn-btn pn-gold" type="button" id="lk-save" data-es="Guardar estilo" data-en="Save style">Guardar estilo</button>
+          <small style="color:var(--on-sand)" data-es="Se guarda al tocarlo." data-en="It saves as you tap it.">Se guarda al tocarlo.</small>
           <div class="pn-msg" id="lk-msg" aria-live="polite"></div>
         </div>
       </section>
@@ -518,6 +524,7 @@
     </div>
   </div>
 </main>
+<button class="pn-btn pn-ink pn-fab" type="button" id="pn-fab" hidden><svg><use href="#i-eye"/></svg><span data-es="Ver mi página" data-en="View my page">Ver mi página</span></button>
 
 <!-- property editor -->
 <dialog class="pn-sheet" id="ed" aria-labelledby="ed-title">
@@ -883,8 +890,13 @@
   /* Before it is paid the public link shows "not available". /:slug?vista=1 shows the finished page, but only to
      this browser's signed-in owner: the page loads its content with this session (api/panel.js ?action=preview),
      so the address is useless to anyone it is forwarded to. */
+  /* The page opens in this tab, so "Seguir editando" there is a plain step back. v= skips the CDN's copy. */
   function openPreview() {
-    location.href = pageUrl() + (miniState().state === 'active' ? '' : '?vista=1');
+    if (S.cardDirty && !window.confirm(t('Tienes cambios sin guardar en tu tarjeta. ¿Ver tu página sin guardarlos?', 'You have unsaved changes in your card. View your page without saving them?'))) {
+      setTab('pagina'); $('c-save').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    location.href = pageUrl() + (miniState().state === 'active' ? '?editar=1&v=' + Date.now() : '?vista=1');
   }
 
   function renderAll() { renderStatus(); renderLink(); renderSetup(); renderServices(); renderAssets(); renderBot(); renderCrm(); renderAgenda(); renderLook(); renderList(); fillCard(); setTab(S.tab); }
@@ -961,9 +973,14 @@
     if (e.target.closest('[data-pay]')) openPay();
     else if (e.target.closest('[data-preview]')) openPreview();
   });
-  $('pn-view').addEventListener('click', function (e) {
-    if (miniState().state !== 'active') { e.preventDefault(); openPreview(); }
-  });
+  $('pn-view').addEventListener('click', function (e) { e.preventDefault(); openPreview(); });
+  $('pn-fab').onclick = openPreview;
+  /* The floating copy shows whenever the button at the top is out of sight (scrolled past, or another tab). */
+  (function () {
+    var fab = $('pn-fab');
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (es) { fab.hidden = es[es.length - 1].isIntersecting || $('pn-app').hidden; }).observe($('pn-view'));
+  })();
 
   /* ---------- photos: shrink in the browser, upload under the agency's folder ---------- */
   function shrink(file) {
@@ -1551,7 +1568,8 @@
   }
 
   /* ---------- the page's look: a palette and what to show (mini/api/_look.js, agencies.look) ---------- */
-  var THEME_LBL = { navy: ['Azul marino', 'Navy', '#0a1628'], forest: ['Verde bosque', 'Forest', '#0d2b2a'], graphite: ['Grafito', 'Graphite', '#17171c'] };
+  var THEME_LBL = { navy: ['Azul marino', 'Navy', '#0a1628'], forest: ['Verde bosque', 'Forest', '#0d2b2a'], graphite: ['Grafito', 'Graphite', '#17171c'],
+    white: ['Blanco', 'White', '#ffffff'], rose: ['Rosa pastel', 'Pastel pink', '#fbe6ec'] };
   var SEC_LBL = { menu: ['Menú desplegable de servicios', 'Services drop-down'], cards: ['Tarjetas de servicios con fotos', 'Service cards with photos'],
     material: ['Material e información', 'Material and information'], qr: ['Código QR al final', 'QR code at the end'] };
   function renderLook() {
@@ -1562,16 +1580,31 @@
       return '<label class="pn-check"><input type="checkbox" data-lk-sec="' + k + '"' + (S.look.hide.indexOf(k) === -1 ? ' checked' : '') + '><span>' + escapeHtml(pair(SEC_LBL[k])) + '</span></label>';
     }).join('');
   }
-  $('lk-themes').addEventListener('click', function (e) { var b = e.target.closest('[data-lk-theme]'); if (b) { S.look.theme = b.getAttribute('data-lk-theme'); renderLook(); } });
-  $('lk-save').onclick = async function () {
+  /* A tap saves. With a separate button, owners picked a colour, pressed "Guardar tarjeta" above and nothing changed.
+     Saves run one after another so the last tap wins; a failed one goes back to what the server has. */
+  var lookQueue = Promise.resolve(), lookSaved = null;
+  function saveLook() {
+    var want = { theme: S.look.theme, hide: S.look.hide.slice() };
+    msg($('lk-msg'), t('Guardando…', 'Saving…'));
+    lookQueue = lookQueue.then(async function () {
+      var r = await api('/api/panel?resource=look', jsonOpts('PUT', want));
+      var latest = S.look.theme === want.theme && S.look.hide.join() === want.hide.join();
+      if (r.ok) { lookSaved = r.data.look; if (latest) msg($('lk-msg'), t('Guardado. Míralo en «Ver mi página».', 'Saved. See it in “View my page”.'), 'ok'); return; }
+      if (latest) { S.look = { theme: lookSaved.theme, hide: lookSaved.hide.slice() }; renderLook(); msg($('lk-msg'), errText(r.data.error), 'err'); }
+    }).catch(function () { msg($('lk-msg'), t('No se pudo guardar. Intenta de nuevo.', 'Could not save. Try again.'), 'err'); });
+  }
+  function changeLook(next) {
+    if (!lookSaved) lookSaved = { theme: S.look.theme, hide: S.look.hide.slice() };
+    S.look = next; renderLook(); saveLook();
+  }
+  $('lk-themes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lk-theme]');
+    if (b && b.getAttribute('data-lk-theme') !== S.look.theme) changeLook({ theme: b.getAttribute('data-lk-theme'), hide: S.look.hide.slice() });
+  });
+  $('lk-sections').addEventListener('change', function () {
     var hide = Array.from(document.querySelectorAll('[data-lk-sec]')).filter(function (c) { return !c.checked; }).map(function (c) { return c.getAttribute('data-lk-sec'); });
-    this.disabled = true;
-    var r = await api('/api/panel?resource=look', jsonOpts('PUT', { theme: S.look.theme, hide: hide }));
-    this.disabled = false;
-    if (!r.ok) { msg($('lk-msg'), errText(r.data.error), 'err'); return; }
-    S.look = r.data.look; renderLook();
-    msg($('lk-msg'), t('Guardado. Míralo en «Ver mi página».', 'Saved. See it in “View my page”.'), 'ok');
-  };
+    changeLook({ theme: S.look.theme, hide: hide });
+  });
 
   /* ---------- AI helpers (mini/api/_ai.js): drafts the owner reviews, never saved by themselves ---------- */
   async function aiWrite(payload, btn, outMsg) {
@@ -2018,7 +2051,8 @@
     el.innerHTML = u ? '' : '<svg><use href="#i-cam"/></svg>';
   }
   $('c-color').oninput = function () { S.color = this.value; };
-  $('c-color-reset').onclick = function () { S.color = null; $('c-color').value = GOLD; };
+  $('c-color-reset').onclick = function () { S.color = null; $('c-color').value = GOLD; S.cardDirty = true; };
+  ['input', 'change'].forEach(function (ev) { $('pn-card-form').addEventListener(ev, function (e) { if (e.target.type !== 'file') S.cardDirty = true; }); });
   function picker(inputId, prevId, field, prefix) {
     $(inputId).onchange = async function () {
       var f = this.files[0];
@@ -2051,7 +2085,7 @@
     var r = await api('/api/panel?resource=agency', jsonOpts('PATCH', body));
     this.disabled = false;
     if (!r.ok) { msg($('c-msg'), errText(r.data.error), 'err'); return; }
-    S.agency = r.data.agency;
+    S.agency = r.data.agency; S.cardDirty = false;
     renderLink(); renderSetup(); renderServices(); renderList();
     msg($('c-msg'), t('Tarjeta guardada.', 'Card saved.'), 'ok');
   };
