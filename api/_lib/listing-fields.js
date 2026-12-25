@@ -4,7 +4,7 @@
  * WHY THIS EXISTS
  * Every field an agency saves is rendered later on buyer-facing pages, so one
  * set of rules decides what may be stored. The dashboard (api/my-listings.js),
- * the /mini signup (api/onboard.js) and the separate PropLync Mini project
+ * the /mini signup (api/onboard.js) and the separate WebListo project
  * (mini/api) all validate through here.
  *
  * WHY NOT LEAVE IT IN my-listings.js
@@ -16,7 +16,7 @@
 
 // phone..bio are the agent's card on /agencia/:slug (migration 018): call,
 // email, location, services and a line about them. business_type (migration 019)
-// picks the Mini page's template.
+// picks the WebListo page's template.
 export const AGENCY_WRITABLE_FIELDS = ['name', 'logo_url', 'cover_url', 'primary_color', 'whatsapp_number',
   'phone', 'public_email', 'address', 'maps_url', 'services', 'bio', 'business_type',
   'profession', 'instagram', 'facebook', 'tiktok', 'website'];
@@ -67,7 +67,7 @@ function checkImageUrl(key, value) {
   return value.trim();
 }
 
-/** The /mini signup and the Mini project save listings under exactly these rules. */
+/** The /mini signup and the WebListo project save listings under exactly these rules. */
 export function validateListingFields(fields) {
   const out = { ...fields };
   for (const key of Object.keys(TEXT_LIMITS)) {

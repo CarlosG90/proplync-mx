@@ -8,7 +8,7 @@
  * property (/:slug?p=<public_id>) previews that property.
  *
  * WHAT IS PUBLIC
- * Only a paid Mini page (plans.js pageActive) shows its published properties and
+ * Only a paid WebListo page (plans.js pageActive) shows its published properties and
  * contact buttons. An unpaid or lapsed page answers with the agent's name and a
  * "not available" note, never cached, so activation shows at once. Agencies on
  * PropLync plans are sent to their PropLync page.

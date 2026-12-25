@@ -1,4 +1,4 @@
-/* PropLync Mini · the client CRM ("Clientes", supabase/022): steps per service, job rules, totals, the
+/* WebListo · the client CRM ("Clientes", supabase/022): steps per service, job rules, totals, the
    monthly add-on gate, and WhatsApp inquiries becoming leads. Database faked, no network. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

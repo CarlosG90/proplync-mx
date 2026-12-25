@@ -1,4 +1,4 @@
--- Proplync.mx · 026 · Mini: the page's look (theme + which sections show)
+-- Proplync.mx · 026 · WebListo: the page's look (theme + which sections show)
 -- -----------------------------------------------------------------------------
 -- WHY THIS EXISTS
 -- Owners want their page to feel theirs without a designer: one of three palettes inside PropLync's navy/gold

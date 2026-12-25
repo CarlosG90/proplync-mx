@@ -1,4 +1,4 @@
-/* PropLync Mini · "Agendar cita" (supabase/024): settings, Mexico's time zones, free times, the client's
+/* WebListo · "Agendar cita" (supabase/024): settings, Mexico's time zones, free times, the client's
    request, and the public endpoint (no double booking, CRM lead). Database faked, no network. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

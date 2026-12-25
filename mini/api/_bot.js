@@ -2,7 +2,7 @@
  * WebListo · the owner's WhatsApp assistant: training, knowledge and one reply
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * A Mini customer's clients write on WhatsApp at any hour. This writes the reply
+ * A WebListo customer's clients write on WhatsApp at any hour. This writes the reply
  * the owner would give, from what the owner taught it (mini_bot, supabase/021)
  * plus what is already on their page (services, material, properties). Used by
  * the panel's test chat (mini/api/panel.js ?action=bot-test) and by the WhatsApp
@@ -19,7 +19,7 @@
  *
  * WHY GROQ
  * The free option (owner's decision 2026-11-28): Groq's free tier, already set
- * up on Mini. When Groq is busy (429) the caller sends nothing and the owner
+ * up on WebListo. When Groq is busy (429) the caller sends nothing and the owner
  * answers by hand; a busy bot must not burn free WhatsApp replies on apologies.
  * -----------------------------------------------------------------------------
  */

@@ -43,6 +43,6 @@ if (args.flags.has('by-source')) {
   console.log('\n  Last 30 days, distinct visitors (browser-tab sessions)');
   print('Buyers', buildFunnel(data, BUYER_STAGES));
   print('Agents', buildFunnel(data, AGENT_STAGES));
-  print('PropLync Mini', buildFunnel(data, MINI_STAGES));
+  print('WebListo', buildFunnel(data, MINI_STAGES));
 }
 console.log('');

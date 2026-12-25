@@ -51,7 +51,7 @@ Agencies (SaaS)
   api     my-listings.js, generate.js, leads.js, onboard.js, extract.js, instagram-publish.js
   lib     auth.js, plans.js, agency.js, ratelimit.js, redis.js, runway.js, reel.js
 
-PropLync Mini (self-serve "all your properties in one link"; its OWN Vercel project, Root Directory mini/; mini/README.md)
+WebListo (self-serve "all your properties in one link"; its OWN Vercel project, Root Directory mini/; mini/README.md)
   pages   mini/index.html (landing + paste → preview → email code → saved unpaid), mini/panel.html (account: status,
           pay/renew, link+QR, services, properties, card), mini/p.html (public page /:slug, rendered by mini/api/page.js), legal drafts
   types   any service business (supabase/019): agencies.business_type picks a template in mini/js/business-types.js
@@ -74,15 +74,15 @@ PropLync Mini (self-serve "all your properties in one link"; its OWN Vercel proj
           landing + panel), "Escribir por mí" for bio / service description, ES→EN translation (panel ?action=ai-write); tests mini-ai
   material infographics + PDFs: mini_assets (supabase/020), files in listing-photos/<agency_id>/asset-*, rows only for
           URLs inside that folder (mini/api/_assets.js, panel.js ?resource=assets); page section "Material e información"
-  shared  mini/api/_proplync/ = generated copy of the api/ files Mini uses (scripts/sync-mini-shared.mjs; test/mini-shared fails on drift)
+  shared  mini/api/_proplync/ = generated copy of the api/ files WebListo uses (scripts/sync-mini-shared.mjs; test/mini-shared fails on drift)
   api     mini/api/signup.js → api/onboard.js handleMiniSignup · mini/api/import.js → api/extract.js handleBatch
           mini/api/panel.js → api/my-listings.js (+ paid-notice → events row + operator email) · mini/api/page.js
   rules   api/_lib/listing-fields.js (shared validation), plans.js mini / pageActive / miniState; unpaid or lapsed pages
-          hide listings everywhere (Mini page, PropLync search, /propiedad); Mini listings never get stock photos
+          hide listings everywhere (WebListo page, PropLync search, /propiedad); WebListo listings never get stock photos
   ops     scripts/mini.mjs list (shows payment notices) | activate <slug> [--periods n]; payment details: mini/js/pay-config.js
   tests   mini-signup, mini-project, mini-services, mini-bot, mini-crm, mini-agenda, mini-easy, mini-ai, mini-look, plans, extract-batch
-  main app /mini (mini.html) still live until the cutover PR redirects it to the Mini domain
-  later   Mercado Pago, CRM for monthly, funnel events from the Mini pages
+  main app /mini (mini.html) still live until the cutover PR redirects it to the WebListo domain
+  later   Mercado Pago, CRM for monthly, funnel events from the WebListo pages
 ```
 
 ## Loops

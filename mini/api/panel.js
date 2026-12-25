@@ -2,7 +2,7 @@
  * WebListo · the customer's panel API
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * mini/panel.html is where a Mini customer edits their page: their card, up to
+ * mini/panel.html is where a WebListo customer edits their page: their card, up to
  * 10 properties, photos, and telling us they paid. Everything here needs the
  * customer's session (email code; Supabase Auth shared with PropLync).
  *
@@ -115,7 +115,7 @@ export async function handlePaidNotice(req, res, deps = {}) {
     if (evErr) throw evErr;
 
     await (deps.notifyOperator || notifyOperator)({
-      subject: notice.product === 'crm' ? `Mini: CRM de clientes (${agency.name})` : notice.product === 'whatsapp' ? `Mini: conectar WhatsApp (${agency.name})` : `Mini: aviso de pago (${agency.name})`,
+      subject: notice.product === 'crm' ? `WebListo: CRM de clientes (${agency.name})` : notice.product === 'whatsapp' ? `WebListo: conectar WhatsApp (${agency.name})` : `WebListo: aviso de pago (${agency.name})`,
       text: `${agency.name} dice que ya pago (MXN ${MINI_PRICE_MXN}).\n` +
         `Metodo: ${notice.method}\nReferencia: ${notice.reference || '-'}\nNota: ${notice.note || '-'}\n` +
         `Correo: ${auth.user && auth.user.email || '-'}\nWhatsApp: ${agency.whatsapp_number || '-'}\n` +

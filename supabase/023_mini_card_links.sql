@@ -1,9 +1,9 @@
--- Proplync.mx · 023 · Mini card: profession line and social links
+-- Proplync.mx · 023 · WebListo card: profession line and social links
 -- -----------------------------------------------------------------------------
 -- WHY THIS EXISTS
 -- The competing "digital card" offer (Logo tu marca, seen 2026-11-28) shows a
 -- profession line under the name ("ODONTÓLOGA") and a contact row per social
--- network. A Mini page is a business card first, so it carries the same:
+-- network. A WebListo page is a business card first, so it carries the same:
 --   profession: short line under the name ("Valuador certificado").
 --   instagram / facebook / tiktok: a handle (@gael.inmobiliaria) or a profile URL.
 --   website: the business's own site (http/https only).

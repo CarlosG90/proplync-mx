@@ -1,4 +1,4 @@
--- Proplync.mx · 025 · Mini assistant: the owner's own replies (WhatsApp coexistence)
+-- Proplync.mx · 025 · WebListo assistant: the owner's own replies (WhatsApp coexistence)
 -- -----------------------------------------------------------------------------
 -- WHY THIS EXISTS
 -- With coexistence the owner keeps the WhatsApp Business app on the same number;

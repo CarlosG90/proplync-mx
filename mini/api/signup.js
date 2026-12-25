@@ -2,10 +2,10 @@
  * WebListo · signup (?action=status | create)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * The front door of the Mini project (mini/index.html). "status" says whether
+ * The front door of the WebListo project (mini/index.html). "status" says whether
  * signup is open (MINI_SIGNUP=on); "create" saves the agent's page as an unpaid
- * Mini agency with its properties as drafts; "event" records one anonymous funnel
- * step from any Mini page.
+ * WebListo agency with its properties as drafts; "event" records one anonymous funnel
+ * step from any WebListo page.
  *
  * WHY NOT A COPY OF THE LOGIC
  * The rules for who may sign up, how a page is saved and what stays hidden until
@@ -20,7 +20,7 @@ import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 import { getServiceClient } from './_proplync/_lib/supabase.js';
 import { safeDetail } from './_proplync/_lib/health.js';
 
-/* The Mini funnel (scripts/funnel.mjs, "Mini"): a fixed list, so the events table can't be filled with
+/* The WebListo funnel (scripts/funnel.mjs, "WebListo"): a fixed list, so the events table can't be filled with
    arbitrary names. Anonymous tab ids only (api/_lib/events.js). mini_checkout_open / mini_checkout_return come from the panel (they feed the Meta pixel too). mini_paid_notice and mini_activated are
    written by the server and the operator script, not accepted from browsers. */
 export const MINI_EVENTS = new Set([
