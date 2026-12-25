@@ -1592,7 +1592,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       else if (photos.failed) msg(pm, t(photos.failed + ' foto(s) no se pudieron subir. Puedes agregarlas desde tu panel.', photos.failed + ' photo(s) could not be uploaded. You can add them from your panel.'), 'err');
       if (!agendaOk) { var am = document.createElement('div'); am.textContent = t('No pudimos guardar tus horarios de citas. Actívalos en tu panel, en Agenda.', 'We could not save your booking hours. Turn them on in your panel, under Agenda.'); pm.appendChild(am); }
       show('step-done');
-      miniTrack('mini_signup', { slug: d.slug, count: d.saved || 0, services: d.services_saved || 0, photos: photos.total || 0, business_type: TYPE });
+      miniTrack('mini_signup', { count: d.saved || 0, services: d.services_saved || 0, photos: photos.total || 0, business_type: TYPE });
     } catch (err) {
       msg(out, t('Sin conexión. Intenta de nuevo.', 'No connection. Try again.'), 'err');
     }

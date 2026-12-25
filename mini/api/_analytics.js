@@ -23,7 +23,7 @@ import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
 /* CLEAN START: everything before this moment was internal testing (the first customers are the founders' own
    test accounts). Dashboards count from here unless ?history=1. Nothing is deleted: the old rows stay in `events`.
    Moving the start later (e.g. the day the first Meta campaign goes live) is a one-line change. */
-export const BASELINE = '2026-12-23T06:00:00Z'; // 2026-12-23 00:00 in Mexico City
+export const BASELINE = '2026-12-28T06:00:00Z'; // 2026-12-28 00:00 in Mexico City, the day the Meta campaigns start
 const AD_SOURCES = new Set(['facebook', 'instagram', 'fb', 'ig', 'meta', 'l.facebook.com', 'm.facebook.com', 'lm.facebook.com', 'l.instagram.com']);
 const PAGE = 1000;
 const MAX_ROWS = 50000;
@@ -46,22 +46,17 @@ export function effectiveSince(days, history = false, now = Date.now()) {
   return new Date(history ? since : Math.max(since, Date.parse(BASELINE))).toISOString();
 }
 
-/* Payments are recorded by the server under the agency's id, with no visit source. Without this join the
-   Facebook/Instagram filter would drop every sale. The signup event carries the page's slug, so payment steps
-   for that slug are counted in the visit that signed up. */
-const PAY_STEPS = new Set(['mini_pay_open', 'mini_checkout_open', 'mini_activated', 'mini_crm_activated']);
-export function joinPayments(rows) {
-  const bySlug = new Map();
-  for (const r of rows) if (r.name === 'mini_signup' && r.props && r.props.slug) bySlug.set(r.props.slug, r.session);
-  return rows.map((r) => {
-    const session = PAY_STEPS.has(r.name) && r.props && bySlug.get(r.props.slug);
-    return session ? { ...r, session } : r;
-  });
+/* Visits stay anonymous: nothing links one to a business. The server records activations under the agency's
+   id with no visit source, so the Facebook/Instagram view counts sales from the anonymous "back from Mercado
+   Pago, approved" event of the same tab instead. Payments approved later (OXXO, SPEI) don't show there. */
+export function approvedReturns(rows) {
+  const crm = new Set(rows.filter((r) => r.name === 'mini_checkout_open' && r.props && r.props.product === 'crm').map((r) => r.session));
+  return rows.filter((r) => r.name === 'mini_checkout_return' && r.props && r.props.result === 'ok' && !crm.has(r.session))
+    .map((r) => ({ ...r, name: 'mini_activated' }));
 }
 
 /* adsOnly keeps the visitors whose first event came from Facebook or Instagram, paid ad or not. */
 export function compute(rows, hideTests = true, adsOnly = false) {
-  rows = joinPayments(rows);
   if (hideTests) {
     const testers = new Set(rows.filter((r) => r.utm_source === 'test').map((r) => r.session));
     rows = rows.filter((r) => !testers.has(r.session));
@@ -74,6 +69,7 @@ export function compute(rows, hideTests = true, adsOnly = false) {
       if (AD_SOURCES.has(String(r.utm_source || r.ref_host || '').toLowerCase())) keep.add(r.session);
     }
     rows = rows.filter((r) => keep.has(r.session));
+    rows = rows.concat(approvedReturns(rows));
   }
   const sess = new Map();
   for (const r of rows) {
