@@ -18,6 +18,7 @@ import { logDegraded, safeDetail } from './_lib/health.js';
 import { enforceRateLimit } from './_lib/ratelimit.js';
 import { handleSearchQuery } from './_lib/search/api.js';
 import { pageActive } from './_lib/plans.js';
+import { numberHidden } from './_lib/number-hidden.js';
 
 const EB_URL = 'https://api.easybroker.com/v1';
 const PAGE_LIMIT = 50;
@@ -465,6 +466,7 @@ export default async function handler(req, res) {
         }
         owned = (rows || []).map(mapAgencyRow);
       }
+      const hideNumber = await numberHidden(svc, agency.id, agency.plan);
       // exclude lets a property page show "others from this agency"
       const exclude = req.query.exclude;
       // A paused page is never cached, so activation shows at once instead of after the CDN's minute.
@@ -472,8 +474,8 @@ export default async function handler(req, res) {
       res.status(200).json({
         agency: { name: agency.name, slug: agency.slug, logo_url: agency.logo_url,
                   cover_url: agency.cover_url, primary_color: agency.primary_color,
-                  whatsapp_number: agency.whatsapp_number,
-                  phone: agency.phone || null, public_email: agency.public_email || null,
+                  whatsapp_number: hideNumber ? null : agency.whatsapp_number,
+                  phone: hideNumber ? null : agency.phone || null, public_email: agency.public_email || null,
                   address: agency.address || null, maps_url: agency.maps_url || null,
                   services: Array.isArray(agency.services) ? agency.services : [],
                   bio: agency.bio || null, plan: agency.plan || 'free' },

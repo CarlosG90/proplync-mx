@@ -19,7 +19,7 @@ export const LISTING_FIELDS = 'public_id, title_es, title_en, town, neighborhood
 
 /** What the page shows, from the rows. Internal columns never reach the browser. Pure, for tests.
  *  `services` are the published mini_services rows (supabase/019); business_type picks the template. */
-export function buildModel(agency, listings, now = Date.now(), { preview = false, services = [], assets = [] } = {}) {
+export function buildModel(agency, listings, now = Date.now(), { preview = false, services = [], assets = [], chat = null } = {}) {
   if (!agency) return { state: 'not_found' };
   const active = pageActive(agency, now);
   const type = typeFor(agency.business_type);
@@ -28,11 +28,13 @@ export function buildModel(agency, listings, now = Date.now(), { preview = false
     logo_url: agency.logo_url || null, cover_url: agency.cover_url || null, primary_color: agency.primary_color || null
   };
   if (!active && !preview) return { state: 'paused', agency: card, listings: [], services: [], assets: [] };
+  // "Chat only": the number never reaches the browser. The call button too, since it is usually the same number.
+  const noNumber = !!chat && chat.mode === 'chat';
   return {
     state: active ? 'active' : 'preview',
     agency: {
       ...card,
-      whatsapp_number: agency.whatsapp_number || null, phone: agency.phone || null,
+      whatsapp_number: (!noNumber && agency.whatsapp_number) || null, phone: (!noNumber && agency.phone) || null,
       public_email: agency.public_email || null, address: agency.address || null, maps_url: agency.maps_url || null,
       services: Array.isArray(agency.services) ? agency.services : [], bio: agency.bio || '',
       profession: agency.profession || '', instagram: agency.instagram || null, facebook: agency.facebook || null,
@@ -41,6 +43,7 @@ export function buildModel(agency, listings, now = Date.now(), { preview = false
       agenda_on: !!(agency.agenda && agency.agenda.enabled),
       look: lookOf(agency.look)
     },
+    ...(chat ? { chat } : {}),
     listings: (listings || []).map((l) => ({ ...l })),
     services: (services || []).map((x) => ({ ...x })),
     // The owner's infographics and PDFs (mini_assets, supabase/020).

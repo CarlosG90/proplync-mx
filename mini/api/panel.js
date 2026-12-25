@@ -53,8 +53,9 @@ import { notifyOperator } from './_proplync/_lib/notify.js';
 import { buildModel, AGENCY_FIELDS, LISTING_FIELDS } from './_page-model.js';
 import { handleServices, PUBLIC_SERVICE_FIELDS } from './_services.js';
 import { handleAssets, ASSET_FIELDS, missingTable } from './_assets.js';
-import { cleanTraining, botDefaults, loadBotContext, botReply, BOT_FIELDS } from './_bot.js';
+import { cleanTraining, botDefaults, loadBotContext, botReply, pageHandoffText, BOT_FIELDS } from './_bot.js';
 import { handleCases } from './_cases.js';
+import { CONTACT_MODES, loadPageChat } from './_pagechat.js';
 import { handleSlug } from './_slug.js';
 import { handleAnalytics } from './_analytics.js';
 import { handleAiWrite } from './_ai.js';
@@ -193,7 +194,7 @@ export async function handlePreview(req, res, deps = {}) {
     const { data: assets, error: aErr } = await svc.from('mini_assets').select(ASSET_FIELDS)
       .eq('agency_id', agency.id).order('sort', { ascending: true }).limit(40);
     if (aErr && !missingTable(aErr)) throw aErr;
-    res.status(200).json(buildModel(agency, listings || [], Date.now(), { preview: true, services: services || [], assets: aErr ? [] : assets || [] }));
+    res.status(200).json(buildModel(agency, listings || [], Date.now(), { preview: true, services: services || [], assets: aErr ? [] : assets || [], chat: await loadPageChat(svc, agency.id) }));
   } catch (err) {
     logDegraded('mini:preview', err);
     res.status(500).json({ error: 'preview_failed', detail: safeDetail(err) });
@@ -226,12 +227,16 @@ export const monthStart = (now = new Date()) => new Date(Date.UTC(now.getUTCFull
 /** GET: training + usage + recent conversations. PUT: save training (partial). */
 async function handleBot(req, res, { auth, svc }) {
   if (req.method === 'GET') {
-    const [bt, used, recent] = await Promise.all([
+    const [bt, used, recent, mode, inq] = await Promise.all([
       svc.from('mini_bot').select(BOT_FIELDS).eq('agency_id', auth.agencyId).maybeSingle(),
       svc.from('mini_bot_messages').select('id', { count: 'exact', head: true }).eq('agency_id', auth.agencyId)
         .eq('role', 'bot').gte('created_at', monthStart()),
       svc.from('mini_bot_messages').select('contact, role, body, handoff, created_at').eq('agency_id', auth.agencyId)
-        .order('created_at', { ascending: false }).limit(150)
+        .order('created_at', { ascending: false }).limit(150),
+      // Both arrive with supabase/032; before it, the page chat is simply not offered.
+      svc.from('mini_bot').select('contact_mode').eq('agency_id', auth.agencyId).maybeSingle(),
+      svc.from('mini_inquiries').select('id, name, contact, question, status, created_at').eq('agency_id', auth.agencyId)
+        .order('created_at', { ascending: false }).limit(50)
     ]);
     if (bt.error) throw bt.error;
     const bot = botDefaults(bt.data);
@@ -239,11 +244,30 @@ async function handleBot(req, res, { auth, svc }) {
       bot: { ...bot, wa_phone_number_id: undefined },
       connected: !!bot.wa_phone_number_id,
       usage: { replies: used.count || 0, cap: bot.monthly_cap, free: 1000 },
-      messages: recent.error ? [] : recent.data || []
+      messages: recent.error ? [] : recent.data || [],
+      page: mode.error || inq.error ? null : { mode: (mode.data && mode.data.contact_mode) || 'whatsapp', inquiries: inq.data || [] }
     });
     return;
   }
   if (req.method === 'PUT' || req.method === 'PATCH') {
+    const b = req.body && typeof req.body === 'object' ? req.body : {};
+    // How clients reach the owner from the page (supabase/032).
+    if (b.contact_mode !== undefined) {
+      if (!CONTACT_MODES.includes(b.contact_mode)) { res.status(400).json({ error: 'invalid_contact_mode' }); return; }
+      const { error: mErr } = await svc.from('mini_bot')
+        .upsert({ agency_id: auth.agencyId, contact_mode: b.contact_mode, updated_at: new Date().toISOString() }, { onConflict: 'agency_id' });
+      if (mErr) throw mErr;
+      res.status(200).json({ mode: b.contact_mode });
+      return;
+    }
+    // "Atendida": only the owner's own rows.
+    if (b.inquiry_done !== undefined) {
+      if (!/^[0-9a-f-]{36}$/i.test(String(b.inquiry_done))) { res.status(400).json({ error: 'invalid_id' }); return; }
+      const { error: dErr } = await svc.from('mini_inquiries').update({ status: 'done' }).eq('id', b.inquiry_done).eq('agency_id', auth.agencyId);
+      if (dErr) throw dErr;
+      res.status(200).json({ ok: true });
+      return;
+    }
     const { training, error } = cleanTraining(req.body);
     if (error) { res.status(400).json({ error }); return; }
     if (!Object.keys(training).length) { res.status(400).json({ error: 'nothing_to_update' }); return; }
@@ -323,7 +347,9 @@ export async function handleBotTest(req, res, deps = {}) {
   try {
     const ctx = await (deps.loadBotContext || loadBotContext)((deps.getServiceClient || getServiceClient)(), auth.agencyId, { override });
     if (!ctx) { res.status(404).json({ error: 'not_found' }); return; }
-    const out = await (deps.botReply || botReply)({ ...ctx, history });
+    // "Pruébalo" tries the page chat's rules (the WhatsApp ones only say a different goodbye).
+    const asPage = b.channel === 'page' ? { bot: { ...ctx.bot, handoff: pageHandoffText(ctx.bot) }, channel: 'page' } : {};
+    const out = await (deps.botReply || botReply)({ ...ctx, ...asPage, history });
     if (out.busy) { res.status(503).json({ error: 'bot_busy' }); return; }
     res.status(200).json({ reply: out.reply, handoff: out.handoff });
   } catch (err) {

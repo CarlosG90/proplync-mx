@@ -20,6 +20,7 @@ import { getServiceClient } from './_proplync/_lib/supabase.js';
 import { pageActive, crmActive } from './_proplync/_lib/plans.js';
 import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
+import { alertOwner, underAlertCap } from './_pagechat.js';
 import { agendaConfig, freeSlots, cleanBooking, localToUtc } from './_agenda.js';
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -91,6 +92,11 @@ export default async function handler(req, res, deps = {}) {
           service_id: booking.service_id, notes: `Cita solicitada: ${booking.date} ${booking.time}` + (booking.note ? ` · ${booking.note}` : '')
         });
         if (cErr) logDegraded('mini:agenda-lead', cErr);
+      }
+      // The owner hears of it by email: before, a request waited in the panel until they looked.
+      if (await underAlertCap(svc, 'mini_appointments', page.agency.id, now)) {
+        await (deps.alertOwner || alertOwner)(page.agency.id, `Nueva solicitud de cita: ${booking.client_name}`,
+          [['Nombre', booking.client_name], ['WhatsApp', booking.client_phone], ['Fecha', `${booking.date} ${booking.time}`], ['Comentario', booking.note || '—']]);
       }
       res.status(201).json({ ok: true, id: data.id, starts_at: data.starts_at });
       return;
