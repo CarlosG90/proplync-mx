@@ -612,8 +612,9 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <div class="mn-prop-grid">
         <label class="wide"><span data-es="Tu nombre o el de tu negocio" data-en="Your name or your business's">Tu nombre o el de tu negocio</span>
           <input class="mn-in" id="mn-name" maxlength="120" autocomplete="organization" placeholder="Nadia Domínguez · Asesora inmobiliaria"></label>
-        <label class="wide"><span data-es="Tu WhatsApp" data-en="Your WhatsApp">Tu WhatsApp</span>
+        <label class="wide"><span data-es="Tu WhatsApp (opcional)" data-en="Your WhatsApp (optional)">Tu WhatsApp (opcional)</span>
           <input class="mn-in" id="mn-wa" type="tel" maxlength="25" autocomplete="tel-national" placeholder="998 123 4567"></label>
+        <p class="mn-hint wide" data-es="Si no lo pones, tu página tendrá un chat para que tus clientes te dejen sus preguntas; te avisamos por correo." data-en="If you leave it empty, your page gets a chat where clients can leave their questions; we email you.">Si no lo pones, tu página tendrá un chat para que tus clientes te dejen sus preguntas; te avisamos por correo.</p>
         <label class="wide" id="mn-addr-wrap" hidden><span data-es="¿Quieres mostrar la dirección de tu negocio? (opcional)" data-en="Do you want to show your business address? (optional)">¿Quieres mostrar la dirección de tu negocio? (opcional)</span>
           <input class="mn-in" id="mn-addr" maxlength="200" autocomplete="street-address" placeholder="Déjalo vacío si atiendes a domicilio o en línea"></label>
       </div>
@@ -643,6 +644,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
           <label><span data-es="Hasta" data-en="Until">Hasta</span><input class="mn-in" type="time" id="mn-ag-end" value="18:00" step="900"></label>
           <label><span data-es="Cada cita dura" data-en="Each one lasts">Cada cita dura</span><select class="mn-in" id="mn-ag-slot"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label>
         </div>
+        <div id="mn-ag-hours" style="margin-top:10px"></div>
       </div>
 
       <div class="mn-row">
@@ -864,6 +866,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 <script src="/js/track.js"></script>
 <script src="/js/meta-pixel.js?v=2026-12-24"></script>
 <script src="/js/phone.js?v=2026-12-21"></script>
+<script src="/js/hours.js?v=2026-12-25"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
 <script src="/js/webchat.js?v=2026-12-24b" defer></script>
 <script>
@@ -876,7 +879,8 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   // The WhatsApp field gets a country picker (js/phone.js): owners type the number as they share it and
   // we save it with its country code, so wa.me never reads the first digits as a country.
   var waField = WL_PHONE.mount($('mn-wa'));
-  function waOk() { var n = waField.value().replace(/[^0-9]/g, ''); return n.length >= 8 && n.length <= 15; }
+  // Optional: an empty field is fine (the page gets a chat instead); something typed must be a real number.
+  function waOk() { if (!$('mn-wa').value.trim()) return true; var n = waField.value().replace(/[^0-9]/g, ''); return n.length >= 8 && n.length <= 15; }
   function t(es, en) { return document.documentElement.lang === 'en' ? en : es; }
   function msg(el, text, kind) { el.textContent = text || ''; el.classList.toggle('err', kind === 'err'); el.classList.toggle('ok', kind === 'ok'); }
   function setStep(id) {
@@ -1132,7 +1136,8 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       '<div class="mn-pv-head"' + (brand.cover ? ' style="background-image:linear-gradient(180deg,rgba(10,22,40,.55),rgba(10,22,40,.92)),url(\'' + cssUrl(brand.cover.url) + '\');background-size:cover;background-position:center"' : '') + '>' +
         (brand.logo ? '<div style="width:46px;height:46px;border-radius:50%;background:url(\'' + cssUrl(brand.logo.url) + '\') center/cover;box-shadow:0 0 0 2px rgba(201,169,110,.8);margin-bottom:10px"></div>' : '') +
         '<div class="eyebrow">' + escapeHtml(eyebrow) + '</div>' +
-      '<div class="name' + (placeholder ? ' is-placeholder' : '') + '">' + escapeHtml(name) + '</div><span class="mn-pv-wa"><svg><use href="#i-wa"/></svg>' + escapeHtml(t('Escribir por WhatsApp', 'Message on WhatsApp')) + '</span></div>' +
+      '<div class="name' + (placeholder ? ' is-placeholder' : '') + '">' + escapeHtml(name) + '</div><span class="mn-pv-wa">' + (!$('mn-wa').value.trim() && !placeholder ? escapeHtml(t('Preguntar en el chat', 'Ask in the chat'))
+        : '<svg><use href="#i-wa"/></svg>' + escapeHtml(t('Escribir por WhatsApp', 'Message on WhatsApp'))) + '</span></div>' +
       '<div class="mn-pv-grid">' + (cards || '<p class="mn-hint" style="padding:8px">' + escapeHtml(services ? t('Elige al menos un servicio.', 'Pick at least one service.') : t('Elige al menos una propiedad.', 'Pick at least one property.')) + '</p>') + '</div>' +
       ($('mn-ag-on').checked ? '<div class="mn-pv-book">' + escapeHtml(t('Agendar cita', 'Book an appointment')) + '</div>' : '') +
       '<div class="mn-pv-foot">' + escapeHtml(t('Hecho con WebListo', 'Made with WebListo')) + '</div>';
@@ -1201,7 +1206,11 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   }
   $('mn-ag-days').addEventListener('change', function () {
     agDays = Array.from(this.querySelectorAll('input:checked')).map(function (c) { return Number(c.getAttribute('data-day')); });
+    agHours.refresh();
   });
+  var agHours = WL_HOURS.mount($('mn-ag-hours'), { days: function () { return agDays; }, startEl: $('mn-ag-start'), endEl: $('mn-ag-end') });
+  agHours.refresh();
+  document.addEventListener('langchange', function () { setTimeout(agHours.refresh, 0); });
   function setAgenda(on) { $('mn-ag-on').checked = on; $('mn-ag').hidden = !on; }
   $('mn-ag-on').addEventListener('change', function () { agTouched = true; setAgenda(this.checked); renderPreview(); });
   /* Businesses that work by appointment start with it ticked (they see it and its hours before saving); others opt in. */
@@ -1209,6 +1218,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   function agendaProblem() {
     if (!$('mn-ag-on').checked) return '';
     if (!agDays.length) return t('Elige al menos un día para tus citas.', 'Pick at least one day for bookings.');
+    if (agHours.value()) return agHours.problem(Number($('mn-ag-slot').value));
     var a = $('mn-ag-start').value.split(':'), b = $('mn-ag-end').value.split(':');
     if (!((b[0] * 60 + +b[1]) - (a[0] * 60 + +a[1]) >= Number($('mn-ag-slot').value))) return t('Revisa el horario de tus citas: «Hasta» debe ser después de «Desde».', 'Check your booking hours: “Until” must be after “From”.');
     return '';
@@ -1217,7 +1227,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   async function saveAgenda() {
     if (!$('mn-ag-on').checked) return true;
     var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
-    var body = { enabled: true, days: agDays, start: $('mn-ag-start').value, end: $('mn-ag-end').value, slot: Number($('mn-ag-slot').value) };
+    var body = { enabled: true, days: agDays, start: $('mn-ag-start').value, end: $('mn-ag-end').value, slot: Number($('mn-ag-slot').value), hours: agHours.value() };
     if (AG_TZ.indexOf(tz) !== -1) body.tz = tz;
     try { return (await authedFetch('/api/panel?resource=agenda', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).ok; }
     catch (e) { return false; }
@@ -1455,6 +1465,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     renderProps(); renderPreview();
   });
   $('mn-name').addEventListener('input', renderPreview);
+  $('mn-wa').addEventListener('input', renderPreview);
   $('mn-add-prop').addEventListener('click', function () {
     if (chosenProps().length >= MAX) { msg($('mn-review-msg'), t('Tu página tiene espacio para 10 propiedades.', 'Your page has room for 10 properties.'), 'err'); return; }
     props.push(blankProp());

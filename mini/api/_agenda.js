@@ -44,6 +44,24 @@ export function cleanAgenda(body) {
   if (b.slot !== undefined) { if (![15, 20, 30, 45, 60, 90, 120].includes(b.slot)) return { error: 'invalid_slot' }; out.slot = b.slot; }
   if (b.ahead !== undefined) { if (!Number.isInteger(b.ahead) || b.ahead < 1 || b.ahead > 90) return { error: 'invalid_ahead' }; out.ahead = b.ahead; }
   if (b.notice !== undefined) { if (!Number.isInteger(b.notice) || b.notice < 0 || b.notice > 72) return { error: 'invalid_notice' }; out.notice = b.notice; }
+  // Hours per day (null = the same every day): { "6": [["10:00","14:00"], ["16:00","20:00"]] }.
+  if (b.hours !== undefined) {
+    if (b.hours === null) out.hours = null;
+    else {
+      if (typeof b.hours !== 'object' || Array.isArray(b.hours)) return { error: 'invalid_hours' };
+      out.hours = {};
+      for (const [day, shifts] of Object.entries(b.hours)) {
+        if (!/^[0-6]$/.test(day) || !Array.isArray(shifts) || shifts.length < 1 || shifts.length > 2) return { error: 'invalid_hours' };
+        let after = 0;
+        for (const x of shifts) {
+          if (!Array.isArray(x) || x.length !== 2 || !HHMM.test(String(x[0])) || !HHMM.test(String(x[1]))) return { error: 'invalid_hours' };
+          if (mins(x[0]) < after || mins(x[1]) - mins(x[0]) < 15) return { error: 'invalid_hours' };
+          after = mins(x[1]);
+        }
+        out.hours[day] = shifts.map((x) => [x[0], x[1]]);
+      }
+    }
+  }
   if (b.tz !== undefined) { if (!TIME_ZONES.includes(b.tz)) return { error: 'invalid_tz' }; out.tz = b.tz; }
   const merged = { ...DEFAULT_AGENDA, ...out };
   if ((out.start !== undefined || out.end !== undefined) && mins(merged.end) - mins(merged.start) < 15) return { error: 'invalid_hours' };
@@ -80,7 +98,6 @@ export function utcToLocal(instant, tz) {
 export function freeSlots(rawConfig, taken = [], now = Date.now()) {
   const c = agendaConfig(rawConfig);
   const busy = new Set(taken.map((x) => new Date(x).getTime()));
-  const startM = mins(c.start), endM = mins(c.end);
   const today = utcToLocal(now, c.tz).date;
   const out = [];
   for (let i = 0; i <= c.ahead; i++) {
@@ -89,10 +106,13 @@ export function freeSlots(rawConfig, taken = [], now = Date.now()) {
     const weekday = new Date(base).getUTCDay();
     const times = [];
     if (c.enabled && c.days.includes(weekday)) {
-      for (let m = startM; m + c.slot <= endM; m += c.slot) {
-        const t = hhmm(m), at = localToUtc(date, t, c.tz);
-        if (at < now + c.notice * 3600000 || busy.has(at)) continue;
-        times.push(t);
+      // A day without its own hours uses the general ones.
+      for (const [from, to] of (c.hours && c.hours[weekday]) || [[c.start, c.end]]) {
+        for (let m = mins(from); m + c.slot <= mins(to); m += c.slot) {
+          const t = hhmm(m), at = localToUtc(date, t, c.tz);
+          if (at < now + c.notice * 3600000 || busy.has(at)) continue;
+          times.push(t);
+        }
       }
     }
     out.push({ date, weekday, times });

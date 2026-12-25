@@ -112,3 +112,16 @@ test('booking is embedded in the page, and the hours the sign-up offers are ones
     assert.equal((c.agenda || c).slot, Number(v));
   }
 });
+
+test('hours per day: Saturday differs, two shifts, other days keep the general hours, overlaps rejected', () => {
+  const hours = { 6: [['10:00', '12:00'], ['16:00', '18:00']] };
+  assert.deepEqual(A.cleanAgenda({ hours }).agenda.hours, hours);
+  assert.equal(A.cleanAgenda({ hours: null }).agenda.hours, null);
+  for (const bad of [{ 7: [['10:00', '12:00']] }, { 1: [] }, { 1: [['12:00', '10:00']] }, { 1: [['10:00', '14:00'], ['13:00', '18:00']] }, []]) {
+    assert.equal(A.cleanAgenda({ hours: bad }).error, 'invalid_hours', JSON.stringify(bad));
+  }
+  const cfg = { enabled: true, days: [1, 6], start: '09:00', end: '11:00', slot: 60, ahead: 7, notice: 0, tz: 'America/Mexico_City', hours };
+  const days = A.freeSlots(cfg, [], Date.parse('2026-11-30T06:00:00Z'));   // Monday 00:00 in CDMX
+  assert.deepEqual(days.find((d) => d.weekday === 1).times, ['09:00', '10:00']);
+  assert.deepEqual(days.find((d) => d.weekday === 6).times, ['10:00', '11:00', '16:00', '17:00']);
+});

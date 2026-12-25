@@ -141,3 +141,13 @@ test('a WebListo page holds 10 listings, paid or not; other plans unchanged', ()
   assert.equal(s.mini.state, 'pending');
   assert.equal(planStatus({ plan: 'pro' }, 1).mini, null);
 });
+
+test('no WhatsApp number: accepted, saved as empty, and the page chat is turned on', async () => {
+  const svc = fakeSvc(); const res = fakeRes(); const chats = [];
+  const from = svc.from;
+  svc.from = (table) => (table === 'mini_bot' ? { upsert: async (v) => { chats.push(v); return {}; } } : from(table));
+  await handleMiniSignup(req(body({ whatsapp_number: '' })), res, { env: OPEN, svc, provisionAgency: provision, notifyOperator: quiet });
+  assert.equal(res.statusCode, 200);
+  assert.equal(svc.writes.updates.find((w) => w.table === 'agencies').v.whatsapp_number, null);
+  assert.deepEqual(chats, [{ agency_id: 'a1', contact_mode: 'both' }]);
+});
