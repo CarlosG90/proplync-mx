@@ -3,8 +3,8 @@
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * When a customer pays on Mercado Pago's checkout (mini/api/panel.js ?action=checkout),
- * Mercado Pago posts "order <id> changed" here (event "Order (Mercado Pago)"). We check it and switch the page (90 days)
- * or the client list (30 days) on, with no operator in the loop. The manual "Ya pagué"
+ * Mercado Pago posts "order <id> changed" here (event "Order (Mercado Pago)"). We check it and switch the page (and the
+ * client list, if the plan has it) on for the days in plans.js, with no operator in the loop. The manual "Ya pagué"
  * notice stays for anyone who paid another way.
  *
  *   POST { type: "order", action: "order.processed", data: { id: "ORD..." } }   (type / data.id also read
@@ -24,7 +24,7 @@ import { getServiceClient } from './_proplync/_lib/supabase.js';
 import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
 import { notifyOperator } from './_proplync/_lib/notify.js';
-import { signatureMatch, fetchOrder, checkOrder, applyOrder } from './_mercadopago.js';
+import { PRODUCTS, signatureMatch, fetchOrder, checkOrder, applyOrder } from './_mercadopago.js';
 
 const ORDER_TOPICS = new Set(['order', 'orders_v2']);
 
@@ -91,7 +91,7 @@ export default async function handler(req, res, deps = {}) {
     await (deps.notifyOperator || notifyOperator)({
       subject: out.applied ? `WebListo: pago recibido (${a.name || a.slug || checked.agencyId})` : 'WebListo: pago de Mercado Pago sin aplicar',
       text: out.applied
-        ? `${a.name} pagó MXN ${checked.amount} por Mercado Pago (orden ${order.id}).\n${checked.product === 'page' ? 'Página activa' : 'Lista de clientes activa'} hasta ${out.until.slice(0, 10)}. No hace falta hacer nada.`
+        ? `${a.name} pagó MXN ${checked.amount} por Mercado Pago (orden ${order.id}).\nCompró: ${PRODUCTS[checked.product].title}. ${checked.product === 'crm' ? 'Lista de clientes activa' : 'Página activa'} hasta ${out.until.slice(0, 10)}. No hace falta hacer nada.`
         : `Orden ${order.id} (MXN ${checked.amount}) para ${checked.agencyId}: ${out.reason}. Revísalo a mano.`
     });
     trace(type, dataId, 200, out.applied ? 'applied' : `not_applied_${out.reason}`);

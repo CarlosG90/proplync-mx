@@ -208,7 +208,7 @@ export default async function handler(req, res) {
           .select('name, slug, logo_url, primary_color, whatsapp_number, plan, plan_expires_at')
           .eq('id', row.agency_id)
           .maybeSingle();
-        /* A Mini page not paid for (or lapsed) does not show its properties anywhere, this page included. */
+        /* A WebListo page not paid for (or lapsed) does not show its properties anywhere, this page included. */
         if (agencyRow && !pageActive(agencyRow)) {
           // Never cached: the moment the page is paid for, its properties must show, not after the CDN's ten minutes.
           res.setHeader('Cache-Control', 'no-store');

@@ -2,10 +2,10 @@
  * WebListo · signup (?action=status | create)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * The front door of the Mini project (mini/index.html). "status" says whether
+ * The front door of the WebListo project (mini/index.html). "status" says whether
  * signup is open (MINI_SIGNUP=on); "create" saves the agent's page as an unpaid
- * Mini agency with its properties as drafts; "event" records one anonymous funnel
- * step from any Mini page.
+ * WebListo agency with its properties as drafts; "event" records one anonymous funnel
+ * step from any WebListo page.
  *
  * WHY NOT A COPY OF THE LOGIC
  * The rules for who may sign up, how a page is saved and what stays hidden until
@@ -20,11 +20,12 @@ import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 import { getServiceClient } from './_proplync/_lib/supabase.js';
 import { safeDetail } from './_proplync/_lib/health.js';
 
-/* The Mini funnel (scripts/funnel.mjs, "Mini"): a fixed list, so the events table can't be filled with
+/* The WebListo funnel (scripts/funnel.mjs, "WebListo"): a fixed list, so the events table can't be filled with
    arbitrary names. Anonymous tab ids only (api/_lib/events.js). mini_checkout_open / mini_checkout_return come from the panel (they feed the Meta pixel too). mini_paid_notice and mini_activated are
    written by the server and the operator script, not accepted from browsers. */
 export const MINI_EVENTS = new Set([
-  'mini_view', 'mini_type', 'mini_preview', 'mini_signup', 'mini_panel_view', 'mini_pay_open', 'mini_checkout_open', 'mini_checkout_return', 'mini_page_view', 'mini_interest', 'mini_page_preview', 'mini_asset_open', 'mini_service_open', 'mini_book_open', 'mini_book_request', 'mini_services_menu', 'mini_paste_services'
+  'mini_view', 'mini_type', 'mini_preview', 'mini_signup', 'mini_panel_view', 'mini_pay_open', 'mini_checkout_open', 'mini_checkout_return', 'mini_page_view', 'mini_interest', 'mini_page_preview', 'mini_asset_open', 'mini_service_open', 'mini_book_open', 'mini_book_request', 'mini_services_menu', 'mini_paste_services',
+  'mini_chat_open', 'mini_chat_whatsapp'
 ]);
 
 export async function handleEvent(req, res, deps = {}) {

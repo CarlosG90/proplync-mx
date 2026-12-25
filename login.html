@@ -64,7 +64,7 @@
       <button class="btn btn-gold btn-block" type="submit" id="login-btn" data-es="Iniciar sesion" data-en="Log in">Iniciar sesion</button>
     </form>
 
-    <!-- PropLync Mini accounts are created with an email code and have no password,
+    <!-- WebListo accounts are created with an email code and have no password,
          so they come back the same way. Any account can use it. -->
     <div class="field" style="margin-top:18px;text-align:center">
       <button class="btn btn-outline btn-block" type="button" id="code-btn" data-es="Entrar con un codigo por correo" data-en="Sign in with an email code">Entrar con un codigo por correo</button>
@@ -129,7 +129,7 @@
     }
   }
 
-  /* ---------- email code (Mini accounts have no password) ---------- */
+  /* ---------- email code (WebListo accounts have no password) ---------- */
   document.getElementById('code-btn').addEventListener('click', async function () {
     const email = document.getElementById('email').value.trim();
     const out = document.getElementById('code-msg');

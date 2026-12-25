@@ -2,7 +2,7 @@
  * WebListo · the customer's panel API
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * mini/panel.html is where a Mini customer edits their page: their card, up to
+ * mini/panel.html is where a WebListo customer edits their page: their card, up to
  * 10 properties, photos, and telling us they paid. Everything here needs the
  * customer's session (email code; Supabase Auth shared with PropLync).
  *
@@ -12,7 +12,7 @@
  *       field validation (api/_lib/listing-fields.js), RLS and the search mirror
  *       are the same rules the PropLync dashboard runs.
  *   POST ?action=paid-notice  "Ya pagué": the customer reports a payment.
- *   POST ?action=checkout { product: 'page'|'crm' }  a Mercado Pago Checkout Pro link; the webhook
+ *   POST ?action=checkout { product: 'starter'|'page'|'page_year'|'negocio' }  a Mercado Pago Checkout Pro link; the webhook
  *       (api/pay.js) activates on payment (api/_mercadopago.js).
  *   GET/POST/PUT/DELETE ?resource=services (&id=)  the services catalog
  *       (mini_services, supabase/019; rules in api/_services.js).
@@ -48,7 +48,7 @@ import { requireAgencyUser } from './_proplync/_lib/auth.js';
 import { getServiceClient } from './_proplync/_lib/supabase.js';
 import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
-import { miniState, MINI_PRICE_MXN, CRM_PRICE_MXN } from './_proplync/_lib/plans.js';
+import { miniState, MINI_PLANS, MINI_PRICE_MXN, CRM_PRICE_MXN, starterBlocked } from './_proplync/_lib/plans.js';
 import { notifyOperator } from './_proplync/_lib/notify.js';
 import { buildModel, AGENCY_FIELDS, LISTING_FIELDS } from './_page-model.js';
 import { handleServices, PUBLIC_SERVICE_FIELDS } from './_services.js';
@@ -115,7 +115,7 @@ export async function handlePaidNotice(req, res, deps = {}) {
     if (evErr) throw evErr;
 
     await (deps.notifyOperator || notifyOperator)({
-      subject: notice.product === 'crm' ? `Mini: CRM de clientes (${agency.name})` : notice.product === 'whatsapp' ? `Mini: conectar WhatsApp (${agency.name})` : `Mini: aviso de pago (${agency.name})`,
+      subject: notice.product === 'crm' ? `WebListo: CRM de clientes (${agency.name})` : notice.product === 'whatsapp' ? `WebListo: conectar WhatsApp (${agency.name})` : `WebListo: aviso de pago (${agency.name})`,
       text: `${agency.name} dice que ya pago (MXN ${MINI_PRICE_MXN}).\n` +
         `Metodo: ${notice.method}\nReferencia: ${notice.reference || '-'}\nNota: ${notice.note || '-'}\n` +
         `Correo: ${auth.user && auth.user.email || '-'}\nWhatsApp: ${agency.whatsapp_number || '-'}\n` +
@@ -132,8 +132,9 @@ export async function handlePaidNotice(req, res, deps = {}) {
 }
 
 /**
- * "Pagar con Mercado Pago": a Checkout Pro link for the page (MXN 249 / 90 days) or the client list
- * (MXN 149 / 30 days). The price comes from plans.js; the webhook (api/pay.js) does the activating.
+ * "Pagar con Mercado Pago": a Checkout Pro link for one of the plans on sale (plans.js MINI_PLANS).
+ * The webhook (api/pay.js) does the activating. The promotion is checked here and not there: an OXXO
+ * payment can arrive days after the promotion ended, and money received is always honoured.
  */
 export async function handleCheckout(req, res, deps = {}) {
   if (req.method !== 'POST') { res.status(405).json({ error: 'method_not_allowed' }); return; }
@@ -142,16 +143,18 @@ export async function handleCheckout(req, res, deps = {}) {
   const auth = await (deps.requireAgencyUser || requireAgencyUser)(req);
   if (!auth) { res.status(401).json({ error: 'unauthorized' }); return; }
 
-  const product = req.body && req.body.product === 'crm' ? 'crm' : req.body && req.body.product === 'page' ? 'page' : null;
-  if (!product) { res.status(400).json({ error: 'invalid_product' }); return; }
+  const product = String((req.body && req.body.product) || '');
+  if (!Object.hasOwn(MINI_PLANS, product) || !MINI_PLANS[product].sold) { res.status(400).json({ error: 'invalid_product' }); return; }
   const token = (deps.env || process.env).MERCADOPAGO_ACCESS_TOKEN;
   if (!token) { res.status(503).json({ error: 'payments_not_configured' }); return; }
 
   const svc = (deps.getServiceClient || getServiceClient)();
   try {
-    const { data: agency, error } = await svc.from('agencies').select('id, slug, plan').eq('id', auth.agencyId).maybeSingle();
+    const { data: agency, error } = await svc.from('agencies').select('id, slug, plan, plan_expires_at').eq('id', auth.agencyId).maybeSingle();
     if (error) throw error;
     if (!agency || String(agency.plan || '').toLowerCase() !== 'mini') { res.status(400).json({ error: 'not_a_mini_page' }); return; }
+    const blocked = product === 'starter' ? starterBlocked(agency, deps.now) : null;
+    if (blocked) { res.status(409).json({ error: blocked }); return; }
     const out = await (deps.createCheckout || createCheckout)({
       agency, product, email: auth.user && auth.user.email, site: siteUrl(req), token
     });

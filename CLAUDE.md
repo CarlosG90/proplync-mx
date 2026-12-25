@@ -71,9 +71,9 @@ api/
   _lib/scout.js        Scout engine: one resumable Claude segment per call (web_search/web_fetch + submit_candidates)
   _lib/scout-merge.js  pure dedupe/merge + hard brief limits (budget, must-haves, deal-breakers)
 supabase/              schema.sql + numbered migrations 002–009 (applied by hand or Supabase MCP)
-mini.html              PropLync Mini (/mini, /pagina): self-serve "all your properties in one link" page sold from ads; paste → preview → photos → email code → saved unpaid
-mini/                  PropLync Mini as its OWN Vercel project (Root Directory mini): landing, /panel, public /:slug, 4 functions running a generated copy of api/ in mini/api/_proplync (re-run scripts/sync-mini-shared.mjs after changing api/; see mini/README.md)
-scripts/mini.mjs       Mini operator script: `list` pages waiting/active/lapsed, `activate <slug>` after a payment (MXN 249 = 90 days; publishes the drafts)
+mini.html              WebListo (/mini, /pagina): self-serve "all your properties in one link" page sold from ads; paste → preview → photos → email code → saved unpaid
+mini/                  WebListo as its OWN Vercel project (Root Directory mini): landing, /panel, public /:slug, 4 functions running a generated copy of api/ in mini/api/_proplync (re-run scripts/sync-mini-shared.mjs after changing api/; see mini/README.md)
+scripts/mini.mjs       WebListo operator script: `list` pages waiting/active/lapsed, `activate <slug>` after a payment (MXN 249 = 90 days; publishes the drafts)
 scripts/               operator scripts: onboard-agency, create-invite, scout, mini, health-check, set-supabase-project
 ingest/                crawler: run.mjs + adapters/ (Apify: Inmuebles24, Lamudi; scraper_web: our own free scraper via mexico_scout_platform/src/worker.py); runs daily via .github/workflows/ingest.yml
 mexico_scout_platform/ Python sub-project (CrewAI + Scrapling + Crawl4AI + local Qdrant): the architecture to refine Scout and add a financial agent. Own venv, tests and agent.md; not deployed on Vercel (.vercelignore)
@@ -129,7 +129,7 @@ Data model: `agencies` (plan, slug, whatsapp_number, marketing_trials_used), `ag
 - Run locally with `vercel dev` (needs `.env.local`; pull it with `vercel env pull`). Static pages also open directly.
 - Env vars: see `.env.example` (names only; never print values). Key ones: `SUPABASE_*`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `RUNWAYML_API_SECRET`, `KV_REST_API_URL/TOKEN`, `IG_ACCESS_TOKEN`, `IG_BUSINESS_ACCOUNT_ID`, `RESEND_API_KEY`, `SIGNUP_INVITE_CODE`, `PUBLIC_SITE_URL`.
 - **Shipping:** branch → PR → Vercel preview → squash-merge to `main` (title ends with `(#N)`) → production auto-deploys. Don't push straight to `main`.
-- **DB changes:** add `supabase/0NN_description.sql` (idempotent: `if not exists`), apply in Supabase Studio or MCP, and include RLS policies in the same file. The next number is **030**.
+- **DB changes:** add `supabase/0NN_description.sql` (idempotent: `if not exists`), apply in Supabase Studio or MCP, and include RLS policies in the same file. The next number is **031**.
 - **Tests:** `npm test` runs the Scout merge/validation unit tests; there is no CI yet. Otherwise verify by running handlers with mocked `req`/`res` and probing the preview or production URLs. Say plainly what wasn't tested. A real Scout run costs money: ask first.
 - Useful skills: `onboard-agency`, `audio-a-prompt` (voice note → site change prompt), `real-estate-content`, `digital-marketing-strategy`, `instagram-publish`, `/review`, `/ship`, `/qa`. For web browsing use gstack `/browse`, not the Chrome MCP.
 

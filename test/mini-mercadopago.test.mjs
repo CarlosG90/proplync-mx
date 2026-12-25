@@ -138,7 +138,7 @@ test('applyOrder: activates the page 90 days, publishes drafts, and a repeat not
   assert.equal(svc.db.agencies[0].plan_expires_at, '2027-03-11T12:00:00.000Z', 'not extended twice');
 });
 
-test('applyOrder: the client list gets 30 days; a non-Mini agency keeps the payment row for the operator', async () => {
+test('applyOrder: the client list gets 30 days; a non-WebListo agency keeps the payment row for the operator', async () => {
   const svc = fakeSvc(seed());
   const order = paidOrder({ id: 'ORD5', external_reference: `mini_${AG}_crm`, total_amount: '149.00', total_paid_amount: '149.00' });
   await mp.applyOrder(svc, order, mp.checkOrder(order), NOW);
@@ -216,7 +216,7 @@ test('webhook: an order Mercado Pago does not know (their "Simular notificación
   assert.equal(r2.statusCode, 500);
 });
 
-test('checkout: signed-in Mini owner gets a Mercado Pago link; no token → 503; bad product → 400', async () => {
+test('checkout: signed-in WebListo owner gets a Mercado Pago link; no token → 503; bad product → 400', async () => {
   const svc = fakeSvc(seed());
   const auth = async () => ({ agencyId: AG, user: { email: 'o@x.co' } });
   let got = null;

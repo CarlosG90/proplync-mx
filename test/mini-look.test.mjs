@@ -1,4 +1,4 @@
-/* PropLync Mini · the page's look (supabase/026): a theme and which sections show. */
+/* WebListo · the page's look (supabase/026): a theme and which sections show. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

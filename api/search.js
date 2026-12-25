@@ -445,7 +445,7 @@ export default async function handler(req, res) {
         res.status(404).json({ error: 'agency_not_found' });
         return;
       }
-      /* A Mini page not paid yet, or whose paid period is over, is paused, not
+      /* A WebListo page not paid yet, or whose paid period is over, is paused, not
          deleted: the card still shows (the contacts are the agent's own), the
          listings do not, and the page says so. Decided here, not in the browser:
          the client secures nothing. Every other plan is always live. */

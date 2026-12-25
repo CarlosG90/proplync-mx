@@ -1,7 +1,7 @@
--- Proplync.mx · 019 · Mini for any service business: business type + services catalog
+-- Proplync.mx · 019 · WebListo for any service business: business type + services catalog
 -- -----------------------------------------------------------------------------
 -- WHY THIS EXISTS
--- PropLync Mini was built for real-estate agents: the page's items are listings.
+-- WebListo was built for real-estate agents: the page's items are listings.
 -- The first customers outside that mold sell services (appraisals, paperwork at
 -- city hall and the notary, architectural drawings, land surveys), and the same
 -- one-link page is wanted by any person who provides services. So an agency now

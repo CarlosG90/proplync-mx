@@ -1,4 +1,4 @@
-/* PropLync Mini · the WhatsApp assistant (supabase/021): training rules, knowledge, the prompt's rules,
+/* WebListo · the WhatsApp assistant (supabase/021): training rules, knowledge, the prompt's rules,
    reply validation, and the webhook's decisions (signature, retries, cap, handoff pause). No network:
    Groq, Meta and the database are faked. */
 import { test } from 'node:test';

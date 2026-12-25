@@ -1,4 +1,4 @@
--- Proplync.mx · 022 · Mini: the owner's client CRM ("Clientes"), per service, fed by WhatsApp
+-- Proplync.mx · 022 · WebListo: the owner's client CRM ("Clientes"), per service, fed by WhatsApp
 -- -----------------------------------------------------------------------------
 -- WHY THIS EXISTS
 -- A service business tracks each job: who the client is, which service, where it

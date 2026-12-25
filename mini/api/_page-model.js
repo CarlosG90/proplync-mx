@@ -8,7 +8,7 @@
  * -----------------------------------------------------------------------------
  */
 
-import { pageActive, MINI_PRICE_MXN } from './_proplync/_lib/plans.js';
+import { pageActive, MINI_PLANS, starterBlocked } from './_proplync/_lib/plans.js';
 import { typeFor } from './_business-types.js';
 import { lookOf } from './_look.js';
 
@@ -45,7 +45,7 @@ export function buildModel(agency, listings, now = Date.now(), { preview = false
     services: (services || []).map((x) => ({ ...x })),
     // The owner's infographics and PDFs (mini_assets, supabase/020).
     assets: (assets || []).map((x) => ({ id: x.id, url: x.url, kind: x.kind, title: x.title || null, service_id: x.service_id || null })),
-    ...(active ? {} : { publish: { price: MINI_PRICE_MXN } })
+    ...(active ? {} : { publish: { price: MINI_PLANS[starterBlocked(agency, now) ? 'page' : 'starter'].amount } })
   };
 }
 

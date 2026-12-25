@@ -37,7 +37,7 @@ the CRM (`api/_cases.js`) and the assistant's training and test chat (`api/_bot.
    `SUPABASE_ANON_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `KV_REST_API_URL`, `KV_REST_API_TOKEN`,
    `RESEND_API_KEY`, `LEAD_NOTIFY_FROM`, `OPERATOR_EMAIL`, `MINI_SIGNUP` (`on` to open signup),
    optional `PROPLYNC_SITE_URL`.
-3. Supabase Auth → URL configuration: add the Mini domain to the redirect allow-list.
+3. Supabase Auth → URL configuration: add the WebListo domain to the redirect allow-list.
 4. Payment details for customers: `js/pay-config.js` (bank, CLABE, holder). Empty = "Pedir datos de pago".
 
 ## WhatsApp assistant: connecting a number (once per customer)
@@ -54,4 +54,4 @@ the CRM (`api/_cases.js`) and the assistant's training and test chat (`api/_bot.
 
 ## Local preview
 Static pages open over any local server from this folder. Functions need `vercel dev` inside `mini/`
-after `vercel link` to the Mini project.
+after `vercel link` to the WebListo project.

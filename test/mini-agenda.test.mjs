@@ -1,4 +1,4 @@
-/* PropLync Mini · "Agendar cita" (supabase/024): settings, Mexico's time zones, free times, the client's
+/* WebListo · "Agendar cita" (supabase/024): settings, Mexico's time zones, free times, the client's
    request, and the public endpoint (no double booking, CRM lead). Database faked, no network. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -95,4 +95,20 @@ test('booking: saved as requested in the owner\'s time zone, also a CRM lead; a 
   r = res();
   await agenda({ method: 'POST', body: { slug: 'gael', date: '2026-12-01', time: '10:30', name: 'Bo', phone: '238 000 0001' } }, r, deps(db(), NOW));
   assert.equal(r.body.error, 'slot_taken', 'not a slot of the owner\'s hours');
+});
+
+/* The calendar is part of the customer's page and the sign-up offers it; both talk to the same rules (_agenda.js). */
+test('booking is embedded in the page, and the hours the sign-up offers are ones the API accepts', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const read = (f) => readFile(new URL('../mini/' + f, import.meta.url), 'utf8');
+  const [p, landing] = await Promise.all([read('p.html'), read('index.html')]);
+  assert.match(p, /servicesHTML\(\) \+ bookingHTML\(\)/);
+  assert.match(p, /if \(!agency\.agenda_on\) return '';/, 'a page with the agenda off shows nothing');
+  const zones = landing.match(/var AG_TZ = (\[[^\]]+\])/)[1].replace(/'/g, '"');
+  assert.deepEqual(JSON.parse(zones).sort(), [...A.TIME_ZONES].sort());
+  const select = landing.match(/id="mn-ag-slot">(.*?)<\/select>/)[1];
+  for (const [, v] of select.matchAll(/value="(\d+)"/g)) {
+    const c = A.cleanAgenda({ enabled: true, days: [1, 6], start: '09:00', end: '17:00', slot: Number(v) });
+    assert.equal((c.agenda || c).slot, Number(v));
+  }
 });

@@ -76,7 +76,7 @@ __META__
   .mp-stats span{display:block;font-size:.74rem;color:var(--on-ink-dim);margin-top:6px;line-height:1.35}
   @media (min-width:900px){.mp-hero .mp-wrap{padding-top:72px;padding-bottom:64px}}
 
-  /* THE CARD (2026-11-28): a Mini page opens like a premium business card, the format customers compare us
+  /* THE CARD (2026-11-28): a WebListo page opens like a premium business card, the format customers compare us
      with: centred photo, round logo with a gold ring, name, profession in small caps, a diamond, large contact
      rows, gold service chips; and closes with a QR, a signature and "Quiero una página así". PropLync's own
      palette: navy, gold, cream, Fraunces. The brand colour (--mp-accent) still tints the gold parts. */
@@ -142,6 +142,15 @@ __META__
   .mp-cta-g svg{width:18px;height:18px}
   /* "Agendar cita": a month grid (Monday first), then the day's times, then the client's details */
   .mp-book-btn{margin-top:22px}
+  /* The calendar is part of the page, not a popup: a client who scrolls sees free days without looking for a button. */
+  .mp-book{padding:40px 0;background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line);scroll-margin-top:56px}
+  .is-preview .mp-book{scroll-margin-top:118px}
+  .mp-book h2:focus{outline:none}
+  .mp-book h2{font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,1.3rem + 1.4vw,2.2rem);line-height:1.15;color:var(--ink);margin:0}
+  .mp-book .mp-bk{padding:10px 0 0;min-height:340px}
+  .mp-bk-cols{display:grid;gap:4px 40px}
+  .mp-bk-hint{color:var(--on-sand);font-size:.95rem;margin:18px 0 0}
+  @media (min-width:760px){.mp-bk-cols{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
   .mp-bk{padding:20px 18px 8px}
   .mp-bk-h{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--on-ink);margin:-20px -18px 16px;padding:18px}
   .mp-bk-h .mp-mark{width:40px;height:40px;border-radius:50%}
@@ -151,7 +160,7 @@ __META__
   .mp-bk-step i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--on-ink);display:flex;align-items:center;justify-content:center;font:700 .72rem var(--mono);letter-spacing:0}
   .mp-cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
   .mp-cal-nav b{font-family:var(--display);font-weight:400;font-size:1.05rem;letter-spacing:.08em;text-transform:uppercase}
-  .mp-cal-nav button{width:36px;height:36px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--mp-accent) 70%,#7a5a1c);background:var(--white);color:#7a5a1c;cursor:pointer;font-size:1rem}
+  .mp-cal-nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--mp-accent) 70%,#7a5a1c);background:var(--white);color:#7a5a1c;cursor:pointer;font-size:1rem}
   .mp-cal-nav button[disabled]{opacity:.3;cursor:default}
   .mp-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
   .mp-cal span{font:600 .62rem var(--body);color:var(--on-sand-light);text-align:center;padding:4px 0}
@@ -159,7 +168,7 @@ __META__
   .mp-cal button.off{background:none;border-color:transparent;color:var(--on-sand-light);text-decoration:line-through;cursor:default}
   .mp-cal button.on{border:2px solid var(--mp-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--mp-accent) 25%,transparent)}
   .mp-times{display:flex;flex-wrap:wrap;gap:8px}
-  .mp-times button{border:1px solid var(--line);background:var(--white);border-radius:999px;padding:9px 14px;font:600 .86rem var(--mono);cursor:pointer;color:var(--ink)}
+  .mp-times button{border:1px solid var(--line);background:var(--white);border-radius:999px;min-height:44px;padding:9px 16px;font:600 .86rem var(--mono);cursor:pointer;color:var(--ink)}
   .mp-times button.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
   .mp-bk-f{display:grid;gap:10px}
   .mp-bk-f label{display:grid;gap:5px;font:600 .78rem var(--body);color:var(--on-sand)}
@@ -718,9 +727,12 @@ __META__
       '</div>' +
       '<div class="mp-sheet-bar">' +
         (wa ? '<a class="mp-btn mp-btn-main" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Pedir este servicio', 'Ask for this service')) + '</a>' : '') +
+        (agency.agenda_on ? '<button class="mp-btn mp-btn-line" type="button" id="mp-svc-book">' + icon('i-cal') + escapeHtml(t('Agendar', 'Book')) + '</button>' : '') +
         (PREVIEW ? '' : '<button class="mp-btn mp-btn-line" type="button" id="mp-share" aria-label="' + escapeHtml(t('Compartir', 'Share')) + '">' + icon('i-share') + '</button>') +
       '</div>';
     document.getElementById('mp-close').onclick = closeSheet;
+    var sb = document.getElementById('mp-svc-book');
+    if (sb) sb.onclick = function () { closeSheet(); openBooking(x.id); };
     var sg = document.getElementById('mp-gallery'), sn = document.getElementById('mp-gallery-n');
     if (sg && sn) sg.addEventListener('scroll', function () { sn.textContent = (Math.round(sg.scrollLeft / sg.clientWidth) + 1) + ' / ' + ph.length; }, { passive: true });
     var sh = document.getElementById('mp-share');
@@ -735,21 +747,58 @@ __META__
   }
 
   /* ---------- "Agendar cita" (mini/api/agenda.js; the owner approves in the panel) ---------- */
-  var BK = null;   // { slots, services, month: 'YYYY-MM', day, time }
+  var BK = null;   // { slots, services, month: 'YYYY-MM', day, time, svc, name, phone, note, opened }
   var MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  function bkShell(inner) {
-    document.getElementById('mp-sheet-in').innerHTML = '<div class="mp-sheet-scroll"><div class="mp-bk">' +
-      '<div class="mp-bk-h">' + markHTML('mp-mark') + '<div><b>' + escapeHtml(agency.name || '') + '</b><small>' + escapeHtml(t('Agenda tu cita', 'Book your appointment')) + '</small></div>' +
-      '<button class="mp-close" type="button" id="mp-close" aria-label="' + escapeHtml(t('Cerrar', 'Close')) + '" style="position:static;margin-left:auto">×</button></div>' + inner + '</div></div>';
-    document.getElementById('mp-close').onclick = closeSheet;
-    if (typeof sheet.showModal === 'function') { if (!sheet.open) sheet.showModal(); } else sheet.setAttribute('open', '');
+  /* The section's place on the page; its content loads when it is about to be seen (watchBooking). */
+  function bookingHTML() {
+    if (!agency.agenda_on) return '';
+    return '<section class="mp-book" id="mp-book" aria-labelledby="mp-book-h"><div class="mp-wrap">' +
+      '<h2 id="mp-book-h" tabindex="-1">' + escapeHtml(t('Agenda tu cita', 'Book your appointment')) + '</h2>' +
+      '<div class="mp-bk" id="mp-bk"></div></div></section>';
+  }
+  function bkShell(inner) { var box = document.getElementById('mp-bk'); if (box) box.innerHTML = inner; }
+  function watchBooking() {
+    var box = document.getElementById('mp-book');
+    if (!box) return;
+    if (BK && BK.slots.length) { bkRender(); return; }       // language switch: keep what they had chosen
+    if (!('IntersectionObserver' in window)) { loadBooking(null); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect(); if (!BK) loadBooking(null);
+    }, { rootMargin: '600px 0px' });
+    io.observe(box);
+  }
+  /* "Agendar cita" up in the header, or on one service: go to the calendar, with that service chosen. */
+  function openBooking(serviceId) {
+    var box = document.getElementById('mp-book');
+    if (!box) return;
+    if (BK) { if (serviceId) { bkKeep(); BK.svc = serviceId; if (BK.slots.length) bkRender(); } } else loadBooking(serviceId);
+    box.scrollIntoView({ block: 'start' });
+    document.getElementById('mp-book-h').focus({ preventScroll: true });
+  }
+  /* What they typed survives picking another day (every pick redraws the section). */
+  function bkKeep() {
+    if (!BK) return;
+    [['name', 'bk-name'], ['phone', 'bk-phone'], ['note', 'bk-note'], ['svc', 'bk-svc']].forEach(function (p) {
+      var el = document.getElementById(p[1]); if (el) BK[p[0]] = el.value;
+    });
+  }
+  /* The owner's preview, before paying: the API answers only for paid pages, so show sample weekdays. */
+  function sampleSlots() {
+    var out = [], now = new Date();
+    for (var i = 1; i <= 21; i++) {
+      var d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + i, 12)), wd = d.getUTCDay();
+      out.push({ date: d.toISOString().slice(0, 10), weekday: wd, times: wd === 0 || wd === 6 ? [] : ['09:00', '10:00', '11:00', '12:00', '16:00', '17:00'] });
+    }
+    return out;
   }
   function fmtDay(date) {
     var d = new Date(date + 'T12:00:00Z');
     return d.toLocaleDateString(isEn() ? 'en-US' : 'es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   }
   function bkRender() {
+    bkKeep();
     var by = {}; BK.slots.forEach(function (d) { by[d.date] = d; });
     var ym = BK.month.split('-').map(Number), first = new Date(Date.UTC(ym[0], ym[1] - 1, 1)), lead = (first.getUTCDay() + 6) % 7;
     var daysIn = new Date(Date.UTC(ym[0], ym[1], 0)).getUTCDate();
@@ -762,12 +811,14 @@ __META__
       cells += '<button type="button"' + (ok ? ' data-bk-day="' + date + '"' : ' disabled') + ' class="' + (ok ? '' : 'off') + (BK.day === date ? ' on' : '') + '">' + d + '</button>';
     }
     var day = BK.day && by[BK.day];
-    var html = '<p style="margin:0;font-size:.9rem;color:var(--on-sand)">' + escapeHtml(t('Elige día y hora. ' + (agency.name || '') + ' confirma tu cita y te avisa por WhatsApp.', 'Pick a day and time. ' + (agency.name || '') + ' confirms your appointment on WhatsApp.')) + '</p>' +
-      '<div class="mp-bk-step"><i>1</i>' + escapeHtml(t('Elige el día', 'Pick the day')) + '</div>' +
+    var html = '<p style="margin:0;font-size:.9rem;color:var(--on-sand)">' + escapeHtml(PREVIEW ? t('Vista previa con horarios de muestra. Al publicar tu página se ven los tuyos.', 'Preview with sample times. Yours show once your page is live.')
+        : t('Elige día y hora. ' + (agency.name || '') + ' confirma tu cita y te avisa por WhatsApp.', 'Pick a day and time. ' + (agency.name || '') + ' confirms your appointment on WhatsApp.')) + '</p>' +
+      '<div class="mp-bk-cols"><div><div class="mp-bk-step"><i>1</i>' + escapeHtml(t('Elige el día', 'Pick the day')) + '</div>' +
       '<div class="mp-cal-nav"><button type="button" data-bk-mo="-1"' + (mi > 0 ? '' : ' disabled') + ' aria-label="' + escapeHtml(t('Mes anterior', 'Previous month')) + '">‹</button>' +
         '<b>' + escapeHtml((isEn() ? MONTHS_EN : MONTHS_ES)[ym[1] - 1] + ' ' + ym[0]) + '</b>' +
         '<button type="button" data-bk-mo="1"' + (mi < months.length - 1 ? '' : ' disabled') + ' aria-label="' + escapeHtml(t('Mes siguiente', 'Next month')) + '">›</button></div>' +
-      '<div class="mp-cal">' + cells + '</div>';
+      '<div class="mp-cal">' + cells + '</div></div><div>';
+    if (!day) html += '<p class="mp-bk-hint">' + escapeHtml(t('Toca un día disponible para ver sus horarios.', 'Tap an available day to see its times.')) + '</p>';
     if (day) {
       html += '<div class="mp-bk-step"><i>2</i>' + escapeHtml(t('Elige la hora', 'Pick the time')) + ' · ' + escapeHtml(fmtDay(BK.day)) + '</div><div class="mp-times">' +
         day.times.map(function (tm) { return '<button type="button" data-bk-time="' + tm + '" class="' + (BK.time === tm ? 'on' : '') + '">' + tm + '</button>'; }).join('') + '</div>';
@@ -776,22 +827,29 @@ __META__
       html += '<div class="mp-bk-step"><i>3</i>' + escapeHtml(t('Tus datos', 'Your details')) + '</div><div class="mp-bk-f">' +
         (BK.services.length ? '<label>' + escapeHtml(t('Servicio', 'Service')) + '<select id="bk-svc"><option value="">' + escapeHtml(t('— Elige (opcional) —', '— Pick (optional) —')) + '</option>' +
           BK.services.map(function (x) { return '<option value="' + escapeHtml(x.id) + '"' + (BK.svc === x.id ? ' selected' : '') + '>' + escapeHtml(isEn() ? (x.title_en || x.title_es) : x.title_es) + '</option>'; }).join('') + '</select></label>' : '') +
-        '<label>' + escapeHtml(t('Tu nombre', 'Your name')) + '<input id="bk-name" maxlength="120" autocomplete="name"></label>' +
-        '<label>' + escapeHtml(t('Tu WhatsApp', 'Your WhatsApp')) + '<input id="bk-phone" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="238 000 0000"></label>' +
-        '<label>' + escapeHtml(t('Comentario (opcional)', 'Comment (optional)')) + '<textarea id="bk-note" maxlength="500" rows="2"></textarea></label>' +
+        '<label>' + escapeHtml(t('Tu nombre', 'Your name')) + '<input id="bk-name" maxlength="120" autocomplete="name" value="' + escapeHtml(BK.name || '') + '"></label>' +
+        '<label>' + escapeHtml(t('Tu WhatsApp', 'Your WhatsApp')) + '<input id="bk-phone" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="238 000 0000" value="' + escapeHtml(BK.phone || '') + '"></label>' +
+        '<label>' + escapeHtml(t('Comentario (opcional)', 'Comment (optional)')) + '<textarea id="bk-note" maxlength="500" rows="2">' + escapeHtml(BK.note || '') + '</textarea></label>' +
         '<button class="mp-cta-g mp-gold" type="button" id="bk-send">' + escapeHtml(t('Solicitar cita · ', 'Request · ') + BK.time) + '</button>' +
         '<div class="mp-bk-msg" id="bk-msg" aria-live="polite"></div></div>';
     }
-    html += '<p class="mp-bk-note">' + escapeHtml(t('Tu cita queda pendiente hasta que ' + (agency.name || 'el negocio') + ' la confirme.', 'Your appointment is pending until ' + (agency.name || 'the business') + ' confirms it.')) + '</p>';
+    html += '</div></div><p class="mp-bk-note">' + escapeHtml(t('Tu cita queda pendiente hasta que ' + (agency.name || 'el negocio') + ' la confirme.', 'Your appointment is pending until ' + (agency.name || 'the business') + ' confirms it.')) + '</p>';
     // Short privacy notice where the client's name and WhatsApp are collected: the business is the controller,
     // PropLync stores it on its behalf (mini/privacidad.html#clientes).
     html += '<p class="mp-bk-note">' + escapeHtml(t((agency.name || 'El negocio') + ' recibe tu nombre, WhatsApp y comentario para atender tu cita; WebListo los guarda por su cuenta. ',
       (agency.name || 'The business') + ' receives your name, WhatsApp and comment to handle your appointment; WebListo stores them on its behalf. ')) +
       '<a href="/privacidad#clientes" target="_blank" rel="noopener">' + escapeHtml(t('Aviso de privacidad', 'Privacy notice')) + '</a></p>';
     bkShell(html);
+    if (BK.notice) { var nb = document.createElement('p'); nb.className = 'mp-bk-msg'; nb.setAttribute('role', 'alert'); nb.textContent = BK.notice; document.getElementById('mp-bk').prepend(nb); BK.notice = ''; }
   }
-  function openBooking(serviceId) {
-    BK = { slots: [], services: [], month: '', day: null, time: null, svc: serviceId || null };
+  /* keep: the details already typed, when a time was taken and the free times are read again. */
+  function loadBooking(serviceId, keep) {
+    BK = Object.assign({ name: '', phone: '', note: '', opened: false }, keep || {}, { slots: [], services: [], month: '', day: null, time: null, svc: serviceId || null });
+    if (PREVIEW) {
+      BK.slots = sampleSlots(); BK.services = services.map(function (x) { return { id: x.id, title_es: x.title_es, title_en: x.title_en }; });
+      BK.month = BK.slots.filter(function (x) { return x.times.length; })[0].date.slice(0, 7);
+      bkRender(); return;
+    }
     bkShell('<p style="text-align:center;color:var(--on-sand)">' + escapeHtml(t('Cargando horarios…', 'Loading times…')) + '</p>');
     fetch('/api/agenda?slug=' + encodeURIComponent(agency.slug || ''), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
@@ -803,11 +861,14 @@ __META__
         bkRender();
       })
       .catch(function () { bkShell('<p style="text-align:center;color:#a23a24">' + escapeHtml(t('No pudimos cargar la agenda. Intenta en un momento.', 'Could not load the calendar. Try again shortly.')) + '</p>'); });
-    if (data.state === 'active') miniTrack('mini_book_open', { slug: agency.slug });
   }
-  sheet.addEventListener('click', function (e) {
-    if (!BK) return;
-    var dd = e.target.closest('[data-bk-day]'); if (dd) { BK.day = dd.getAttribute('data-bk-day'); BK.time = null; bkRender(); return; }
+  /* The section gets shorter (sent) or starts over (time taken): bring its start back into view, where the news is. */
+  function bkTop() { document.getElementById('mp-book').scrollIntoView({ block: 'start' }); document.getElementById('mp-book-h').focus({ preventScroll: true }); }
+  /* The calendar is always on the page now, so "opened" means the client touched it, not that it was drawn. */
+  function bkOpened() { if (BK.opened) return; BK.opened = true; if (data.state === 'active') miniTrack('mini_book_open', { slug: agency.slug }); }
+  root.addEventListener('click', function (e) {
+    if (!BK || !e.target.closest('#mp-bk')) return;
+    var dd = e.target.closest('[data-bk-day]'); if (dd) { bkOpened(); BK.day = dd.getAttribute('data-bk-day'); BK.time = null; bkRender(); var on = document.querySelector('[data-bk-day].on'); if (on) on.focus({ preventScroll: true }); return; }
     var mo = e.target.closest('[data-bk-mo]');
     if (mo && !mo.disabled) {
       var months = BK.slots.map(function (d) { return d.date.slice(0, 7); }).filter(function (m, i, a) { return a.indexOf(m) === i; });
@@ -830,7 +891,7 @@ __META__
       .then(function (x) {
         if (!x.ok) {
           btn.disabled = false;
-          if (x.d.error === 'slot_taken') { out.textContent = t('Ese horario se acaba de ocupar. Elige otro.', 'That time was just taken. Pick another.'); openBooking(svcId); return; }
+          if (x.d.error === 'slot_taken') { loadBooking(svcId, { name: name, phone: phone, note: note, opened: true, notice: t('Ese horario se acaba de ocupar. Elige otro.', 'That time was just taken. Pick another.') }); bkTop(); return; }
           out.textContent = x.status === 429 ? t('Demasiados intentos. Espera un momento.', 'Too many attempts. Wait a moment.') : t('No se pudo enviar. Intenta de nuevo.', 'Could not send. Try again.');
           return;
         }
@@ -839,7 +900,7 @@ __META__
         bkShell('<div class="mp-bk-ok">' + icon('i-cal') + '<b>' + escapeHtml(t('Solicitud enviada', 'Request sent')) + '</b>' +
           '<p style="margin:0 0 16px;color:var(--on-sand)">' + escapeHtml(fmtDay(BK.day) + ' · ' + BK.time) + '<br>' + escapeHtml(t((agency.name || '') + ' te confirma por WhatsApp.', (agency.name || '') + ' will confirm on WhatsApp.')) + '</p>' +
           (wa ? '<a class="mp-cta-g mp-gold" href="' + wa + '" target="_blank" rel="noopener">' + icon('i-wa') + escapeHtml(t('Avisar por WhatsApp', 'Let them know on WhatsApp')) + '</a>' : '') + '</div>');
-        BK = null;
+        BK = null; bkTop();
         miniTrack('mini_book_request', { slug: agency.slug });
       })
       .catch(function () { btn.disabled = false; out.textContent = t('Sin conexión. Intenta de nuevo.', 'No connection. Try again.'); });
@@ -930,7 +991,7 @@ __META__
 
   function render() {
     var html;
-    if (LIVE) html = barHTML() + heroHTML() + servicesHTML() + assetsHTML() + (showListings() ? listHTML() : '') + signHTML() + footHTML() + (PREVIEW ? publishHTML() : '');
+    if (LIVE) html = barHTML() + heroHTML() + servicesHTML() + bookingHTML() + assetsHTML() + (showListings() ? listHTML() : '') + signHTML() + footHTML() + (PREVIEW ? publishHTML() : '');
     else if (data.state === 'preview_loading') html = offHTML(t('Vista previa', 'Preview'), escapeHtml(t('Cargando…', 'Loading…')), '');
     else if (data.state === 'preview_private') html = offHTML(t('Vista previa privada', 'Private preview'),
       escapeHtml(t('Esta vista previa es', 'This preview is')) + ' <em>' + escapeHtml(t('privada', 'private')) + '</em>',
@@ -938,7 +999,9 @@ __META__
       '<a class="mp-btn mp-btn-main" href="/panel?preview=1">' + escapeHtml(t('Soy el dueño · Entrar', 'I am the owner · Sign in')) + '</a>') + footHTML();
     else if (data.state === 'paused') html = barHTML() + offHTML(t('Página en pausa', 'Page paused'), nameHTML(agency.name), t('Esta página no está disponible por ahora. Si buscas a este asesor, escríbele directamente.', 'This page is not available right now. If you are looking for this agent, contact them directly.')) + footHTML();
     else html = offHTML('WebListo', escapeHtml(t('Página no encontrada', 'Page not found')), t('Esta página no existe o cambió de dirección. Revisa el link que te compartieron.', 'This page does not exist or has moved. Check the link you were sent.')) + footHTML();
+    bkKeep();
     root.innerHTML = html;
+    if (LIVE) watchBooking();
     var car = document.getElementById('mp-carousel'), dots = document.getElementById('mp-dots');
     if (car && dots) car.addEventListener('scroll', function () {
       var items = car.children, best = 0, mid = car.scrollLeft + car.clientWidth / 2, d = Infinity;
@@ -1004,7 +1067,7 @@ __META__
   function closeSheet() {
     if (sheet.open) { if (typeof sheet.close === 'function') sheet.close(); else sheet.removeAttribute('open'); }
   }
-  sheet.addEventListener('close', function () { setFocus(null); setParam('s', null); BK = null; });
+  sheet.addEventListener('close', function () { setFocus(null); setParam('s', null); });
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
 
   function share(p, btn) {

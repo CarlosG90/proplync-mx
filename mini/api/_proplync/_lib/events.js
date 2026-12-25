@@ -4,7 +4,7 @@
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * Visitors' browsers send funnel events (supabase/014_events.sql). Both PropLync
- * (api/leads.js ?action=event) and the PropLync Mini project (mini/api/signup.js
+ * (api/leads.js ?action=event) and the WebListo project (mini/api/signup.js
  * ?action=event) accept them, each with its own fixed list of names, under the same
  * rules: an anonymous tab id, never an IP, name, email or phone; short plain labels.
  * -----------------------------------------------------------------------------

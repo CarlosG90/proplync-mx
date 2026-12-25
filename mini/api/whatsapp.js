@@ -2,7 +2,7 @@
  * WebListo · WhatsApp webhook (Meta WhatsApp Cloud API)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * A Mini customer's clients write to the business's WhatsApp number. Meta posts
+ * A WebListo customer's clients write to the business's WhatsApp number. Meta posts
  * each message here; the owner's assistant (api/_bot.js) answers from what the
  * owner taught it, and hands the chat to the owner when it should.
  *

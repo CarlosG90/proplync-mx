@@ -2,7 +2,7 @@
  * WebListo · business types (templates)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * Mini started as "all your properties in one link" for real-estate agents. Any
+ * WebListo started as "all your properties in one link" for real-estate agents. Any
  * person who provides services can now make their page, so each kind of business
  * has a template: what the page calls itself, whether it shows properties, the
  * services we suggest, the WhatsApp greeting, and (for the case CRM) the job types
@@ -15,7 +15,7 @@
  * keep the old list: a new business type would not show up for them.
  *
  * WHY A CLASSIC SCRIPT AND NOT AN ES MODULE
- * The Mini pages are plain <script> pages with no build step, and the functions
+ * The WebListo pages are plain <script> pages with no build step, and the functions
  * need the same list to validate a save. A classic script that sets
  * globalThis.MINI_TYPES runs in both: browsers load it with <script src>, and
  * mini/api/_business-types.js imports it for the side effect and re-exports it.

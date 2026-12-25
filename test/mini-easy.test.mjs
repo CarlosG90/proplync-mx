@@ -1,4 +1,4 @@
-/* PropLync Mini · making a page easy to finish: the link (slug) rules and the "Tu página al X%" checklist. */
+/* WebListo · making a page easy to finish: the link (slug) rules and the "Tu página al X%" checklist. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

@@ -1,4 +1,4 @@
-/* PropLync Mini for any service business (supabase/019): business types, the services catalog,
+/* WebListo for any service business (supabase/019): business types, the services catalog,
    and how a services-only page renders. Database faked, no network. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

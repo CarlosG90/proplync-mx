@@ -13,7 +13,7 @@
   'use strict';
   var PIXEL_ID = '1101898939559405';
   var KEY = 'wl_ads_consent';          // 'yes' | 'no', kept in this browser
-  var PRICES = { page: 249, crm: 149 }; // MXN, same as js/pay-config.js and api/_lib/plans.js
+  var PRICES = { starter: 49, page: 249, page_year: 799, negocio: 499 }; // MXN, same as js/pay-config.js and api/_lib/plans.js
   var loaded = false;
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -47,7 +47,7 @@
     if (name === 'mini_preview') send('ViewContent', props.business_type ? { content_category: props.business_type } : {});
     else if (name === 'mini_signup') send('CompleteRegistration', props.business_type ? { content_category: props.business_type } : {});
     else if (name === 'mini_checkout_open') {
-      try { sessionStorage.setItem('wl_product', props.product === 'crm' ? 'crm' : 'page'); } catch (e) {}
+      try { sessionStorage.setItem('wl_product', PRICES[props.product] ? props.product : 'page'); } catch (e) {}
       send('InitiateCheckout', { value: PRICES[props.product] || PRICES.page, currency: 'MXN' });
     } else if (name === 'mini_checkout_return' && props.result === 'ok') {
       var p = 'page'; try { p = sessionStorage.getItem('wl_product') || 'page'; } catch (e) {}
@@ -63,22 +63,23 @@
 
   function bar() {
     var d = document.createElement('div');
+    d.id = 'wl-consent';   // js/webchat.js lifts the chat above this bar
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', es() ? 'Medición de anuncios' : 'Ad measurement');
-    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:520px;margin:0 auto;background:#0a1628;color:#f0ede8;border:1px solid rgba(201,169,110,.45);border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:520px;margin:0 auto;background:#0a1628;color:#f0ede8;border:1px solid rgba(201,169,110,.45);border-radius:14px;padding:12px 14px;font:14px/1.4 "Hanken Grotesk",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
     var msg = document.createElement('div');
     msg.textContent = es()
-      ? '¿Nos ayudas a medir nuestros anuncios? Si aceptas, Meta (Facebook e Instagram) recibe qué pasos das aquí, sin tu nombre, correo ni teléfono.'
-      : 'Help us measure our ads? If you accept, Meta (Facebook and Instagram) receives which steps you take here, without your name, email or phone.';
+      ? '¿Aceptas que Meta mida nuestros anuncios? Recibe los pasos que das aquí, sin tu nombre, correo ni teléfono.'
+      : 'May Meta measure our ads? It receives the steps you take here, without your name, email or phone.';
     var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap';
     function btn(label, primary, val) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
-      b.style.cssText = 'cursor:pointer;border-radius:10px;padding:9px 14px;font:600 14px system-ui,sans-serif;border:1px solid #c9a96e;' + (primary ? 'background:#c9a96e;color:#0a1628' : 'background:transparent;color:#f0ede8');
+      b.style.cssText = 'cursor:pointer;border-radius:10px;padding:0 16px;min-height:44px;font:600 14px inherit;font-family:inherit;border:1px solid #c9a96e;' + (primary ? 'background:#c9a96e;color:#0a1628' : 'background:transparent;color:#f0ede8');
       b.onclick = function () { set(KEY, val); d.remove(); if (val === 'yes') { load(); } };
       return b;
     }
-    var more = document.createElement('a'); more.href = '/privacidad'; more.textContent = es() ? 'Más información' : 'More information';
-    more.style.cssText = 'color:#c9a96e;font-size:13px;margin-left:auto';
+    var more = document.createElement('a'); more.href = '/privacidad'; more.textContent = es() ? 'Saber más' : 'Learn more';
+    more.style.cssText = 'color:#c9a96e;font-size:14px;margin-left:auto;padding:12px 0;text-decoration:underline';
     row.appendChild(btn(es() ? 'Aceptar' : 'Accept', true, 'yes'));
     row.appendChild(btn(es() ? 'Rechazar' : 'Decline', false, 'no'));
     row.appendChild(more);

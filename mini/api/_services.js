@@ -2,14 +2,14 @@
  * WebListo · the services catalog (mini_services, supabase/019)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * A Mini page now serves any business that sells services, not only properties.
+ * A WebListo page now serves any business that sells services, not only properties.
  * This is the validation and the CRUD for the customer's services, called from
  * mini/api/panel.js ?resource=services (no new function: the panel already has
  * the session, the rate limit and the error style).
  *
  * WHY status IS ONLY "SHOW / HIDE"
  * Listings start as drafts because they also reach PropLync search and the
- * agency page. Services appear only on the Mini page, which plans.js pageActive
+ * agency page. Services appear only on the WebListo page, which plans.js pageActive
  * already hides until it is paid, so activation never has to publish them. A
  * draft service is one the customer chose to hide.
  *

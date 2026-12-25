@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<script>/* Opening promotion, until MINI_PROMO_ENDS (api/_lib/plans.js); the server checks the date again at checkout. */
+if (Date.now() < Date.parse('2027-02-08T06:00:00Z')) document.documentElement.classList.add('promo');</script>
 <title data-es="Tu negocio en un solo link · WebListo" data-en="Your business in one link · WebListo">Tu negocio en un solo link · WebListo</title>
-<meta name="description" content="Tus servicios, tus precios y tu WhatsApp en una página con tu marca, lista en minutos. Para cualquier negocio de servicios y para asesores inmobiliarios. MXN 249 por 3 meses.">
+<meta name="description" content="Tus servicios, tus precios y tu WhatsApp en una página con tu marca, lista en minutos. Para cualquier negocio de servicios y para asesores inmobiliarios. Desde MXN 249 por 3 meses.">
 <meta property="og:title" content="Tu negocio en un solo link, con tu marca">
-<meta property="og:description" content="Elige a qué te dedicas y en minutos tienes tu página con tus servicios y un botón directo a tu WhatsApp. MXN 249 por 3 meses.">
+<meta property="og:description" content="Elige a qué te dedicas y en minutos tienes tu página con tus servicios y un botón directo a tu WhatsApp. Desde MXN 249 por 3 meses.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WebListo">
 <meta property="og:locale" content="es_MX">
@@ -18,11 +20,11 @@
 <meta property="og:image:alt" content="WebListo: tu negocio en un solo link. Una página con tus servicios, precios y botón de WhatsApp.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Tu negocio en un solo link, con tu marca">
-<meta name="twitter:description" content="Elige a qué te dedicas y en minutos tienes tu página con tus servicios y un botón directo a tu WhatsApp. MXN 249 por 3 meses.">
+<meta name="twitter:description" content="Elige a qué te dedicas y en minutos tienes tu página con tus servicios y un botón directo a tu WhatsApp. Desde MXN 249 por 3 meses.">
 <meta name="twitter:image" content="https://weblisto.app/img/og-weblisto.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/nav.css">
 <link rel="stylesheet" href="/css/components.css">
@@ -41,7 +43,7 @@
   oficios | belleza | otro. Real estate keeps the paste-your-inventory path below. A competitor sells this by hand (MXN 250, 24 hours);
   here the agent pastes their WhatsApp inventory, sees their page exactly as it will
   look, adds photos, proves their email with a code, and the page is saved under their
-  name. It goes public once paid (MXN 249 for 3 months, up to 10 properties; plans.js).
+  name. It goes public once paid (plans and prices: api/_lib/plans.js MINI_PLANS).
   Until Mercado Pago is connected the payment is collected by hand and the page is
   released with scripts/mini.mjs activate after the agent reports it on /pago.
 
@@ -53,66 +55,125 @@
   endpoint the dashboard uses. A failed photo never fails the page.
 -->
 <style>
-  :root{--mn-max:1120px}
-  body{background:var(--paper)}
+  /* LOOK (2026-12-24, second pass): evening light on navy. The owner preferred the first page's colours to a flat
+     painted wall, so its materials are back: metallic gold, light Fraunces with a gold italic, warm paper, a tilted
+     phone. What is new is that the light in the hero takes the colour of the visitor's business (data-wall on <body>).
+     WHY THE PICKER IS IN THE HERO: under it, few visitors ever reached the first question. */
+  :root{--mn-max:1120px;--mono:var(--body);
+    --on-sand-light:#667085;--on-sand-dim:#525d70;
+    --metal:linear-gradient(160deg,#ecd6a4 0%,#d3b176 45%,#b48d4f 100%);--metal-text:linear-gradient(100deg,#f3dfb2,#d3ae6c 60%,#e8cd97);
+    --cta:#dcbd84;--wa:#1f7a4d;
+    --glow:#c9a96e;--glow-2:#2d8a85;--tone:#1f6b67}
+  body[data-wall=real_estate]{--glow:#2fa39c;--glow-2:#c9a96e;--tone:#1f6b67}
+  body[data-wall=professional]{--glow:#4a78d6;--glow-2:#c9a96e;--tone:#2c4f9c}
+  body[data-wall=trades]{--glow:#d9763c;--glow-2:#c9a96e;--tone:#a04a1d}
+  body[data-wall=beauty]{--glow:#d2558f;--glow-2:#c9a96e;--tone:#a02f66}
+  body[data-wall=commerce]{--glow:#3fa869;--glow-2:#c9a96e;--tone:#24703f}
+  body[data-wall=general]{--glow:#8a63d2;--glow-2:#c9a96e;--tone:#5d3d9c}
+  body{background:var(--white)}
   .mn-wrap{max-width:var(--mn-max);margin:0 auto;padding:0 var(--gutter)}
+  h1,h2{font-weight:300}
+  h3{font-weight:400}
+.btn-gold{background:var(--metal);color:var(--ink);font-size:1rem;padding:15px 28px;min-height:50px;justify-content:center}
+.btn-gold:hover{filter:brightness(1.05)}
 
-  /* ── Hero: PropLync's own look. The visual is what the product really does: one link that previews itself in a chat ── */
+header{background:rgba(10,22,40,.92);border-bottom:1px solid rgba(240,237,232,.08)}
   header nav{justify-content:space-between}
-  .mn-hero{background:var(--ink);color:var(--on-ink);padding:var(--sp-14) 0 var(--sp-16);position:relative;overflow:hidden}
-  .mn-hero::before{content:"";position:absolute;inset:0;background:
-    radial-gradient(45% 55% at 82% 30%,rgba(201,169,110,.20),transparent 70%),
-    radial-gradient(35% 40% at 10% 95%,rgba(45,138,133,.18),transparent 70%);pointer-events:none}
-  .mn-hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(240,237,232,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(240,237,232,.035) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(70% 70% at 70% 40%,#000,transparent);pointer-events:none}
-  .mn-hero-grid{display:grid;gap:var(--sp-12);align-items:center;position:relative;z-index:1}
-  .mn-eyebrow{font-family:var(--mono);font-size:var(--text-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);display:inline-flex;align-items:center;gap:12px}
-  .mn-eyebrow::before{content:"";width:28px;height:1px;background:var(--gold)}
-  .mn-hero h1{font-family:var(--display);font-weight:300;font-size:clamp(2.5rem,7vw,4.4rem);line-height:1.02;letter-spacing:-.02em;color:var(--on-ink);margin:var(--sp-5) 0}
-  .mn-hero h1 em{font-style:italic;color:var(--gold);font-weight:400}
-  .mn-hero .lede{color:var(--on-ink-dim);font-size:var(--text-md);line-height:1.65;max-width:46ch}
-  .mn-cta-row{display:flex;gap:var(--sp-4);flex-wrap:wrap;align-items:center;margin-top:var(--sp-8)}
-  .mn-hero .btn-gold{padding:15px 28px;font-size:var(--text-base)}
-  .mn-price-line{color:var(--on-ink-dim);font-size:var(--text-sm);line-height:1.4}
-  .mn-price-line b{color:var(--on-ink);font-weight:600}
-  .mn-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4);margin-top:var(--sp-10);padding-top:var(--sp-6);border-top:1px solid rgba(240,237,232,.1);max-width:520px}
-  .mn-stats b{display:block;font-family:var(--display);font-weight:300;font-size:clamp(1.6rem,4.4vw,2.2rem);color:var(--gold);line-height:1}
-  .mn-stats span{display:block;font-size:var(--text-xs);color:var(--on-ink-dim);margin-top:6px;line-height:1.4}
+  header .wrap{max-width:var(--mn-max)}
+  .mn-links{display:none;gap:var(--sp-6);margin-left:auto;font-size:.95rem;font-weight:500}
+  .mn-links a{padding:10px 0;color:var(--on-ink)}
+  .mn-links a:hover{text-decoration:underline;text-underline-offset:5px}
+  header .lang button{min-height:36px;min-width:38px;font-size:.8rem;color:var(--on-ink)}
+header .lang button.on{background:var(--metal);color:var(--ink)}
+  header .navtools .btn{min-height:38px;font-size:.88rem;padding:8px 14px}
 
-  /* the composition: the page in a phone, and the chat where that page is shared as one link */
-  .mn-visual{position:relative;justify-self:center;width:min(420px,100%);min-height:560px}
-  .mn-phone{position:absolute;right:0;top:0;width:min(290px,76vw);background:#060d18;border-radius:42px;padding:10px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px rgba(240,237,232,.08);transform:rotate(3deg)}
-  .mn-phone::before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:84px;height:20px;background:#060d18;border-radius:0 0 13px 13px;z-index:3}
-  .mn-screen{background:var(--paper);border-radius:33px;overflow:hidden;height:540px}
-  .dm-head{background:var(--ink);color:var(--on-ink);padding:38px 16px 18px}
-  .dm-logo{width:40px;height:40px;border-radius:11px;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.2rem}
-  .dm-eye{font-family:var(--mono);font-size:.48rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:12px}
-  .dm-name{font-family:var(--display);font-weight:300;font-size:1.35rem;line-height:1.1;margin-top:4px}
-  .dm-acts{display:flex;gap:6px;margin-top:12px}
-  .dm-acts span{font-size:.6rem;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid rgba(240,237,232,.18)}
-  .dm-acts span:first-child{background:var(--gold);color:var(--ink);border-color:var(--gold)}
-  .dm-list{padding:10px;display:grid;gap:10px}
-  .dm-card{background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-  .dm-card img{display:block;width:100%;height:112px;object-fit:cover}
-  .dm-card div{padding:9px 11px 11px}
-  .dm-card small{font-family:var(--mono);font-size:.45rem;letter-spacing:.12em;text-transform:uppercase;color:var(--on-sand-light)}
-  .dm-card b{display:block;font-family:var(--display);font-weight:400;font-size:.86rem;color:var(--ink);margin-top:2px}
-  .dm-card p{display:flex;justify-content:space-between;align-items:center;margin:6px 0 0;font-family:var(--mono);font-weight:700;font-size:.7rem;color:var(--ink)}
-  .dm-card p i{font-style:normal;font-family:var(--body);font-size:.56rem;font-weight:600;background:var(--gold);color:var(--ink);padding:4px 8px;border-radius:999px}
-  .mn-chat{position:absolute;left:0;bottom:6px;width:min(268px,72vw);background:#efe9df;border-radius:20px;padding:12px;box-shadow:0 30px 60px -25px rgba(0,0,0,.65);transform:rotate(-2.5deg);z-index:2}
-  .mn-chat-top{display:flex;align-items:center;gap:8px;font-size:.66rem;color:#5d5446;margin:0 2px 8px}
-  .mn-chat-top i{width:22px;height:22px;border-radius:50%;background:var(--sea);display:inline-block}
-  .mn-bub{background:#d9f2d0;border-radius:12px 12px 4px 12px;padding:6px;margin-left:18px;color:#1d1810}
-  .mn-prev{background:#fff;border-radius:8px;overflow:hidden}
-  .mn-prev img{display:block;width:100%;height:84px;object-fit:cover}
-  .mn-prev div{padding:7px 9px}
-  .mn-prev b{display:block;font-size:.68rem;line-height:1.25}
-  .mn-prev span{display:block;font-size:.58rem;color:#6b604f;margin-top:2px}
-  .mn-prev em{display:block;font-style:normal;font-size:.54rem;color:#8a7a62;margin-top:3px}
-  .mn-bub p{font-size:.66rem;margin:6px 4px 2px;line-height:1.35}
-  .mn-bub small{display:block;text-align:right;font-size:.5rem;color:#6b7b62}
-  .mn-reply{background:#fff;border-radius:12px 12px 12px 4px;padding:7px 10px;font-size:.66rem;margin:8px 30px 0 0;color:#1d1810}
-  .mn-reply small{display:block;text-align:right;font-size:.5rem;color:#8a7a62;margin-top:2px}
-  .mn-visual-note{position:absolute;right:6px;bottom:-26px;font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:var(--on-ink-faint)}
+  .mn-hero{background:linear-gradient(180deg,#0a1628,#0d1c33);color:var(--on-ink);padding:var(--sp-10) 0 0;position:relative;overflow:hidden}
+  /* the light: the visitor's colour behind the phone, a second one low on the left */
+  .mn-hero::before{content:"";position:absolute;inset:0;opacity:.5;background:
+    radial-gradient(42% 62% at 82% 42%,var(--glow),transparent 72%),
+    radial-gradient(38% 46% at 4% 100%,var(--glow-2),transparent 72%);pointer-events:none}
+  .mn-hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(240,237,232,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(240,237,232,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(75% 80% at 72% 40%,#000,transparent);mask-image:radial-gradient(75% 80% at 72% 40%,#000,transparent);pointer-events:none}
+  .mn-hero-grid{display:grid;gap:var(--sp-10);position:relative;z-index:1}
+  .mn-hero-copy{min-width:0}
+.mn-hero h1{font-size:clamp(2.6rem,1.7rem + 3.8vw,4.5rem);line-height:1.03;letter-spacing:-.022em;color:#fff;margin:0;max-width:12em;text-wrap:balance}
+  .mn-hero h1 em,.mn-end h2 em{font-style:italic;font-weight:400;background:var(--metal-text);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+  .mn-hero .lede{color:rgba(255,255,255,.88);font-size:1.12rem;line-height:1.5;max-width:34em;margin-top:var(--sp-4)}
+
+  /* the start of the builder: what you do, your name, go */
+  .mn-start{margin-top:var(--sp-6);max-width:560px}
+  .mn-start fieldset{border:0;margin:0;padding:0;min-width:0}
+  .mn-start legend,.mn-start .q{display:block;padding:0;font-weight:600;font-size:1rem;color:#fff;margin-bottom:var(--sp-2)}
+  .mn-types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mn-types label{position:relative;display:grid;cursor:pointer}
+  .mn-types input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.mn-types span{display:flex;align-items:center;gap:10px;min-height:52px;padding:7px 12px;border:1px solid rgba(240,237,232,.3);border-radius:14px;background:rgba(240,237,232,.07);font-size:.95rem;font-weight:500;line-height:1.2;color:#fff;transition:background-color .2s ease,border-color .2s ease}
+  .mn-types svg{width:21px;height:21px;flex:none;color:#e6c98f}
+.mn-types label:hover span{border-color:#e6c98f;background:rgba(240,237,232,.12)}
+.mn-types input:checked + span{background:var(--metal);border-color:transparent;color:var(--ink);font-weight:600;box-shadow:var(--shadow-gold)}
+  .mn-types input:checked + span svg{color:var(--ink)}
+  .mn-types input:focus-visible + span{outline:3px solid var(--cta);outline-offset:2px}
+  .mn-start .q{margin-top:var(--sp-4)}
+  .mn-start-row{display:grid;gap:10px}
+  .mn-start-row .mn-in{min-height:50px;border-color:#fff}
+  .mn-start-row .mn-in:focus{border-color:var(--cta);box-shadow:0 0 0 3px rgba(230,192,123,.45)}
+  .mn-start .mn-msg{color:#fff;font-weight:600;margin-top:10px}
+  .mn-start .mn-msg:empty{display:none}
+  .mn-price-line{color:rgba(255,255,255,.88);font-size:.95rem;line-height:1.5;margin-top:var(--sp-4)}
+  .mn-price-line b{color:#fff;font-weight:600}
+
+  /* the page in a phone, and the chat where it is shared */
+  .mn-visual{--s:.68;position:relative;justify-self:center;width:min(380px,100%);height:calc(844px * var(--s) + 46px)}
+  .mn-phone{position:absolute;right:8px;top:6px;width:calc(390px * var(--s) + 18px);height:calc(844px * var(--s) + 18px);background:linear-gradient(145deg,#2a3a55,#050b15 38%,#050b15 70%,#24344e);border-radius:calc(55px * var(--s) + 9px);box-shadow:0 0 0 1.5px rgba(240,237,232,.28),0 50px 90px -30px rgba(0,0,0,.8);transform:rotate(3deg)}
+  /* side buttons: action and volume on the left, power on the right */
+  .mn-phone::before,.mn-phone::after{content:"";position:absolute;width:3px;background:#2a3a55}
+  .mn-phone::before{left:-4px;top:17%;height:5%;border-radius:3px 0 0 3px;box-shadow:0 52px 0 2px #2a3a55,0 108px 0 2px #2a3a55}
+  .mn-phone::after{right:-4px;top:26%;height:13%;border-radius:0 3px 3px 0}
+  .mn-screen{position:absolute;left:9px;top:9px;width:390px;height:844px;transform:scale(var(--s));transform-origin:0 0;background:#f8f5f0;border-radius:55px;overflow:hidden;display:flex;flex-direction:column;line-height:1.35}
+  .ip-bar{flex:none;position:relative;height:50px;display:flex;align-items:center;justify-content:space-between;padding:4px 34px 0;font-size:17px;font-weight:600;color:#fff}
+  .ip-bar i{position:absolute;left:50%;top:11px;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000}
+  .ip-bar svg{width:66px;height:13px;fill:currentColor}
+  .ip-home{position:absolute;left:50%;bottom:8px;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#0a1628}
+  .dm-head{flex:none;background:var(--ink);color:var(--on-ink);padding:14px 22px 22px}
+  .dm-top{background:radial-gradient(110% 150% at 100% 0,var(--tone),transparent 70%),var(--ink)}
+  .dm-logo{width:58px;height:58px;border-radius:16px;background:var(--metal);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.75rem}
+  .dm-eye{font-size:.9rem;color:var(--cta);margin-top:14px}
+  .dm-name{font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1.12;margin-top:2px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dm-acts{display:flex;gap:8px;margin-top:16px}
+  .dm-acts span{font-size:.92rem;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid rgba(240,237,232,.35)}
+  .dm-acts span:first-child{background:var(--metal);color:var(--ink);border-color:transparent}
+  .dm-list{flex:1;min-height:0;overflow:hidden;padding:16px 16px 0;display:flex;flex-direction:column;gap:11px}
+  .dm-card{flex:none;background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
+  .dm-card img{display:block;width:100%;height:150px;object-fit:cover}
+  .dm-card div{padding:11px 14px 13px}
+  .dm-card small{font-size:.8rem;color:var(--on-sand-dim)}
+  .dm-card b,.dm-svc b{display:block;font-weight:600;font-size:1.03rem;line-height:1.25;color:var(--ink)}
+  .dm-svc{flex:none;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 12px;display:grid;grid-template-columns:54px 1fr;gap:13px;align-items:center;box-shadow:var(--shadow-card)}
+  .dm-svc .ic{width:54px;height:54px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,#fff)}
+  .dm-svc .ic svg{width:28px;height:28px}
+  .dm-card p,.dm-svc p{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0 0;font-size:.95rem;color:var(--on-sand-dim);white-space:nowrap}
+  .dm-card p i,.dm-svc p i{font-style:normal;font-size:.85rem;font-weight:600;background:var(--metal);color:var(--ink);padding:6px 15px;border-radius:999px}
+  .dm-book{flex:none}
+  .dm-book b{display:block;font-weight:600;font-size:1.03rem;color:var(--ink);margin:8px 0 10px}
+  .dm-book div{display:flex;gap:8px}
+  .dm-book span{flex:1;text-align:center;font-size:.95rem;font-weight:600;padding:12px 0;border:1px solid var(--sand-3);border-radius:12px;color:var(--ink);background:#fff}
+  .dm-book span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .dm-float{flex:none;margin:10px 16px 28px;padding:15px;border-radius:999px;background:var(--metal);color:var(--ink);font-weight:600;font-size:1rem;text-align:center}
+  /* what the page is for: the client's message, arriving */
+  .mn-chat{position:absolute;left:0;bottom:64px;width:min(250px,72%);background:#efe7db;border-radius:20px;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);transform:rotate(-2.5deg);z-index:2;color:#1d1810;font-size:.84rem;line-height:1.35}
+  .mn-chat-top{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#5d5446;margin:0 2px 9px}
+  .mn-chat-top i{width:26px;height:26px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center}
+  .mn-chat-top svg{width:15px;height:15px}
+  .mn-bub{background:#d8f3cf;border-radius:14px 14px 4px 14px;padding:6px;margin-left:22px}
+  .mn-prev{display:flex;align-items:center;gap:9px;background:#fff;border-radius:10px;padding:8px}
+  .mn-prev .ic{width:34px;height:34px;flex:none;border-radius:9px;background:var(--metal);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.05rem;color:var(--ink)}
+  .mn-prev b{display:block;font-size:.82rem;line-height:1.2;overflow-wrap:anywhere}
+  .mn-prev span{font-size:.74rem;color:#6b604f}
+  .mn-prev>div:last-child{min-width:0}
+  .mn-bub p{margin:6px 5px 2px}
+  .mn-reply{background:#fff;border-radius:14px 14px 14px 4px;padding:8px 11px;margin:8px 22px 0 0}
+  .mn-visual-note{position:absolute;right:8px;width:calc(390px * var(--s) + 18px);bottom:0;text-align:center;font-size:.76rem;color:rgba(255,255,255,.75)}
+  .mn-paint{animation:mn-paint .45s ease both}
+  @keyframes mn-paint{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 
   /* start: paste a message, or upload photos */
   .mn-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--sand);border-radius:999px;padding:5px;margin:var(--sp-5) 0 var(--sp-2)}
@@ -132,17 +193,16 @@
   .mn-pp button{border:0;background:none;color:var(--on-sand-light);font-size:1.3rem;cursor:pointer;padding:4px 8px}
 
   /* ── The application: stepper + cards ── */
-  .mn-app{padding:var(--sp-14) 0 var(--sp-12)}
+  .mn-app{padding:var(--sp-10) 0 var(--sp-12);background:var(--paper);scroll-margin-top:64px}
   .mn-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:720px;margin:0 auto var(--sp-8)}
-  .mn-step{display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--on-sand-light);text-align:center}
+  .mn-step{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.86rem;font-weight:500;color:var(--on-sand-light);text-align:center}
   .mn-step i{width:100%;height:3px;border-radius:3px;background:var(--sand-2)}
   .mn-step.on{color:var(--ink)}
-  .mn-step.on i{background:var(--gold)}
+  .mn-step.on i{background:var(--gold-deep)}
   .mn-step.done i{background:var(--sea)}
   .mn-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--sp-7);max-width:720px;margin:0 auto var(--sp-5);box-shadow:var(--shadow-card)}
   .mn-card-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:var(--sp-2)}
-  .mn-num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--gold);font-family:var(--mono);font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center}
-  .mn-card h2{font-size:var(--text-xl);color:var(--ink);font-weight:400}
+  .mn-card h2{font-size:var(--text-xl);color:var(--ink);font-weight:400;margin-bottom:var(--sp-2)}
   .mn-hint{color:var(--on-sand-dim);font-size:var(--text-sm);line-height:1.6}
   .mn-sub{font-size:var(--text-lg);color:var(--ink);font-weight:400;margin:var(--sp-7) 0 var(--sp-2)}
   textarea.mn-in{min-height:190px;resize:vertical;line-height:1.55}
@@ -196,8 +256,6 @@
   /* No photo yet: a short, light tile with a house mark, not a big dark slab that reads as broken. */
   .mn-pv-grid .pcard-photo.is-empty{aspect-ratio:5/2;background:linear-gradient(135deg,var(--sand),var(--sand-2));display:flex;align-items:center;justify-content:center}
   .mn-pv-grid .pcard-photo.is-empty::after{display:none}
-  /* phone header: brand, Mi página and ES/EN must all fit in 390px */
-  @media (max-width:420px){header nav{gap:10px} header .wordmark{font-size:1.02rem} header .navtools{gap:8px} header .navtools .btn{padding:8px 11px !important}}
   .mn-nophoto{width:34px;height:34px;color:var(--on-sand-light);opacity:.55}
   .mn-pv-grid .pcard-foot{gap:10px}
   .mn-pv-grid .pcard-price{white-space:nowrap;font-size:1rem}
@@ -207,15 +265,6 @@
   .mn-pv-cta{font-weight:600;font-size:.74rem;padding:8px 14px;border-radius:999px;background:var(--gold);color:var(--ink);white-space:nowrap}
   .mn-pv-foot{padding:14px;text-align:center;font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--on-sand-light);border-top:1px solid var(--line)}
 
-  /* "¿A qué te dedicas?": one tap picks the template (mini/js/business-types.js) */
-  .mn-types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:var(--sp-2)}
-  .mn-types button{border:1.5px solid var(--sand-3);background:var(--white);border-radius:var(--radius);padding:12px 12px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);min-height:64px;display:flex;flex-direction:column;gap:3px;transition:border-color var(--duration) ease,box-shadow var(--duration) ease}
-  .mn-types button b{font-size:.92rem;font-weight:600;line-height:1.25}
-  .mn-types button small{font-size:.72rem;color:var(--on-sand-dim);line-height:1.35}
-  .mn-types button:hover{border-color:var(--sea)}
-  .mn-types button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(45,138,133,.25)}
-  .mn-types button[aria-checked=true]{border-color:var(--sea);background:rgba(45,138,133,.07);box-shadow:0 0 0 1px var(--sea)}
-  .mn-types button.wide{grid-column:1 / -1}
   /* the services checklist: ticked from the template, one tap to drop, one field to add */
   .mn-svcs{display:grid;gap:8px;margin-top:var(--sp-3)}
   .mn-svc{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 12px;background:var(--paper);cursor:pointer;font-size:var(--text-sm);color:var(--ink);line-height:1.35}
@@ -235,10 +284,17 @@
   .mn-pv-svc{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
   .mn-pv-svc b{font-family:var(--display);font-weight:400;font-size:1rem;color:var(--ink);line-height:1.25}
   .mn-pv-svc small{display:block;font-size:.72rem;color:var(--on-sand-dim);margin-top:3px}
-  .dm-svc{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
-  .dm-svc b{display:block;font-family:var(--display);font-weight:400;font-size:.84rem;color:var(--ink)}
-  .dm-svc p{display:flex;justify-content:space-between;align-items:center;margin:6px 0 0;font-family:var(--mono);font-weight:700;font-size:.66rem;color:var(--ink)}
-  .dm-svc p i{font-style:normal;font-family:var(--body);font-size:.56rem;font-weight:600;background:var(--gold);color:var(--ink);padding:4px 8px;border-radius:999px}
+
+  /* bookings: the days they work */
+  .mn-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:460px;margin-top:var(--sp-3)}
+  .mn-days label{position:relative;cursor:pointer}
+  .mn-days input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+  .mn-days span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1.5px solid var(--sand-3);border-radius:10px;font-size:.92rem;color:var(--ink)}
+  .mn-days input:checked + span{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+  .mn-days input:focus-visible + span{outline:3px solid var(--gold);outline-offset:2px}
+  .mn-ag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-top:var(--sp-3)}
+  .mn-ag-grid label{display:grid;gap:5px;font-size:var(--text-sm);font-weight:600;color:var(--on-sand-dim)}
+  .mn-pv-book{display:flex;align-items:center;justify-content:center;min-height:42px;margin:0 14px 14px;border-radius:12px;background:var(--metal);color:var(--ink);font-weight:600;font-size:.9rem}
 
   /* the done state */
   .mn-link{font-family:var(--mono);font-size:var(--text-sm);word-break:break-all;background:var(--paper);border:1px solid var(--line);padding:12px 14px;border-radius:var(--radius-sm);margin-top:var(--sp-3);color:var(--ink)}
@@ -247,95 +303,160 @@
   .mn-next li svg{width:18px;height:18px;flex:none;color:var(--sea);margin-top:2px}
   .mn-ok-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(45,138,133,.1);color:var(--sea-deep);font-size:var(--text-xs);font-weight:600;padding:6px 12px;border-radius:999px;margin-bottom:var(--sp-3)}
 
-  /* ── How it works ── */
-  .mn-how{background:var(--white);padding:var(--sp-16) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .mn-sec-head{text-align:center;max-width:46rem;margin:0 auto var(--sp-10)}
-  .mn-sec-head h2{font-size:var(--text-3xl);color:var(--ink)}
-  .mn-sec-head p{margin-top:var(--sp-4);color:var(--on-sand-dim);font-size:var(--text-md);line-height:1.7}
-  .mn-how-grid{display:grid;gap:var(--sp-5)}
-  .mn-how-item{padding:var(--sp-6);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--paper)}
-  .mn-how-item .k{font-family:var(--mono);font-size:var(--text-xs);letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
-  .mn-how-item h3{font-size:var(--text-lg);color:var(--ink);margin:var(--sp-3) 0 var(--sp-2)}
-  .mn-how-item p{color:var(--on-sand-dim);font-size:var(--text-sm);line-height:1.65}
+  /* ── Sections below the hero ── */
+  .mn-sec{padding:var(--sp-20) 0}
+  .mn-sec h2,.mn-end h2{font-size:clamp(1.9rem,1.4rem + 2vw,2.9rem);line-height:1.1;color:var(--ink);max-width:16em;text-wrap:balance}
+  .mn-sec-lede{margin-top:var(--sp-3);color:var(--on-sand-dim);font-size:1.08rem;line-height:1.55;max-width:38em}
+  .mn-sec{background:var(--paper)}
+  .mn-tint{background:var(--white)}
 
-  /* ── Pricing ── */
-  /* Real customer pages, shown as phones. Screenshots (img/examples/) rather than live iframes:
+  /* ── Reservations: navy like the hero, so it reads as the second thing to know ── */
+  .mn-book{background:radial-gradient(45% 60% at 80% 45%,rgba(45,138,133,.45),transparent 72%),radial-gradient(40% 50% at 0 0,rgba(201,169,110,.22),transparent 70%),#0a1628;color:var(--on-ink);scroll-margin-top:64px;overflow:hidden}
+  .mn-book h2{color:#fff}
+  .mn-book h2 em{font-style:italic;font-weight:400;background:var(--metal-text);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+  .mn-book-grid{display:grid;gap:var(--sp-12);align-items:center}
+  .mn-book-lede{margin-top:var(--sp-4);color:rgba(255,255,255,.86);font-size:1.08rem;line-height:1.55;max-width:32em}
+  .mn-book-steps{list-style:none;counter-reset:b;margin:var(--sp-8) 0;padding:0;display:grid;gap:var(--sp-5)}
+  .mn-book-steps li{counter-increment:b;display:grid;grid-template-columns:44px 1fr;column-gap:var(--sp-3)}
+  .mn-book-steps li::before{content:counter(b);grid-row:span 2;width:36px;height:36px;border-radius:50%;background:var(--metal);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700}
+  .mn-book-steps h3{font-family:var(--body);font-weight:600;font-size:1.08rem;color:#fff}
+  .mn-book-steps p{margin-top:4px;color:rgba(255,255,255,.78);line-height:1.5;max-width:32em}
+  .mn-book-note{margin-top:var(--sp-3);color:rgba(255,255,255,.7);font-size:.92rem}
+  .mn-book-visual{--s:.68;position:relative;justify-self:center;width:min(380px,100%);height:calc(844px * var(--s) + 30px)}
+  .mn-book-visual .mn-phone{right:calc(50% - 195px * var(--s) - 9px);transform:rotate(-2deg)}
+  .bk-body{flex:1;display:flex;flex-direction:column;padding:18px 18px 0;color:var(--ink)}
+  .bk-month{font-family:var(--display);font-weight:400;font-size:1.3rem;text-align:center}
+  .bk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center}
+  .bk-cal em{font-style:normal;font-size:.75rem;font-weight:600;color:var(--on-sand-light)}
+  .bk-cal span{height:44px;display:flex;align-items:center;justify-content:center;border-radius:11px;font-size:.95rem;font-weight:600}
+  .bk-cal span:not(:empty){background:#fff;border:1px solid var(--line)}
+  .bk-cal span.off{background:none;border-color:transparent;color:#98a1b0;text-decoration:line-through;font-weight:400}
+  .bk-cal span.on{background:var(--ink);color:#fff}
+  .bk-day{margin:18px 0 10px;font-size:1.03rem}
+  .bk-times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bk-times span{padding:11px 0;text-align:center;border:1px solid var(--sand-3);border-radius:999px;background:#fff;font-weight:600}
+  .bk-times .on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .bk-times .no{background:none;color:#98a1b0;text-decoration:line-through}
+  .mn-req{position:absolute;right:0;bottom:6%;z-index:2;width:min(230px,70%);background:#fff;color:var(--ink);border-radius:16px;padding:13px 14px;box-shadow:0 24px 50px -16px rgba(0,0,0,.7);transform:rotate(2deg);font-size:.86rem;line-height:1.35}
+  .mn-req b,.mn-req span{display:block}
+  .mn-req span{color:var(--on-sand-dim);margin-top:2px}
+  .mn-req div{display:flex;gap:6px;margin-top:10px}
+  .mn-req i{flex:1;text-align:center;font-style:normal;font-weight:600;font-size:.8rem;padding:7px 0;border-radius:999px;border:1px solid var(--sand-3)}
+  .mn-req i.ok{background:var(--metal);border-color:transparent}
+  @media (min-width:760px){.mn-book-grid{grid-template-columns:1.1fr 1fr}.mn-book-visual{--s:.62}}
+  @media (min-width:900px){.mn-book-visual{--s:.72}}
+
+  /* Real customer pages beside that customer's own words. Screenshots (img/examples/) rather than live iframes:
      the landing stays fast and a customer's later edit can't break it. Refresh them by hand. */
-  .mn-ex{padding:var(--sp-16) 0}
-  .mn-ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4);max-width:760px;margin:0 auto}
-  .mn-ex-card{display:block;text-decoration:none;color:inherit}
-  .mn-ex-phone{border-radius:28px;padding:7px;background:#0a1628;box-shadow:0 18px 40px rgba(10,22,40,.22),0 0 0 1px rgba(201,169,110,.35);transition:transform .25s ease}
-  .mn-ex-card:hover .mn-ex-phone{transform:translateY(-4px)}
-  /* While a screenshot loads (lazy, so on a slow phone that can take seconds) the screen shows that page's own
-     colours with a soft moving sheen, not a black box that looks broken. --ex-a/--ex-b are set per page below. */
-  .mn-ex-phone img{display:block;width:100%;height:auto;aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:22px;
-    background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.16) 50%,transparent 70%) 0 0/250% 100%,
-               linear-gradient(180deg,var(--ex-a,#1d2a3f) 0 26%,var(--ex-b,#0a1628) 26%);
-    animation:mn-ex-sheen 1.6s linear 8}
-  @keyframes mn-ex-sheen{from{background-position:120% 0,0 0}to{background-position:-120% 0,0 0}}
-  @media (prefers-reduced-motion:reduce){.mn-ex-phone img{animation:none}}
-  .mn-ex-meta{margin-top:var(--sp-4);text-align:center}
-  .mn-ex-meta b{display:block;font-family:var(--display);font-weight:500;font-size:var(--text-lg);color:var(--ink)}
-  .mn-ex-meta small{display:block;margin-top:2px;font-size:var(--text-sm);color:var(--on-sand-dim)}
-  .mn-ex-meta span{display:inline-block;margin-top:var(--sp-2);font-family:var(--mono);font-size:var(--text-xs);letter-spacing:.08em;color:var(--gold)}
-  /* Customer quotes under the example phones. Full width, not one per column: at 390 px a
-     column is ~170 px and a quote there would be a narrow tower of text. */
-  .mn-tst{max-width:620px;margin:var(--sp-10) auto 0;display:grid;gap:var(--sp-4)}
-  .mn-tst figure{margin:0;padding:var(--sp-5) var(--sp-6);background:#fff;border-radius:18px;border:1px solid rgba(201,169,110,.35);border-left:3px solid var(--gold);box-shadow:0 10px 28px rgba(10,22,40,.08);position:relative}
-  .mn-tst blockquote{margin:0;font-family:var(--display);font-size:var(--text-lg);line-height:1.45;color:var(--ink)}
-  .mn-tst figcaption{margin-top:var(--sp-4);font-size:var(--text-sm);color:var(--on-sand-dim)}
-  .mn-tst figcaption b{color:var(--ink);font-weight:600}
-  @media (min-width:720px){.mn-ex-grid{gap:var(--sp-10)}.mn-ex-phone{border-radius:38px;padding:10px}.mn-ex-phone img{border-radius:29px}}
-  .mn-pricing{padding:var(--sp-16) 0}
-  .mn-tiers{display:grid;gap:var(--sp-5);max-width:860px;margin:0 auto}
-  .mn-tier{background:var(--white);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--sp-7);box-shadow:var(--shadow-card);position:relative;display:flex;flex-direction:column}
-  .mn-tier.best{border-color:var(--gold);box-shadow:var(--shadow-gold)}
-  .mn-tag{position:absolute;top:-12px;left:var(--sp-7);background:var(--gold);color:var(--ink);font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:5px 12px;border-radius:999px;font-weight:700}
-  .mn-tier .name{font-family:var(--display);font-size:var(--text-xl);color:var(--ink);font-weight:400}
-  .mn-tier .price{font-family:var(--display);font-size:2.4rem;color:var(--ink);margin:var(--sp-2) 0 0;line-height:1}
-  .mn-tier .price small{font-family:var(--body);font-size:var(--text-sm);color:var(--on-sand-dim);margin-left:6px}
-  .mn-tier .per{color:var(--on-sand-dim);font-size:var(--text-sm);margin-top:6px}
-  .mn-feats{list-style:none;padding:0;margin:var(--sp-5) 0 var(--sp-6);display:grid;gap:10px;flex:1}
-  .mn-feats li{display:flex;gap:10px;align-items:flex-start;font-size:var(--text-sm);color:var(--on-sand);line-height:1.5}
-  .mn-feats svg{width:16px;height:16px;flex:none;color:var(--sea);margin-top:3px}
-  .mn-feats li.soon{color:var(--on-sand-light)}
-  .mn-feats li.soon svg{color:var(--sand-3)}
-  .mn-tier .btn{justify-content:center;width:100%;padding:13px}
+  .mn-ex-list{display:grid;gap:var(--sp-14);margin-top:var(--sp-10)}
+  .mn-ex-row{margin:0;display:grid;gap:var(--sp-6);align-items:center}
+  .mn-ex-phone{display:block;width:100%;max-width:262px;border-radius:46px;padding:8px;background:linear-gradient(145deg,#2a3a55,#050b15 38%,#050b15 70%,#24344e);margin:0 auto;box-shadow:var(--shadow-xl),0 30px 60px -30px rgba(10,22,40,.5);transition:transform .35s var(--ease)}
+  .mn-ex-phone:hover{transform:translateY(-4px)}
+  .mn-ex-screen{position:relative;display:flex;flex-direction:column;aspect-ratio:390/844;border-radius:38px;overflow:hidden;background:#1f2a3d}
+  .mn-ex-screen .ip-bar{height:32px;padding:2px 22px 0;font-size:11.500px}
+  .mn-ex-screen .ip-bar i{top:7px;width:76px;height:22px;margin-left:-38px}
+  .mn-ex-screen .ip-bar svg{width:43px;height:9px}
+  .mn-ex-screen .ip-home{width:92px;height:4px;margin-left:-46px;bottom:6px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.6)}
+  /* While a screenshot loads (lazy, so on a slow phone that can take seconds) the screen shows that page's own colours. */
+  .mn-ex-phone img{display:block;flex:1;min-height:0;width:100%;object-fit:cover;object-position:top;background:linear-gradient(180deg,var(--ex-a,#1d2a3f) 0 26%,var(--ex-b,#0a1628) 26%)}
+  .mn-ex-row blockquote{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.25rem,1.05rem + .8vw,1.7rem);line-height:1.38;color:var(--ink);max-width:28em}
+  .mn-ex-row figcaption{margin-top:var(--sp-5);color:var(--on-sand-dim);line-height:1.5}
+  .mn-ex-row figcaption b{display:block;color:var(--ink);font-weight:600;font-size:1.08rem}
+  .mn-textlink{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:5px}
+  .mn-textlink:hover{text-decoration-color:var(--ink)}
 
-  /* ── FAQ ── */
-  .mn-faq{background:var(--white);padding:var(--sp-16) 0;border-top:1px solid var(--line)}
-  .mn-faq-list{max-width:760px;margin:0 auto;display:grid;gap:10px}
-  .mn-faq details{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);padding:0 var(--sp-5)}
-  .mn-faq summary{cursor:pointer;padding:var(--sp-4) 0;font-weight:600;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
-  .mn-faq summary::-webkit-details-marker{display:none}
-  .mn-faq summary::after{content:"+";font-family:var(--mono);color:var(--gold);font-size:1.1rem}
-  .mn-faq details[open] summary::after{content:"–"}
-  .mn-faq details p{padding:0 0 var(--sp-4);color:var(--on-sand-dim);font-size:var(--text-sm);line-height:1.65}
+  /* a real sequence, so it is numbered */
+  .mn-how-list{list-style:none;counter-reset:s;margin:var(--sp-10) 0 0;padding:0;display:grid;gap:var(--sp-8)}
+  .mn-how-list li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;column-gap:var(--sp-3)}
+.mn-how-list li::before{content:counter(s);font-family:var(--display);font-weight:300;font-style:italic;font-size:3.4rem;line-height:.9;background:linear-gradient(160deg,#d3b176,#96702f);-webkit-background-clip:text;background-clip:text;color:transparent;grid-row:span 2}
+  .mn-how-list h3{font-size:1.3rem;line-height:1.2;color:var(--ink)}
+  .mn-how-list p{color:var(--on-sand-dim);margin-top:6px;line-height:1.55;max-width:34em}
 
-  /* ── Footer ── */
-  .mn-foot{background:var(--ink);color:var(--on-ink-dim);padding:var(--sp-10) 0}
-  .mn-foot .mn-wrap{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-5);flex-wrap:wrap;font-size:var(--text-sm)}
-  .mn-foot nav{display:flex;gap:var(--sp-5);flex-wrap:wrap}
-  .mn-foot a:hover{color:var(--gold)}
+  .mn-plan{margin-top:var(--sp-10);box-shadow:0 0 0 1px rgba(201,169,110,.45),0 40px 80px -40px rgba(10,22,40,.6);background:radial-gradient(60% 90% at 0 0,rgba(201,169,110,.3),transparent 70%),radial-gradient(50% 80% at 100% 100%,rgba(45,138,133,.32),transparent 70%),var(--ink);color:var(--on-ink);border-radius:var(--radius-lg);padding:var(--sp-8) var(--sp-6);display:grid;gap:var(--sp-8)}
+  .mn-plan .price{font-family:var(--display);font-weight:300;font-size:clamp(3.6rem,2.6rem + 4vw,5.4rem);line-height:1;background:var(--metal-text);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.03em;width:max-content}
+  .mn-plan .per{font-size:1.15rem;font-weight:600;margin-top:var(--sp-3)}
+  .mn-plan .sub{color:#b9c1cd;margin:6px 0 var(--sp-6);line-height:1.5;max-width:28em}
+  .mn-plan .btn{width:100%}
+  .mn-plan .pay{color:#b9c1cd;font-size:.92rem;margin-top:var(--sp-3);line-height:1.5}
+  .mn-feats{list-style:none;padding:0;margin:0;display:grid;gap:14px;align-content:center}
+  .mn-feats li{display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+  .mn-feats svg{width:19px;height:19px;flex:none;color:var(--cta);margin-top:2px}
+  /* the opening promotion shows and hides itself by date (script in <head>) */
+  html:not(.promo) .only-promo,html.promo .no-promo{display:none!important}
+  .mn-after{margin-top:var(--sp-10);font-weight:600;font-size:1.15rem;color:var(--ink)}
+  .mn-tiers{margin-top:var(--sp-5);display:grid;border-top:2px solid var(--ink)}
+  .mn-tier{padding:var(--sp-6) 0;border-bottom:1px solid var(--sand-2)}
+  .mn-tier h3{font-size:1.5rem;color:var(--ink)}
+  .mn-tier .amt{margin-top:6px;color:var(--on-sand-dim)}
+  .mn-tier .amt b{font-family:var(--display);font-weight:400;font-size:2.5rem;line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
+  .mn-tier .alt{margin:4px 0 var(--sp-5);color:var(--on-sand-dim)}
+  .mn-tier .mn-feats{align-content:start;color:var(--ink)}
+  .mn-tier .mn-feats svg{color:var(--gold-deep)}
+  .mn-tier-cta{margin-top:var(--sp-6)}
 
+  .mn-faq-list{margin-top:var(--sp-8);max-width:780px;border-top:1px solid var(--sand-2)}
+  .mn-faq-list details{border-bottom:1px solid var(--sand-2)}
+  .mn-faq-list summary{cursor:pointer;padding:18px 0;font-weight:600;font-size:1.08rem;line-height:1.35;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+  .mn-faq-list summary::-webkit-details-marker{display:none}
+  .mn-faq-list summary::after{content:"+";color:var(--gold-deep);font-size:1.6rem;line-height:1;font-weight:400}
+  .mn-faq-list details[open] summary::after{content:"–"}
+  .mn-faq-list details p{padding:0 0 20px;color:var(--on-sand-dim);line-height:1.6;max-width:42em}
+
+  .mn-end{background:radial-gradient(50% 120% at 85% 20%,color-mix(in srgb,var(--glow) 50%,transparent),transparent 72%),radial-gradient(40% 90% at 0 100%,color-mix(in srgb,var(--glow-2) 32%,transparent),transparent 70%),#0a1628;color:var(--on-ink);padding:var(--sp-16) 0;}
+  .mn-end h2{color:#fff}
+  .mn-end p{margin:var(--sp-3) 0 var(--sp-6);color:rgba(255,255,255,.88);font-size:1.08rem}
+  .mn-foot{background:#081120;color:rgba(255,255,255,.85);padding:var(--sp-6) 0;border:0;border-top:1px solid rgba(240,237,232,.08)}
+  .mn-foot .mn-wrap{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3) var(--sp-5);flex-wrap:wrap;font-size:.92rem}
+  .mn-foot nav{display:flex;gap:0 var(--sp-5);flex-wrap:wrap;height:auto}
+  .mn-foot a{display:inline-flex;align-items:center;min-height:44px}
+  .mn-foot a:hover{text-decoration:underline}
+
+  /* phones: the way in stays in reach once the hero's own button has scrolled away */
+  .mn-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;align-items:center;gap:12px;background:#fff;border-top:1px solid var(--sand-2);padding:10px 84px calc(10px + env(safe-area-inset-bottom)) 16px}
+  .mn-bar .btn{flex:1;padding:12px 14px;white-space:nowrap}
+  .mn-bar small{font-size:.8rem;line-height:1.25;color:var(--on-sand-dim)}
+  .mn-bar small b{display:block;color:var(--ink);font-size:.98rem}
+  body:has(#wl-consent) .mn-bar{display:none!important}
+
+  @media (min-width:640px){
+    .mn-types{grid-template-columns:repeat(3,1fr)}
+    .mn-start-row{grid-template-columns:1fr auto}
+    .mn-ex-row{grid-template-columns:262px 1fr;gap:var(--sp-10)}
+    .mn-plan{grid-template-columns:1fr 1.15fr;padding:var(--sp-10);gap:var(--sp-10)}
+  }
+  @media (max-width:899px){.mn-bar.on{display:flex}}
+  @media (min-width:760px){
+    .mn-links{display:flex}
+    .mn-hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--sp-8)}
+    .mn-hero-copy{padding-bottom:var(--sp-16)}
+    .mn-visual{margin-bottom:var(--sp-8)}
+    .mn-visual{--s:.6;width:100%;justify-self:end;align-self:center}
+  }
+  @media (min-width:760px) and (max-width:899px){.mn-types{grid-template-columns:1fr 1fr}.mn-start-row{grid-template-columns:1fr}.mn-visual{--s:.6}.mn-chat{left:-20px}}
   @media (min-width:900px){
-    .mn-hero-grid{grid-template-columns:1.05fr .95fr;gap:var(--sp-12)}
-    .mn-how-grid{grid-template-columns:repeat(3,1fr)}
-    .mn-tiers{grid-template-columns:repeat(2,1fr)}
+    .mn-hero{padding-top:var(--sp-12)}
+    .mn-hero-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:var(--sp-10)}
+    .mn-visual{--s:.72}
+    .mn-chat{bottom:80px;left:-50px}
+    .mn-how-list{grid-template-columns:repeat(3,1fr);gap:var(--sp-10)}
+    .mn-how-list li{display:block}
+    .mn-how-list li::before{display:block;margin-bottom:var(--sp-3)}
+    .mn-ex-row{grid-template-columns:262px 1fr;gap:var(--sp-16);max-width:980px}
     .mn-pv-grid{grid-template-columns:repeat(2,1fr)}
+    .mn-tiers{grid-template-columns:1fr 1fr}
+    .mn-tier{padding:var(--sp-8) var(--sp-8) var(--sp-8) 0}
+    .mn-tier + .mn-tier{padding:var(--sp-8) 0 var(--sp-8) var(--sp-8);border-left:1px solid var(--sand-2)}
   }
   @media (max-width:560px){
-    .mn-hero{padding:var(--sp-10) 0 var(--sp-14)}
-    .mn-visual{min-height:520px}
-    .mn-phone{right:2%}
-    .mn-stats{gap:var(--sp-3)}
+    .mn-hero{padding-top:var(--sp-6)}
+    .mn-sec{padding:var(--sp-14) 0}
     .mn-card{padding:var(--sp-5)}
     .mn-prop-grid{grid-template-columns:minmax(0,1fr)}
-    .mn-screen{height:520px}
     .mn-row .btn{width:100%;justify-content:center}
-    .mn-steps{gap:4px}
-    .mn-step{font-size:.52rem;letter-spacing:.06em}
+    .mn-foot{padding-bottom:88px}
   }
+  @media (max-width:420px){header nav{gap:10px} header .wordmark{font-size:1.02rem} header .navtools{gap:8px} header .navtools .btn{padding:8px 11px}}
+  @media (prefers-reduced-motion:reduce){.mn-paint{animation:none}}
 </style>
 </head>
 <body data-page="mini">
@@ -346,8 +467,14 @@
       <svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="wl-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcc28e"/><stop offset="1" stop-color="#b48d4f"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="8" fill="url(#wl-g)"/><path d="M6.5 12l4.25 10 4.25-7.5 4.25 7.5L26.5 7.5" stroke="#0a1628" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="wordmark">Web<span class="accent">Listo</span></span>
     </a>
+    <div class="mn-links">
+      <a href="#citas" data-es="Reservaciones" data-en="Bookings">Reservaciones</a>
+      <a href="#ejemplos" data-es="Ejemplos" data-en="Examples">Ejemplos</a>
+      <a href="#precios" data-es="Precio" data-en="Price">Precio</a>
+      <a href="#preguntas" data-es="Preguntas" data-en="Questions">Preguntas</a>
+    </div>
     <div class="navtools">
-      <a class="btn btn-ghost" href="/panel" style="font-size:.78rem;padding:8px 14px" data-es="Mi página" data-en="My page">Mi página</a>
+      <a class="btn btn-ghost" href="/panel" data-es="Mi página" data-en="My page">Mi página</a>
       <div class="lang" role="group" aria-label="Language">
         <button id="es" class="on" onclick="setLang('es')">ES</button>
         <button id="en" onclick="setLang('en')">EN</button>
@@ -366,38 +493,46 @@
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
   <symbol id="i-images" viewBox="0 0 24 24"><rect x="3" y="5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 15 4-4 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 3h12a2 2 0 0 1 2 2v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v11H4z"/><path d="M9 8V5h6v3M4 13h16"/></g></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 1 5-1l-2.6 2.6 1 2 2 .9 1-1a4 4 0 0 1-5.4 4L9 20.5a2.1 2.1 0 0 1-3-3l6.500-6.500a4 4 0 0 1 2-4.500z"/></g></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6.500" r="2.500"/><circle cx="6" cy="17.500" r="2.500"/><path d="M8.200 8 20 17M8.200 16 20 7"/></g></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 12H4z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></g></symbol>
+  <symbol id="i-status" viewBox="0 0 66 13"><path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3zM31 3c3.500 0 6 1.500 7.500 3L37 7.500C35.500 6 33.500 5 31 5s-4.500 1-6 2.500L23.500 6C25 4.500 27.500 3 31 3zm0 4c1.800 0 3 .700 4 1.700L31 13l-4-4.300C28 7.700 29.200 7 31 7z"/><rect x="42" y=".500" width="21" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="44" y="2.500" width="17" height="8" rx="2"/><path d="M64.500 4.500v4c1-.300 1.500-1 1.500-2s-.500-1.700-1.500-2z" opacity=".5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 9.5V20h12V9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
 </svg>
 
-<section class="mn-hero">
+<section class="mn-hero" id="inicio">
   <div class="mn-wrap mn-hero-grid">
-    <div>
-      <div class="mn-eyebrow" id="hero-eyebrow" data-es="WebListo · para asesores inmobiliarios" data-en="WebListo · for real-estate agents">WebListo · para asesores inmobiliarios</div>
-      <h1 id="hero-h1" data-es="Un link. <em>Todas</em> tus propiedades." data-en="One link. <em>All</em> your properties.">Un link. <em>Todas</em> tus propiedades.</h1>
-      <p class="lede" id="hero-lede" data-es="Deja de reenviar fotos y fichas por separado. Arma tu página en minutos con tu marca, y cada cliente que la abra te escribe directo por WhatsApp desde la propiedad que le gustó." data-en="Stop forwarding photos and listings one by one. Build your branded page in minutes, and every client who opens it messages you on WhatsApp straight from the property they liked.">Deja de reenviar fotos y fichas por separado. Arma tu página en minutos con tu marca, y cada cliente que la abra te escribe directo por WhatsApp desde la propiedad que le gustó.</p>
-      <div class="mn-cta-row">
-        <a class="btn btn-gold" href="#app" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
-        <div class="mn-price-line" data-es="<b>MXN 249 por 3 meses.</b><br>Ves tu página antes de pagar." data-en="<b>MXN 249 for 3 months.</b><br>See your page before you pay."><b>MXN 249 por 3 meses.</b><br>Ves tu página antes de pagar.</div>
-      </div>
-      <div class="mn-stats">
-        <div><b id="hero-n1">10</b><span id="hero-s1" data-es="propiedades con fotos y ficha" data-en="properties with photos and details">propiedades con fotos y ficha</span></div>
-        <div><b id="hero-n2" data-es="5 min" data-en="5 min">5 min</b><span id="hero-s2" data-es="de tu inventario a tu página" data-en="from your inventory to your page">de tu inventario a tu página</span></div>
-        <div><b>1</b><span data-es="link para compartir en todos lados" data-en="link to share everywhere">link para compartir en todos lados</span></div>
-      </div>
+    <div class="mn-hero-copy">
+      <h1 id="hero-h1" data-es="Tus servicios y precios en <em>un solo link</em>" data-en="Your services and prices in <em>one link</em>">Tus servicios y precios en <em>un solo link</em></h1>
+      <p class="lede" id="hero-lede" data-es="Tus clientes lo abren, ven lo que ofreces y apartan su cita. Empieza aquí y mira cómo queda." data-en="Your clients open it, see what you offer and book a time. Start here and see how it looks.">Tus clientes lo abren, ven lo que ofreces y apartan su cita. Empieza aquí y mira cómo queda.</p>
+      <form class="mn-start" id="mn-start" novalidate>
+        <fieldset>
+          <legend data-es="¿A qué te dedicas?" data-en="What do you do?">¿A qué te dedicas?</legend>
+          <div class="mn-types" id="mn-types"></div>
+        </fieldset>
+        <label class="q" for="mn-hname" data-es="¿Cómo se llama tu negocio?" data-en="What is your business called?">¿Cómo se llama tu negocio?</label>
+        <div class="mn-start-row">
+          <input class="mn-in" id="mn-hname" maxlength="60" autocomplete="organization" placeholder="Estudio Valeria">
+          <button class="btn btn-gold" type="submit" data-es="Crear mi página" data-en="Create my page">Crear mi página</button>
+        </div>
+        <div class="mn-msg" id="mn-start-msg" role="alert"></div>
+        <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49, con todo incluido.</b> Después, desde $249 por 3 meses. Ves tu página terminada antes de pagar." data-en="<b>Your first month for MXN 49, everything included.</b> Then from MXN 249 for 3 months. You see your finished page before you pay."><b>Tu primer mes por $49, con todo incluido.</b> Después, desde $249 por 3 meses. Ves tu página terminada antes de pagar.</p><p class="mn-price-line no-promo" data-es="<b>Desde $249 por 3 meses, sin cargos automáticos.</b> Ves tu página terminada antes de pagar." data-en="<b>From MXN 249 for 3 months, no automatic charges.</b> You see your finished page before you pay."><b>Desde $249 por 3 meses, sin cargos automáticos.</b> Ves tu página terminada antes de pagar.</p>
+      </form>
     </div>
     <div class="mn-visual" aria-hidden="true">
       <div class="mn-phone"><div class="mn-screen" id="mn-demo"></div></div>
+      <div class="mn-visual-note" data-es="Página de ejemplo" data-en="Example page">Página de ejemplo</div>
       <div class="mn-chat" id="mn-chat"></div>
-      <div class="mn-visual-note" data-es="Ejemplo" data-en="Example">Ejemplo</div>
     </div>
   </div>
 </section>
 
-<main class="mn-app" id="app">
+<main class="mn-app" id="app" hidden>
   <div class="mn-wrap">
     <div class="mn-steps" aria-hidden="true">
-      <div class="mn-step on" data-step="paste"><i></i><span data-es="Empieza" data-en="Start">Empieza</span></div>
+      <div class="mn-step on" data-step="paste"><i></i><span data-es="Qué ofreces" data-en="What you offer">Qué ofreces</span></div>
       <div class="mn-step" data-step="review"><i></i><span data-es="Revisa" data-en="Review">Revisa</span></div>
       <div class="mn-step" data-step="signin"><i></i><span data-es="Correo" data-en="Email">Correo</span></div>
       <div class="mn-step" data-step="done"><i></i><span data-es="Lista" data-en="Ready">Lista</span></div>
@@ -410,11 +545,8 @@
 
     <!-- 1. Start: paste a message or upload photos -->
     <section class="mn-card" id="step-paste">
-      <div class="mn-card-head"><span class="mn-num">1</span>
-        <div><h2 data-es="¿A qué te dedicas?" data-en="What do you do?">¿A qué te dedicas?</h2>
-        <p class="mn-hint" data-es="Elige tu tipo de negocio y te preparamos la página. Tú revisas todo antes de publicar." data-en="Pick your type of business and we set up the page for you. You check everything before publishing.">Elige tu tipo de negocio y te preparamos la página. Tú revisas todo antes de publicar.</p></div>
-      </div>
-      <div class="mn-types" id="mn-types" role="radiogroup" aria-label="Tipo de negocio"></div>
+      <h2 id="mn-s1-h">Tus servicios</h2>
+      <p class="mn-hint" id="mn-s1-p"></p>
 
       <!-- services businesses: the template's services, ticked -->
       <div id="mn-svc-pane" hidden>
@@ -422,15 +554,13 @@
           <label class="mn-label" for="mn-what" data-es="¿Qué haces? En pocas palabras" data-en="What do you do? In a few words">¿Qué haces? En pocas palabras</label>
           <input class="mn-in" id="mn-what" maxlength="120" placeholder="Fotografía de bodas y eventos">
         </div>
-        <h3 class="mn-sub" style="margin-top:var(--sp-5)" data-es="Tus servicios" data-en="Your services">Tus servicios</h3>
-        <p class="mn-hint" data-es="Quita los que no ofreces y agrega los tuyos. Precios y descripciones los pones después, desde tu panel." data-en="Untick what you don't offer and add your own. Prices and descriptions come later, from your panel.">Quita los que no ofreces y agrega los tuyos. Precios y descripciones los pones después, desde tu panel.</p>
         <div class="mn-svcs" id="mn-svc-list"></div>
         <div class="mn-svc-add">
           <input class="mn-in" id="mn-svc-new" maxlength="120" placeholder="Agrega un servicio" aria-label="Agrega un servicio">
           <button class="btn btn-outline" type="button" id="mn-svc-add" data-es="Agregar" data-en="Add">Agregar</button>
         </div>
         <details class="mn-paste" id="mn-paste-wrap">
-          <summary data-es="✨ ¿Ya tienes tu lista de precios? Pégala y la leemos" data-en="✨ Already have a price list? Paste it and we read it">✨ ¿Ya tienes tu lista de precios? Pégala y la leemos</summary>
+          <summary data-es="¿Ya tienes tu lista de precios? Pégala y la leemos" data-en="Already have a price list? Paste it and we read it">¿Ya tienes tu lista de precios? Pégala y la leemos</summary>
           <div class="mn-field" style="margin-top:10px">
             <textarea class="mn-in" id="mn-paste" maxlength="6000" style="min-height:120px" placeholder="Avalúo comercial desde $3,500&#10;Planos arquitectónicos a cotizar&#10;Medición de terreno $18 por m²"></textarea>
             <div class="mn-row" style="margin-top:10px"><button class="btn btn-outline" type="button" id="mn-paste-go" data-es="Leer mi lista" data-en="Read my list">Leer mi lista</button></div>
@@ -441,8 +571,6 @@
 
       <!-- real estate: paste the inventory or upload photos (as before) -->
       <div id="mn-re-pane" hidden>
-      <h3 class="mn-sub" style="margin-top:var(--sp-5)" data-es="Agrega tus propiedades" data-en="Add your properties">Agrega tus propiedades</h3>
-      <p class="mn-hint" data-es="Pega el mensaje de WhatsApp con tu inventario, o sube las fotos de cada propiedad." data-en="Paste the WhatsApp message with your inventory, or upload each property's photos.">Pega el mensaje de WhatsApp con tu inventario, o sube las fotos de cada propiedad.</p>
       <div class="mn-modes" role="tablist">
         <button type="button" role="tab" class="on" id="mn-mode-text" aria-selected="true"><svg><use href="#i-chat"/></svg><span data-es="Pegar mensaje" data-en="Paste message">Pegar mensaje</span></button>
         <button type="button" role="tab" id="mn-mode-photos" aria-selected="false"><svg><use href="#i-images"/></svg><span data-es="Subir fotos" data-en="Upload photos">Subir fotos</span></button>
@@ -464,15 +592,15 @@
         <div id="mn-photo-props"></div>
       </div>
       </div>
-      <div class="mn-row" id="mn-read-row" hidden>
-        <button class="btn btn-gold" id="mn-read" data-es="Crear mi página" data-en="Create my page">Crear mi página</button>
+      <div class="mn-row" id="mn-read-row">
+        <button class="btn btn-gold" id="mn-read" data-es="Ver cómo queda" data-en="See how it looks">Ver cómo queda</button>
       </div>
       <div class="mn-msg" id="mn-read-msg" aria-live="polite"></div>
     </section>
 
     <!-- 2. Review -->
     <section class="mn-card" id="step-review" hidden>
-      <div class="mn-card-head"><span class="mn-num">2</span>
+      <div class="mn-card-head">
         <div><h2 data-es="Así se verá tu página" data-en="This is how your page will look">Así se verá tu página</h2>
         <p class="mn-hint" id="mn-review-hint" data-es="Una vista previa con tus propiedades. Abajo puedes corregir los datos y agregar fotos (hasta 10 propiedades)." data-en="A preview with your properties. Below you can fix the details and add photos (up to 10 properties).">Una vista previa con tus propiedades. Abajo puedes corregir los datos y agregar fotos (hasta 10 propiedades).</p></div>
       </div>
@@ -502,6 +630,19 @@
       <button class="btn btn-outline" id="mn-add-prop" type="button" style="margin-top:12px"><span data-es="+ Agregar otra propiedad" data-en="+ Add another property">+ Agregar otra propiedad</span></button>
       </div>
 
+      <!-- Bookings: the same agenda the panel edits (panel ?resource=agenda), offered here so owners know it exists -->
+      <h3 class="mn-sub" data-es="Citas desde tu página" data-en="Bookings from your page">Citas desde tu página</h3>
+      <label class="mn-svc"><input type="checkbox" id="mn-ag-on"><span data-es="Mostrar un calendario para que mis clientes agenden" data-en="Show a calendar so my clients can book">Mostrar un calendario para que mis clientes agenden</span></label>
+      <div id="mn-ag" hidden>
+        <p class="mn-hint" style="margin-top:10px" data-es="Tú confirmas cada cita desde tu panel. Puedes cambiar los horarios cuando quieras." data-en="You confirm each appointment from your panel. You can change the hours whenever you like.">Tú confirmas cada cita desde tu panel. Puedes cambiar los horarios cuando quieras.</p>
+        <div class="mn-days" id="mn-ag-days" role="group" aria-label="Días que atiendes"></div>
+        <div class="mn-ag-grid">
+          <label><span data-es="Desde" data-en="From">Desde</span><input class="mn-in" type="time" id="mn-ag-start" value="09:00" step="900"></label>
+          <label><span data-es="Hasta" data-en="Until">Hasta</span><input class="mn-in" type="time" id="mn-ag-end" value="18:00" step="900"></label>
+          <label><span data-es="Cada cita dura" data-en="Each one lasts">Cada cita dura</span><select class="mn-in" id="mn-ag-slot"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label>
+        </div>
+      </div>
+
       <div class="mn-row">
         <button class="btn btn-gold" id="mn-next" data-es="Guardar y ver mi página" data-en="Save and see my page">Guardar y ver mi página</button>
         <button class="btn btn-outline" id="mn-back" data-es="Volver" data-en="Back">Volver</button>
@@ -511,7 +652,7 @@
 
     <!-- 3. Email code -->
     <section class="mn-card" id="step-signin" hidden>
-      <div class="mn-card-head"><span class="mn-num">3</span>
+      <div class="mn-card-head">
         <div><h2 data-es="Confirma tu correo" data-en="Confirm your email">Confirma tu correo</h2>
         <p class="mn-hint" data-es="Te enviamos un código para guardar la página a tu nombre. Con ese mismo correo entras después a editarla; no necesitas contraseña." data-en="We'll send you a code to save the page under your name. You use the same email later to edit it; no password needed.">Te enviamos un código para guardar la página a tu nombre. Con ese mismo correo entras después a editarla; no necesitas contraseña.</p></div>
       </div>
@@ -538,114 +679,158 @@
     <section class="mn-card" id="step-done" hidden>
       <span class="mn-ok-badge"><svg width="14" height="14"><use href="#i-check"/></svg><span data-es="Página guardada" data-en="Page saved">Página guardada</span></span>
       <h2 data-es="Tu página está lista" data-en="Your page is ready">Tu página está lista</h2>
-      <p class="mn-hint" style="margin-top:6px" data-es="Mírala terminada, tal como la verán tus clientes. Cuando te guste, pagas MXN 249 por 3 meses y la publicamos en este link:" data-en="See it finished, exactly as your clients will. When you like it, pay MXN 249 for 3 months and we publish it at this link:">Mírala terminada, tal como la verán tus clientes. Cuando te guste, pagas MXN 249 por 3 meses y la publicamos en este link:</p>
+      <p class="mn-hint" style="margin-top:6px" data-es="Mírala terminada, tal como la verán tus clientes. Cuando te guste, eliges tu plan, pagas y se publica en este link:" data-en="See it finished, exactly as your clients will. When you like it, choose your plan, pay, and it goes live at this link:">Mírala terminada, tal como la verán tus clientes. Cuando te guste, eliges tu plan, pagas y se publica en este link:</p>
       <div class="mn-link" id="mn-url"></div>
       <div class="mn-row">
         <a class="btn btn-gold" id="mn-see" href="/panel?preview=1" data-es="Ver mi página terminada" data-en="See my finished page">Ver mi página terminada</a>
-        <a class="btn btn-outline" id="mn-pay" href="/panel?pay=1" data-es="Pagar y publicar · MXN 249" data-en="Pay and publish · MXN 249">Pagar y publicar · MXN 249</a>
+        <a class="btn btn-outline" id="mn-pay" href="/panel?pay=1" data-es="Elegir plan y publicar" data-en="Choose a plan and publish">Elegir plan y publicar</a>
         <button class="btn btn-outline" id="mn-copy" data-es="Copiar link" data-en="Copy link">Copiar link</button>
       </div>
       <ul class="mn-next">
         <li><svg><use href="#i-check"/></svg><span data-es="Mientras tanto, desde tu panel puedes agregar fotos, corregir datos y añadir tu logo y colores." data-en="Meanwhile, from your panel you can add photos, fix details and add your logo and colours.">Mientras tanto, desde tu panel puedes agregar fotos, corregir datos y añadir tu logo y colores.</span></li>
         <li><svg><use href="#i-check"/></svg><span data-es="Para volver a entrar usa el mismo correo: te mandamos un código, sin contraseña." data-en="To sign in again use the same email: we send you a code, no password.">Para volver a entrar usa el mismo correo: te mandamos un código, sin contraseña.</span></li>
-        <li><svg><use href="#i-check"/></svg><span data-es="Tu página dura 3 meses por pago. Si no renuevas, se pausa; no se borra nada." data-en="Your page lasts 3 months per payment. If you don't renew it pauses; nothing is deleted.">Tu página dura 3 meses por pago. Si no renuevas, se pausa; no se borra nada.</span></li>
+        <li><svg><use href="#i-check"/></svg><span data-es="Tu página está en línea durante el periodo que pagas. Si no renuevas, se pausa; no se borra nada." data-en="Your page is online for the period you pay for. If you don't renew it pauses; nothing is deleted.">Tu página está en línea durante el periodo que pagas. Si no renuevas, se pausa; no se borra nada.</span></li>
       </ul>
       <div class="mn-msg" id="mn-photo-msg" aria-live="polite"></div>
     </section>
   </div>
 </main>
 
-<section class="mn-how" id="como">
+<section class="mn-sec" id="ejemplos">
   <div class="mn-wrap">
-    <div class="mn-sec-head">
-      <h2 data-es="Cómo funciona" data-en="How it works">Cómo funciona</h2>
-      <p data-es="Lo que hoy explicas cliente por cliente, aquí queda en una página." data-en="What you explain client by client today lives on one page here.">Lo que hoy explicas cliente por cliente, aquí queda en una página.</p>
-    </div>
-    <div class="mn-how-grid">
-      <div class="mn-how-item"><div class="k">01</div><h3 data-es="Elige tu negocio" data-en="Pick your business">Elige tu negocio</h3><p data-es="Te damos tus servicios ya escritos para tu tipo de negocio; quitas y agregas los tuyos. Si vendes propiedades, pegas tu inventario de WhatsApp o subes las fotos." data-en="We give you your services already written for your type of business; untick and add your own. If you sell property, paste your WhatsApp inventory or upload the photos.">Te damos tus servicios ya escritos para tu tipo de negocio; quitas y agregas los tuyos. Si vendes propiedades, pegas tu inventario de WhatsApp o subes las fotos.</p></div>
-      <div class="mn-how-item"><div class="k">02</div><h3 data-es="Revisa tu página" data-en="Check your page">Revisa tu página</h3><p data-es="Ves tu página tal como quedará. Escribes tu nombre y tu WhatsApp; precios, fotos y logo los agregas cuando quieras." data-en="You see your page exactly as it will look. Add your name and WhatsApp; prices, photos and logo whenever you like.">Ves tu página tal como quedará. Escribes tu nombre y tu WhatsApp; precios, fotos y logo los agregas cuando quieras.</p></div>
-      <div class="mn-how-item"><div class="k">03</div><h3 data-es="Mírala, paga y comparte" data-en="See it, pay, share">Mírala, paga y comparte</h3><p data-es="Confirmas tu correo con un código y ves tu página terminada antes de pagar. Al confirmar tu pago la publicamos y compartes un solo link." data-en="You confirm your email with a code and see your finished page before paying. Once your payment is confirmed we publish it and you share a single link.">Confirmas tu correo con un código y ves tu página terminada antes de pagar. Al confirmar tu pago la publicamos y compartes un solo link.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="mn-ex" id="ejemplos">
-  <div class="mn-wrap">
-    <div class="mn-sec-head">
-      <h2 data-es="Páginas reales de nuestros clientes" data-en="Real pages from our clients">Páginas reales de nuestros clientes</h2>
-      <p data-es="Negocios que ya comparten un solo link. Ábrelas y mira cómo las ven sus clientes." data-en="Businesses already sharing a single link. Open them and see what their clients see.">Negocios que ya comparten un solo link. Ábrelas y mira cómo las ven sus clientes.</p>
-    </div>
-    <div class="mn-ex-grid">
-      <a class="mn-ex-card" href="/raices-de-plata" target="_blank" rel="noopener">
-        <div class="mn-ex-phone"><img style="--ex-a:#ef8a74;--ex-b:#1c1c22" src="/img/examples/raices-de-plata.jpg" alt="Página de Raíces de Plata en WebListo" loading="lazy" width="390" height="700"></div>
-        <div class="mn-ex-meta"><b>Raíces de Plata</b><small data-es="Joyería · Tehuacán" data-en="Jewelry · Tehuacán">Joyería · Tehuacán</small><span data-es="Ver página →" data-en="See page →">Ver página →</span></div>
-      </a>
-      <a class="mn-ex-card" href="/gael-inmobiliaria" target="_blank" rel="noopener">
-        <div class="mn-ex-phone"><img style="--ex-a:#1f5f6b;--ex-b:#0c1a2e" src="/img/examples/gael-inmobiliaria.jpg" alt="Página de Gael Inmobiliaria en WebListo" loading="lazy" width="390" height="700"></div>
-        <div class="mn-ex-meta"><b>Gael Inmobiliaria</b><small data-es="Bienes raíces · Tehuacán" data-en="Real estate · Tehuacán">Bienes raíces · Tehuacán</small><span data-es="Ver página →" data-en="See page →">Ver página →</span></div>
-      </a>
-    </div>
+    <h2 data-es="Negocios que ya comparten su link" data-en="Businesses already sharing their link">Negocios que ya comparten su link</h2>
     <!-- Real customer words only. Each quote is published with the customer's OK. -->
-    <div class="mn-tst">
-      <figure>
-        <blockquote data-es="“Hace unos meses pagué $6,000 por una landing page que todavía no me entregan. Con WebListo creé yo mismo el minisitio de Raíces de Plata en cinco minutos y por solo $249. Me sorprendió lo fácil que fue tener mi negocio en línea.”" data-en="“A few months ago I paid $6,000 for a landing page that still hasn’t been delivered. With WebListo I built the Raíces de Plata site myself in five minutes, for just $249. I was surprised how easy it was to get my business online.”">“Hace unos meses pagué $6,000 por una landing page que todavía no me entregan. Con WebListo creé yo mismo el minisitio de Raíces de Plata en cinco minutos y por solo $249. Me sorprendió lo fácil que fue tener mi negocio en línea.”</blockquote>
-        <figcaption><b>Francisco Gómez</b> · <span data-es="Raíces de Plata, Tehuacán" data-en="Raíces de Plata, Tehuacán">Raíces de Plata, Tehuacán</span></figcaption>
+    <div class="mn-ex-list">
+      <figure class="mn-ex-row">
+        <a class="mn-ex-phone" href="/raices-de-plata" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="mn-ex-screen"><div class="ip-bar"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><img style="--ex-a:#ef8a74;--ex-b:#1c1c22" src="/img/examples/raices-de-plata.jpg" alt="" loading="lazy" width="390" height="520"><span class="ip-home"></span></span></a>
+        <div>
+          <blockquote data-es="“Hace unos meses pagué $6,000 por una landing page que todavía no me entregan. Con WebListo creé yo mismo el minisitio de Raíces de Plata en cinco minutos y por solo $249. Me sorprendió lo fácil que fue tener mi negocio en línea.”" data-en="“A few months ago I paid $6,000 for a landing page that still hasn’t been delivered. With WebListo I built the Raíces de Plata site myself in five minutes, for just $249. I was surprised how easy it was to get my business online.”">“Hace unos meses pagué $6,000 por una landing page que todavía no me entregan. Con WebListo creé yo mismo el minisitio de Raíces de Plata en cinco minutos y por solo $249. Me sorprendió lo fácil que fue tener mi negocio en línea.”</blockquote>
+          <figcaption><b>Francisco</b><span data-es="Raíces de Plata, joyería en Tehuacán" data-en="Raíces de Plata, jewelry in Tehuacán">Raíces de Plata, joyería en Tehuacán</span></figcaption>
+          <a class="mn-textlink" href="/raices-de-plata" target="_blank" rel="noopener" data-es="Abrir la página de Raíces de Plata" data-en="Open the Raíces de Plata page">Abrir la página de Raíces de Plata</a>
+        </div>
       </figure>
-      <figure>
-        <blockquote data-es="“Antes mandaba fotos e información de cada propiedad una por una por WhatsApp. Ahora comparto un solo link con todo mi inventario, le doy seguimiento a cada cliente desde el CRM y lanzo mis campañas de Facebook directo a mi página. Me ahorra horas cada semana y me veo mucho más profesional.”" data-en="“I used to send photos and details of each property one by one on WhatsApp. Now I share a single link with my whole inventory, follow up with every client from the CRM, and run my Facebook campaigns straight to my page. It saves me hours every week and I look much more professional.”">“Antes mandaba fotos e información de cada propiedad una por una por WhatsApp. Ahora comparto un solo link con todo mi inventario, le doy seguimiento a cada cliente desde el CRM y lanzo mis campañas de Facebook directo a mi página. Me ahorra horas cada semana y me veo mucho más profesional.”</blockquote>
-        <figcaption><b>Gael</b> · <span data-es="Gael Inmobiliaria, Tehuacán" data-en="Gael Inmobiliaria, Tehuacán">Gael Inmobiliaria, Tehuacán</span></figcaption>
+      <figure class="mn-ex-row">
+        <a class="mn-ex-phone" href="/gael-inmobiliaria" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><span class="mn-ex-screen"><div class="ip-bar"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><img style="--ex-a:#1f5f6b;--ex-b:#0c1a2e" src="/img/examples/gael-inmobiliaria.jpg" alt="" loading="lazy" width="390" height="520"><span class="ip-home"></span></span></a>
+        <div>
+          <blockquote data-es="“Antes mandaba fotos e información de cada propiedad una por una por WhatsApp. Ahora comparto un solo link con todo mi inventario, le doy seguimiento a cada cliente desde el CRM y lanzo mis campañas de Facebook directo a mi página. Me ahorra horas cada semana y me veo mucho más profesional.”" data-en="“I used to send photos and details of each property one by one on WhatsApp. Now I share a single link with my whole inventory, follow up with every client from the CRM, and run my Facebook campaigns straight to my page. It saves me hours every week and I look much more professional.”">“Antes mandaba fotos e información de cada propiedad una por una por WhatsApp. Ahora comparto un solo link con todo mi inventario, le doy seguimiento a cada cliente desde el CRM y lanzo mis campañas de Facebook directo a mi página. Me ahorra horas cada semana y me veo mucho más profesional.”</blockquote>
+          <figcaption><b>Gael</b><span data-es="Gael Inmobiliaria, bienes raíces en Tehuacán" data-en="Gael Inmobiliaria, real estate in Tehuacán">Gael Inmobiliaria, bienes raíces en Tehuacán</span></figcaption>
+          <a class="mn-textlink" href="/gael-inmobiliaria" target="_blank" rel="noopener" data-es="Abrir la página de Gael Inmobiliaria" data-en="Open the Gael Inmobiliaria page">Abrir la página de Gael Inmobiliaria</a>
+        </div>
       </figure>
     </div>
   </div>
 </section>
 
-<section class="mn-pricing" id="precios">
-  <div class="mn-wrap">
-    <div class="mn-sec-head">
-      <h2 data-es="Precios claros" data-en="Clear pricing">Precios claros</h2>
-      <p data-es="Pagas cuando tu página ya está lista y la viste. Sin tarjeta para empezar." data-en="You pay once your page is ready and you've seen it. No card to start.">Pagas cuando tu página ya está lista y la viste. Sin tarjeta para empezar.</p>
+<!-- Reservations. Say only what the product does: the client requests a free time, the time is held, the owner
+     confirms and sends the WhatsApp message (api/agenda.js). No automatic confirmations or reminders exist. -->
+<section class="mn-sec mn-book" id="citas">
+  <div class="mn-wrap mn-book-grid">
+    <div>
+      <h2 data-es="Reservaciones en automático, <em>aunque no contestes</em>" data-en="Bookings on autopilot, <em>even when you can't answer</em>">Reservaciones en automático, <em>aunque no contestes</em></h2>
+      <p class="mn-book-lede" data-es="Deja de buscar hueco a puro mensaje. Tu página toma las citas mientras trabajas o descansas." data-en="Stop finding a slot message by message. Your page takes bookings while you work or rest.">Deja de buscar hueco a puro mensaje. Tu página toma las citas mientras trabajas o descansas.</p>
+      <ol class="mn-book-steps"><li><h3 data-es="Tu cliente elige solo" data-en="Your client books alone">Tu cliente elige solo</h3><p data-es="Ve en tu página los días y horas que tienes libres y aparta a cualquier hora, sin escribirte primero." data-en="Your page shows your free days and times, and they book at any hour without messaging you first.">Ve en tu página los días y horas que tienes libres y aparta a cualquier hora, sin escribirte primero.</p></li><li><h3 data-es="El horario se aparta" data-en="The time is held">El horario se aparta</h3><p data-es="Nadie más puede pedir la misma hora. La solicitud llega a tu panel con nombre, WhatsApp y servicio." data-en="Nobody else can ask for that time. The request reaches your panel with name, WhatsApp and service.">Nadie más puede pedir la misma hora. La solicitud llega a tu panel con nombre, WhatsApp y servicio.</p></li><li><h3 data-es="Tú confirmas con un toque" data-en="You confirm with one tap">Tú confirmas con un toque</h3><p data-es="Se abre WhatsApp con el mensaje ya escrito para avisarle a tu cliente." data-en="WhatsApp opens with the message already written to let your client know.">Se abre WhatsApp con el mensaje ya escrito para avisarle a tu cliente.</p></li></ol>
+      <a href="#inicio" class="btn btn-gold js-start" data-es="Quiero recibir citas" data-en="I want to take bookings">Quiero recibir citas</a>
+      <p class="mn-book-note" data-es="Incluido en todos los planes." data-en="Included in every plan.">Incluido en todos los planes.</p>
     </div>
+    <div class="mn-book-visual" aria-hidden="true">
+      <div class="mn-phone"><div class="mn-screen"><div class="ip-bar dm-top"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><div class="dm-head dm-top"><div class="dm-name">Estudio Valeria</div><div class="dm-eye" data-es="Agenda tu cita" data-en="Book your appointment">Agenda tu cita</div></div>
+        <div class="bk-body">
+          <b class="bk-month" data-es="Enero 2027" data-en="January 2027">Enero 2027</b>
+          <div class="bk-cal"><em>L</em><em>M</em><em>M</em><em>J</em><em>V</em><em>S</em><em>D</em><span></span><span></span><span></span><span></span><span class="off">1</span><span class="off">2</span><span class="off">3</span><span class="off">4</span><span class="off">5</span><span class="off">6</span><span class="off">7</span><span class="off">8</span><span class="off">9</span><span class="off">10</span><span class="">11</span><span class="on">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="off">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="off">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="off">31</span></div>
+          <b class="bk-day" data-es="Martes 12" data-en="Tuesday 12">Martes 12</b>
+          <div class="bk-times"><span>10:00</span><span class="on">11:00</span><span class="no">12:00</span><span>13:00</span><span>16:00</span><span>17:00</span></div>
+        </div><span class="ip-home"></span></div></div>
+      <div class="mn-req"><b data-es="Nueva solicitud de cita" data-en="New booking request">Nueva solicitud de cita</b><span data-es="Mariana, martes 12 a las 11:00" data-en="Mariana, Tuesday 12 at 11:00">Mariana, martes 12 a las 11:00</span><div><i class="ok" data-es="Confirmar" data-en="Confirm">Confirmar</i><i data-es="Rechazar" data-en="Decline">Rechazar</i></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="mn-sec mn-tint" id="como">
+  <div class="mn-wrap">
+    <h2 data-es="Tu página, en tres pasos" data-en="Your page, in three steps">Tu página, en tres pasos</h2>
+    <ol class="mn-how-list">
+      <li><h3 data-es="Dinos qué ofreces" data-en="Tell us what you offer">Dinos qué ofreces</h3><p data-es="Te sugerimos servicios según tu negocio y tú quitas o agregas. También puedes pegar tu lista de precios o tu inventario de WhatsApp y nosotros lo leemos." data-en="We suggest services for your type of business and you add or remove. You can also paste your price list or WhatsApp inventory and we read it.">Te sugerimos servicios según tu negocio y tú quitas o agregas. También puedes pegar tu lista de precios o tu inventario de WhatsApp y nosotros lo leemos.</p></li>
+      <li><h3 data-es="Mírala terminada" data-en="See it finished">Mírala terminada</h3><p data-es="Escribes tu WhatsApp, confirmas tu correo con un código y ves tu página como la verán tus clientes. Todavía no pagas nada." data-en="Add your WhatsApp, confirm your email with a code and see your page the way your clients will. You haven't paid anything yet.">Escribes tu WhatsApp, confirmas tu correo con un código y ves tu página como la verán tus clientes. Todavía no pagas nada.</p></li>
+      <li><h3 data-es="Paga y comparte tu link" data-en="Pay and share your link">Paga y comparte tu link</h3><p data-es="Se publica en cuanto se aprueba tu pago. Pon el link en tu Instagram, tu Facebook, tus estados de WhatsApp o un QR en tu local." data-en="It goes live as soon as your payment is approved. Put the link on your Instagram, Facebook, WhatsApp status or a QR in your shop.">Se publica en cuanto se aprueba tu pago. Pon el link en tu Instagram, tu Facebook, tus estados de WhatsApp o un QR en tu local.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="mn-sec" id="precios">
+  <div class="mn-wrap">
+    <h2 class="only-promo" data-es="Empieza con un mes por $49" data-en="Start with one month for MXN 49">Empieza con un mes por $49</h2>
+    <h2 class="no-promo" data-es="Dos planes, sin cargos automáticos" data-en="Two plans, no automatic charges">Dos planes, sin cargos automáticos</h2>
+    <!-- Every line here must be true in the code: prices and dates in api/_lib/plans.js (MINI_PLANS, MINI_PROMO_ENDS),
+         limits there (10 listings) and in _services.js (20). The promotion hides itself: see .only-promo and the script in <head>. -->
+    <div class="mn-plan only-promo">
+      <div>
+        <div class="price">$49</div>
+        <div class="per" data-es="pesos por tu primer mes" data-en="Mexican pesos for your first month">pesos por tu primer mes</div>
+        <p class="sub" data-es="Para negocios nuevos, una vez por negocio, hasta el 7 de febrero de 2027. Al terminar el mes eliges si sigues: no hay cargos automáticos." data-en="For new businesses, once per business, until 7 February 2027. When the month ends you choose whether to continue: there are no automatic charges.">Para negocios nuevos, una vez por negocio, hasta el 7 de febrero de 2027. Al terminar el mes eliges si sigues: no hay cargos automáticos.</p>
+        <a class="btn btn-gold js-start" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
+        <p class="pay" data-es="Pagas al final con Mercado Pago: tarjeta, OXXO, SPEI o saldo." data-en="You pay at the end with Mercado Pago: card, OXXO, SPEI or balance.">Pagas al final con Mercado Pago: tarjeta, OXXO, SPEI o saldo.</p>
+      </div>
+      <ul class="mn-feats">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu página publicada en tu propio link, con código QR" data-en="Your page live at its own link, with a QR code">Tu página publicada en tu propio link, con código QR</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Hasta 20 servicios con precio, o 10 propiedades con fotos y ficha" data-en="Up to 20 services with prices, or 10 properties with photos and details">Hasta 20 servicios con precio, o 10 propiedades con fotos y ficha</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Botón a tu WhatsApp en cada servicio o propiedad" data-en="A button to your WhatsApp on every service or property">Botón a tu WhatsApp en cada servicio o propiedad</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Calendario de citas, con tus días y horarios" data-en="A booking calendar, with your days and hours">Calendario de citas, con tus días y horarios</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu lista de clientes: etapa, costo, anticipo y saldo de cada trabajo" data-en="Your client list: stage, cost, deposit and balance of each job">Tu lista de clientes: etapa, costo, anticipo y saldo de cada trabajo</span></li>
+      </ul>
+    </div>
+    <p class="mn-after only-promo" data-es="Después del primer mes, elige:" data-en="After the first month, choose:">Después del primer mes, elige:</p>
     <div class="mn-tiers">
-      <div class="mn-tier best">
-        <span class="mn-tag" data-es="Más elegido" data-en="Most popular">Más elegido</span>
-        <div class="name" data-es="Página por 3 meses" data-en="Page for 3 months">Página por 3 meses</div>
-        <div class="price">$249<small>MXN</small></div>
-        <div class="per" data-es="Pago único. Renuevas cada 3 meses solo si quieres seguir." data-en="One payment. Renew every 3 months only if you want to keep it.">Pago único. Renuevas cada 3 meses solo si quieres seguir.</div>
+      <div class="mn-tier">
+        <h3 data-es="Página" data-en="Página">Página</h3>
+        <p class="amt"><b>$249</b> <span data-es="por 3 meses" data-en="for 3 months">por 3 meses</span></p>
+        <p class="alt" data-es="O $799 por un año." data-en="Or MXN 799 for a year.">O $799 por un año.</p>
         <ul class="mn-feats">
-          <li><svg><use href="#i-check"/></svg><span data-es="Hasta 20 servicios con precio, o 10 propiedades con fotos y ficha" data-en="Up to 20 services with prices, or 10 properties with photos and details">Hasta 20 servicios con precio, o 10 propiedades con fotos y ficha</span></li>
-          <li><svg><use href="#i-check"/></svg><span data-es="Botón directo a tu WhatsApp en cada servicio o propiedad" data-en="A button straight to your WhatsApp on every service or property">Botón directo a tu WhatsApp en cada servicio o propiedad</span></li>
-          <li><svg><use href="#i-check"/></svg><span data-es="Tu nombre, logo, colores, teléfono, correo y ubicación" data-en="Your name, logo, colours, phone, email and location">Tu nombre, logo, colores, teléfono, correo y ubicación</span></li>
-          <li><svg><use href="#i-check"/></svg><span data-es="Se publica al instante y la editas cuando quieras" data-en="Goes live instantly and you edit it whenever you want">Se publica al instante y la editas cuando quieras</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu página con hasta 20 servicios o 10 propiedades" data-en="Your page with up to 20 services or 10 properties">Tu página con hasta 20 servicios o 10 propiedades</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Botón a tu WhatsApp y calendario de citas" data-en="WhatsApp button and booking calendar">Botón a tu WhatsApp y calendario de citas</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu logo, tu portada, tu ubicación y tus redes" data-en="Your logo, cover, location and social links">Tu logo, tu portada, tu ubicación y tus redes</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Código QR, y página en español e inglés" data-en="QR code, and a page in Spanish and English">Código QR, y página en español e inglés</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Cambias precios, fotos y textos cuando quieras" data-en="Change prices, photos and text whenever you like">Cambias precios, fotos y textos cuando quieras</span></li>
         </ul>
-        <a class="btn btn-gold" href="#app" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
       </div>
       <div class="mn-tier">
-        <div class="name" data-es="Mensual + CRM" data-en="Monthly + CRM">Mensual + CRM</div>
-        <div class="price">$149<small data-es="MXN / mes" data-en="MXN / month">MXN / mes</small></div>
-        <div class="per" data-es="Para llevar tus trámites y clientes: etapas, cobros, anticipos y comisiones." data-en="To run your jobs and clients: stages, fees, deposits and commissions.">Para llevar tus trámites y clientes: etapas, cobros, anticipos y comisiones.</div>
+        <h3 data-es="Negocio" data-en="Negocio">Negocio</h3>
+        <p class="amt"><b>$499</b> <span data-es="por 3 meses" data-en="for 3 months">por 3 meses</span></p>
+        <p class="alt" data-es="Para llevar el control de tus clientes." data-en="To keep track of your clients.">Para llevar el control de tus clientes.</p>
         <ul class="mn-feats">
-          <li><svg><use href="#i-check"/></svg><span data-es="Hasta 30 propiedades" data-en="Up to 30 properties">Hasta 30 propiedades</span></li>
-          <li><svg><use href="#i-check"/></svg><span data-es="Sin marca de WebListo en tu página" data-en="No WebListo badge on your page">Sin marca de WebListo en tu página</span></li>
-          <li><svg><use href="#i-check"/></svg><span data-es="CRM de trámites: cliente, etapa, costo, anticipo, resto y comisión" data-en="Job CRM: client, stage, fee, deposit, balance and commission">CRM de trámites: cliente, etapa, costo, anticipo, resto y comisión</span></li>
-          <li class="soon"><svg><use href="#i-clock"/></svg><span data-es="Disponible al activar el pago en línea" data-en="Available once online payment is live">Disponible al activar el pago en línea</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Todo lo del plan Página" data-en="Everything in the Página plan">Todo lo del plan Página</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Lista de clientes: cada trabajo con su etapa, costo, anticipo y saldo" data-en="Client list: each job with its stage, cost, deposit and balance">Lista de clientes: cada trabajo con su etapa, costo, anticipo y saldo</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Cada solicitud de cita se guarda sola como prospecto" data-en="Every booking request is saved by itself as a prospect">Cada solicitud de cita se guarda sola como prospecto</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tus totales: lo que te deben y tus comisiones por cobrar" data-en="Your totals: what you are owed and commissions pending">Tus totales: lo que te deben y tus comisiones por cobrar</span></li>
         </ul>
-        <a class="btn btn-outline" href="#app" data-es="Empezar con 3 meses" data-en="Start with 3 months">Empezar con 3 meses</a>
       </div>
+    </div>
+    <a class="btn btn-outline js-start no-promo mn-tier-cta" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
+  </div>
+</section>
+
+<section class="mn-sec mn-tint" id="preguntas">
+  <div class="mn-wrap">
+    <h2 data-es="Antes de empezar" data-en="Before you start">Antes de empezar</h2>
+    <div class="mn-faq-list">
+      <details open><summary data-es="¿Cuándo pago y cómo?" data-en="When and how do I pay?">¿Cuándo pago y cómo?</summary><p data-es="Después de ver tu página terminada. Eliges tu plan y pagas con Mercado Pago (tarjeta, OXXO, SPEI o saldo) y se publica sola en cuanto se aprueba el pago. Si no te convence, no pagas." data-en="After you see your finished page. You choose your plan and pay with Mercado Pago (card, OXXO, SPEI or balance) and it goes live by itself once the payment is approved. If you are not convinced, you don't pay.">Después de ver tu página terminada. Eliges tu plan y pagas con Mercado Pago (tarjeta, OXXO, SPEI o saldo) y se publica sola en cuanto se aprueba el pago. Si no te convence, no pagas.</p></details>
+      <details><summary data-es="¿Mis clientes pueden agendar citas?" data-en="Can my clients book appointments?">¿Mis clientes pueden agendar citas?</summary><p data-es="Sí, está incluido. Eliges tus días y horarios, y tu página muestra un calendario con lo que tienes libre. Cada solicitud llega a tu panel; tú la confirmas y le avisas a tu cliente por WhatsApp con el mensaje ya escrito." data-en="Yes, it is included. You choose your days and hours, and your page shows a calendar with your free times. Each request arrives in your panel; you confirm it and let your client know on WhatsApp with the message already written.">Sí, está incluido. Eliges tus días y horarios, y tu página muestra un calendario con lo que tienes libre. Cada solicitud llega a tu panel; tú la confirmas y le avisas a tu cliente por WhatsApp con el mensaje ya escrito.</p></details>
+      <details><summary data-es="No sé hacer páginas, ¿puedo?" data-en="I don't know how to make web pages. Can I do it?">No sé hacer páginas, ¿puedo?</summary><p data-es="Sí. Eliges a qué te dedicas y te damos los servicios ya escritos. Tú pones tu nombre, tu WhatsApp y tus precios, desde tu celular." data-en="Yes. You choose what you do and we give you the services already written. You add your name, your WhatsApp and your prices, from your phone.">Sí. Eliges a qué te dedicas y te damos los servicios ya escritos. Tú pones tu nombre, tu WhatsApp y tus precios, desde tu celular.</p></details>
+      <details><summary data-es="Ya tengo Instagram y Facebook, ¿para qué la necesito?" data-en="I already have Instagram and Facebook. Why do I need it?">Ya tengo Instagram y Facebook, ¿para qué la necesito?</summary><p data-es="Consérvalos y pon tu link en el perfil. Ahí tus clientes ven todos tus servicios y precios juntos, sin buscarlos entre publicaciones, y te escriben por WhatsApp." data-en="Keep them and put your link in your profile. There your clients see all your services and prices together, without digging through posts, and message you on WhatsApp.">Consérvalos y pon tu link en el perfil. Ahí tus clientes ven todos tus servicios y precios juntos, sin buscarlos entre publicaciones, y te escriben por WhatsApp.</p></details>
+      <details><summary data-es="¿Qué pasa cuando termina mi periodo?" data-en="What happens when my period ends?">¿Qué pasa cuando termina mi periodo?</summary><p data-es="Te avisamos por correo antes de que termine. Si no renuevas, tu página se pausa: no se borra nada y no te cobramos nada en automático." data-en="We email you before it ends. If you do not renew, your page pauses: nothing is deleted and nothing is charged automatically.">Te avisamos por correo antes de que termine. Si no renuevas, tu página se pausa: no se borra nada y no te cobramos nada en automático.</p></details>
+      <details><summary data-es="¿Mis clientes ven otros negocios?" data-en="Do my clients see other businesses?">¿Mis clientes ven otros negocios?</summary><p data-es="No. Tu página muestra solo lo tuyo, y cada botón de WhatsApp abre el chat contigo." data-en="No. Your page shows only your business, and every WhatsApp button opens a chat with you.">No. Tu página muestra solo lo tuyo, y cada botón de WhatsApp abre el chat contigo.</p></details>
     </div>
   </div>
 </section>
 
-<section class="mn-faq">
+<section class="mn-end">
   <div class="mn-wrap">
-    <div class="mn-sec-head"><h2 data-es="Preguntas frecuentes" data-en="Frequently asked questions">Preguntas frecuentes</h2></div>
-    <div class="mn-faq-list">
-      <details><summary data-es="¿Cuándo pago?" data-en="When do I pay?">¿Cuándo pago?</summary><p data-es="Después de ver tu página lista. La guardas con tu correo y desde tu panel nos pides los datos de pago; en cuanto confirmamos el pago, se publica." data-en="After seeing your page ready. You save it with your email and request the payment details from your panel; as soon as we confirm the payment, it goes live.">Después de ver tu página lista. La guardas con tu correo y desde tu panel nos pides los datos de pago; en cuanto confirmamos el pago, se publica.</p></details>
-      <details><summary data-es="¿Qué pasa cuando terminan los 3 meses?" data-en="What happens when the 3 months end?">¿Qué pasa cuando terminan los 3 meses?</summary><p data-es="Tu página se pausa: deja de mostrarse hasta que renueves. No se borra nada." data-en="Your page pauses: it stops showing until you renew. Nothing is deleted.">Tu página se pausa: deja de mostrarse hasta que renueves. No se borra nada.</p></details>
-      <details><summary data-es="¿Puedo cambiar mis servicios después?" data-en="Can I change my services later?">¿Puedo cambiar mis servicios después?</summary><p data-es="Sí. Entras a tu panel con tu correo (te mandamos un código) y agregas, editas o quitas servicios, propiedades, precios y fotos cuando quieras, sin costo adicional." data-en="Yes. You sign in to your dashboard with your email (we send you a code) and add, edit or remove services, properties, prices and photos whenever you want, at no extra cost.">Sí. Entras a tu panel con tu correo (te mandamos un código) y agregas, editas o quitas servicios, propiedades, precios y fotos cuando quieras, sin costo adicional.</p></details>
-      <details><summary data-es="¿Mis clientes ven otros negocios?" data-en="Do my clients see other businesses?">¿Mis clientes ven otros negocios?</summary><p data-es="No. Tu página muestra solo lo tuyo y tu marca. Cada botón de WhatsApp abre el chat contigo, nadie más." data-en="No. Your page shows only your work and your brand. Every WhatsApp button opens a chat with you, nobody else.">No. Tu página muestra solo lo tuyo y tu marca. Cada botón de WhatsApp abre el chat contigo, nadie más.</p></details>
-    </div>
+    <h2 data-es="Mira cómo quedaría la tuya" data-en="See how yours would look">Mira cómo quedaría la tuya</h2>
+    <p data-es="Verla no cuesta nada." data-en="Looking costs nothing.">Verla no cuesta nada.</p>
+    <a class="btn btn-gold js-start" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
   </div>
 </section>
+
+<div class="mn-bar" id="mn-bar"><small class="only-promo"><b>$49</b><span data-es="tu primer mes" data-en="your first month">tu primer mes</span></small><small class="no-promo"><b>$249</b><span data-es="por 3 meses" data-en="for 3 months">por 3 meses</span></small><a class="btn btn-gold js-start" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a></div>
 
 <footer class="mn-foot">
   <div class="mn-wrap">
@@ -664,13 +849,14 @@
 <script src="/js/i18n.js"></script>
 <script src="/js/supabase-client.js"></script>
 <script src="/js/track.js"></script>
-<script src="/js/meta-pixel.js?v=2026-12-21"></script>
+<script src="/js/meta-pixel.js?v=2026-12-24"></script>
 <script src="/js/phone.js?v=2026-12-21"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
+<script src="/js/webchat.js?v=2026-12-24b" defer></script>
 <script>
 (function () {
   'use strict';
-  var MAX = 10;          // plans.js: the Mini page holds up to 10 properties
+  var MAX = 10;          // plans.js: the WebListo page holds up to 10 properties
   var MAX_PHOTOS = 6;    // per property, here; the dashboard allows the plan's 10
   var PHOTO_PX = 1600;   // longest side after downscaling: enough for a phone screen, small enough to upload on 4G
   function $(id) { return document.getElementById(id); }
@@ -719,6 +905,7 @@
      from its template's services, already ticked. Ads can preselect with ?tipo= so the visitor skips the choice. */
   var TYPES = MINI_TYPES.TYPES;
   var TYPE = null;        // a key of TYPES once chosen
+  var closedDoor = false; // MINI_SIGNUP off
   var svcs = [];          // [{ title_es, title_en, on }]
   var TIPO = { inmobiliaria: 'real_estate', 'bienes-raices': 'real_estate', profesional: 'professional', profesionistas: 'professional',
                oficios: 'trades', hogar: 'trades', belleza: 'beauty', bienestar: 'beauty', comercio: 'commerce', comercios: 'commerce', pymes: 'commerce', negocio: 'commerce', servicios: 'general', otro: 'general' };
@@ -731,39 +918,48 @@
     el.setAttribute('data-es', a); el.setAttribute('data-en', b);
     el.innerHTML = document.documentElement.lang === 'en' ? b : a;
   }
-  /* The hero speaks to whoever the ad brought. No type: any business. */
+  /* The hero speaks to whoever the ad brought (?tipo=). A tap on the picker changes the light and the phone but
+     leaves the headline alone: text changing length above the buttons would move them under the visitor's thumb. */
   var HERO = {
-    any: ['WebListo · tu negocio en un link', 'WebListo · your business in one link', 'Un link. <em>Todo</em> lo que ofreces.', 'One link. <em>Everything</em> you offer.',
-      'Arma tu página en minutos: tus servicios, tus precios y un botón de WhatsApp. Cada cliente que la abra te escribe directo.',
-      'Build your page in minutes: your services, your prices and a WhatsApp button. Every client who opens it messages you directly.'],
-    real_estate: ['WebListo · para asesores inmobiliarios', 'WebListo · for real-estate agents', 'Un link. <em>Todas</em> tus propiedades.', 'One link. <em>All</em> your properties.',
-      'Deja de reenviar fotos y fichas por separado. Arma tu página en minutos con tu marca, y cada cliente que la abra te escribe directo por WhatsApp desde la propiedad que le gustó.',
-      'Stop forwarding photos and listings one by one. Build your branded page in minutes, and every client who opens it messages you on WhatsApp straight from the property they liked.'],
-    professional: ['WebListo · para profesionistas', 'WebListo · for professionals', 'Un link. <em>Todos</em> tus servicios.', 'One link. <em>All</em> your services.',
-      'Tus servicios, tus precios y tu contacto en una página con tu nombre. Tus clientes te piden cotización por WhatsApp desde el servicio que necesitan.',
-      'Your services, prices and contact on one page with your name. Clients ask for a quote on WhatsApp from the service they need.'],
-    trades: ['WebListo · para oficios y servicios del hogar', 'WebListo · for trades and home services', 'Un link. <em>Todos</em> tus trabajos.', 'One link. <em>All</em> your work.',
-      'Lo que haces, cuánto cobras y dónde trabajas, en una página. Te escriben por WhatsApp con el servicio que necesitan.',
-      'What you do, what you charge and where you work, on one page. Clients message you on WhatsApp with the service they need.'],
-    beauty: ['WebListo · para belleza y bienestar', 'WebListo · for beauty and wellness', 'Un link. <em>Todos</em> tus servicios.', 'One link. <em>All</em> your services.',
-      'Tu menú de servicios con precios y duración, en una página con tu marca. Tus clientas agendan por WhatsApp desde el servicio que quieren.',
-      'Your service menu with prices and duration, on one branded page. Clients book on WhatsApp from the service they want.'],
-    commerce: ['WebListo · para comercios y pymes', 'WebListo · for shops and small businesses', 'Un link. <em>Todo</em> tu catálogo.', 'One link. <em>Your whole</em> catalog.',
-      'Tus productos, tus precios y tus promociones en una página con tu marca. Tus clientes te hacen el pedido por WhatsApp desde lo que quieren comprar.',
-      'Your products, prices and deals on one branded page. Customers order on WhatsApp straight from what they want to buy.']
+    any: ['Tus servicios y precios en <em>un solo link</em>', 'Your services and prices in <em>one link</em>',
+      'Tus clientes lo abren, ven lo que ofreces y apartan su cita. Empieza aquí y mira cómo queda.',
+      'Your clients open it, see what you offer and book a time. Start here and see how it looks.'],
+    real_estate: ['Todas tus propiedades en <em>un solo link</em>', 'All your properties in <em>one link</em>',
+      'Deja de reenviar fotos y fichas una por una. Tus clientes abren tu página y te escriben por WhatsApp desde la propiedad que les interesó.',
+      'Stop forwarding photos and details one by one. Your clients open your page and message you on WhatsApp from the property they liked.'],
+    professional: ['Tus servicios y honorarios en <em>un solo link</em>', 'Your services and fees in <em>one link</em>',
+      'Tus clientes ven en qué puedes ayudarles y te piden cotización por WhatsApp desde el servicio que necesitan.',
+      'Your clients see how you can help and ask for a quote on WhatsApp from the service they need.'],
+    trades: ['Tus trabajos y precios en <em>un solo link</em>', 'Your work and prices in <em>one link</em>',
+      'Lo que haces, cuánto cobras y dónde trabajas. Te escriben por WhatsApp con el servicio que necesitan.',
+      'What you do, what you charge and where you work. Clients message you on WhatsApp with the service they need.'],
+    beauty: ['Tu menú de servicios en <em>un solo link</em>', 'Your service menu in <em>one link</em>',
+      'Tus precios y tiempos en una página con tu marca. Tus clientes agendan su cita ahí mismo.',
+      'Your prices and times on one page with your brand. Clients book right there.'],
+    commerce: ['Todo tu catálogo en <em>un solo link</em>', 'Your whole catalog in <em>one link</em>',
+      'Tus productos, precios y promociones en una página. Tus clientes te piden por WhatsApp lo que quieren comprar.',
+      'Your products, prices and deals on one page. Customers message you on WhatsApp with what they want to buy.']
   };
+  var heroKey = 'any';
   function renderHero() {
-    var h = HERO[TYPE] || HERO.any;
-    setBi($('hero-eyebrow'), h[0], h[1]); setBi($('hero-h1'), h[2], h[3], true); setBi($('hero-lede'), h[4], h[5]);
-    if (isRE()) { $('hero-n1').textContent = '10'; setBi($('hero-s1'), 'propiedades con fotos y ficha', 'properties with photos and details'); setBi($('hero-n2'), '5 min', '5 min'); setBi($('hero-s2'), 'de tu inventario a tu página', 'from your inventory to your page'); }
-    else { $('hero-n1').textContent = '20'; setBi($('hero-s1'), 'servicios con precio y descripción', 'services with price and description'); setBi($('hero-n2'), '3 min', '3 min'); setBi($('hero-s2'), 'para tener tu página lista', 'to have your page ready'); }
+    var h = HERO[heroKey] || HERO.any;
+    setBi($('hero-h1'), h[0], h[1], true); setBi($('hero-lede'), h[2], h[3]);
   }
+  /* Step 1's heading: the type was already chosen in the hero, so the card goes straight to what they offer. */
+  function renderStep1() {
+    if (isRE()) {
+      setBi($('mn-s1-h'), 'Agrega tus propiedades', 'Add your properties');
+      setBi($('mn-s1-p'), 'Pega el mensaje de WhatsApp con tu inventario, o sube las fotos de cada propiedad.', 'Paste the WhatsApp message with your inventory, or upload each property\'s photos.');
+    } else {
+      setBi($('mn-s1-h'), '¿Qué ofreces?', 'What do you offer?');
+      setBi($('mn-s1-p'), 'Quita lo que no ofreces y agrega lo tuyo. Precios, fotos y descripciones los pones después, desde tu panel.', 'Untick what you don\'t offer and add your own. Prices, photos and descriptions come later, from your panel.');
+    }
+  }
+  /* Native radios: arrow keys and screen readers work without extra code. */
+  var TYPE_IC = { real_estate: 'home', professional: 'briefcase', trades: 'wrench', beauty: 'scissors', commerce: 'bag', general: 'camera' };   // general: the example is a photographer
   function renderTypes() {
-    // "Otro" spans the row only when it would otherwise sit alone in the 2-column grid.
     $('mn-types').innerHTML = MINI_TYPES.KEYS.map(function (k) {
-      var ty = TYPES[k];
-      return '<button type="button" role="radio" data-type="' + k + '" aria-checked="' + (TYPE === k) + '"' + (k === 'general' && MINI_TYPES.KEYS.length % 2 ? ' class="wide"' : '') + '>' +
-        '<b>' + escapeHtml(pair(ty.label)) + '</b><small>' + escapeHtml(pair(ty.hint)) + '</small></button>';
+      return '<label><input type="radio" name="mn-type" value="' + k + '"' + (TYPE === k ? ' checked' : '') + (closedDoor ? ' disabled' : '') + '><span><svg aria-hidden="true"><use href="#i-' + (k === 'general' ? 'plus' : TYPE_IC[k]) + '"/></svg>' + escapeHtml(pair(TYPES[k].label)) + '</span></label>';
     }).join('');
   }
   function renderSvcs() {
@@ -778,15 +974,56 @@
     var changed = TYPE !== k;
     TYPE = k;
     if (changed) svcs = TYPES[k].services.map(function (x) { return { title_es: x.title_es, title_en: x.title_en, on: true }; });
-    renderTypes(); renderHero(); renderSvcs(); renderDemo();
+    if (fromUrl) { heroKey = k; renderHero(); }
+    var radio = document.querySelector('#mn-types input[value="' + k + '"]');
+    if (radio) radio.checked = true;
+    document.body.setAttribute('data-wall', k);
+    renderStep1(); renderSvcs(); renderDemo();
+    if (changed) { var s = $('mn-demo'); s.classList.remove('mn-paint'); void s.offsetWidth; s.classList.add('mn-paint'); }
     $('mn-re-pane').hidden = !isRE();
     $('mn-svc-pane').hidden = isRE();
     $('mn-what-wrap').hidden = k !== 'general';
-    $('mn-read-row').hidden = false;
-    msg($('mn-read-msg'), '');
+    msg($('mn-read-msg'), ''); msg($('mn-start-msg'), '');
+    // Already building and they changed their mind in the hero: the open step belongs to the old type.
+    if (changed && !$('app').hidden && $('step-done').hidden) { $('app').hidden = true; builtType = null; }
     if (!fromUrl) miniTrack('mini_type', { business_type: k });
   }
-  $('mn-types').addEventListener('click', function (e) { var b = e.target.closest('[data-type]'); if (b) chooseType(b.getAttribute('data-type')); });
+  $('mn-types').addEventListener('change', function (e) { if (e.target.name === 'mn-type') chooseType(e.target.value); });
+
+  /* Every "Crear mi página" on the page (hero, price, footer, phone bar, chat) comes through here. */
+  var builtType = null, prefilled = '';
+  function startBuild() {
+    if (closedDoor) { $('app').hidden = false; $('app').scrollIntoView({ block: 'start' }); return; }
+    if (!TYPE) {
+      msg($('mn-start-msg'), t('Elige a qué te dedicas para empezar.', 'Pick what you do to start.'));
+      $('inicio').scrollIntoView({ block: 'start' });
+      var first = document.querySelector('#mn-types input'); if (first) first.focus({ preventScroll: true });
+      return;
+    }
+    var name = $('mn-hname').value.trim();
+    if (name && (!$('mn-name').value.trim() || $('mn-name').value === prefilled)) { $('mn-name').value = name; prefilled = name; }
+    $('app').hidden = false;
+    if (builtType !== TYPE) { builtType = TYPE; show('step-paste'); }
+    else $('app').scrollIntoView({ block: 'start' });
+  }
+  window.WL_START = startBuild;   // js/webchat.js
+  $('mn-start').addEventListener('submit', function (e) { e.preventDefault(); startBuild(); });
+  document.querySelectorAll('.js-start').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); startBuild(); }); });
+  $('mn-hname').addEventListener('input', function () { renderDemo(); });
+
+  /* Phone bar: only once the hero's own button is out of sight, and never while they are building. */
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    var seen = { hero: true, app: false }, bar = $('mn-bar');
+    function paint() {
+      var on = !seen.hero && !seen.app;
+      bar.classList.toggle('on', on);
+      document.documentElement.classList.toggle('mn-bar-on', on);
+      document.documentElement.classList.toggle('mn-building', seen.app);
+    }
+    new IntersectionObserver(function (es) { seen.hero = es[es.length - 1].isIntersecting; paint(); }).observe($('mn-start'));
+    new IntersectionObserver(function (es) { seen.app = es[es.length - 1].isIntersecting; paint(); }).observe($('app'));
+  })();
   $('mn-svc-list').addEventListener('change', function (e) {
     var c = e.target.closest('[data-svc]'); if (!c) return;
     svcs[+c.getAttribute('data-svc')].on = c.checked; renderSvcs();
@@ -825,7 +1062,8 @@
     $('mn-closed').hidden = false;
     $('mn-read').disabled = true;
     $('mn-photo-files').disabled = true;
-    document.querySelectorAll('#mn-types button').forEach(function (b) { b.disabled = true; });
+    closedDoor = true; renderTypes();
+    $('app').hidden = false; $('step-paste').hidden = true;
   }).catch(function () { /* unknown: let them try; the publish answer will say */ });
 
   var SAMPLE = 'Buen día, les comparto mi inventario:\n🏡 Casa en Jardines del Moral, 3 rec, 2.5 baños, 180 m² de construcción, cochera para 2. $3,450,000\n🏢 Departamento en el Centro, 2 rec, 1 baño, 95 m², amueblado. Renta $12,500 al mes\n✨ Departamento con balcón en Col. Del Valle, 2 rec, 2 baños, 110 m², alberca y gym. 2.15 mdp';
@@ -868,6 +1106,7 @@
         '<div class="eyebrow">' + escapeHtml(eyebrow) + '</div>' +
       '<div class="name' + (placeholder ? ' is-placeholder' : '') + '">' + escapeHtml(name) + '</div><span class="mn-pv-wa"><svg><use href="#i-wa"/></svg>' + escapeHtml(t('Escribir por WhatsApp', 'Message on WhatsApp')) + '</span></div>' +
       '<div class="mn-pv-grid">' + (cards || '<p class="mn-hint" style="padding:8px">' + escapeHtml(services ? t('Elige al menos un servicio.', 'Pick at least one service.') : t('Elige al menos una propiedad.', 'Pick at least one property.')) + '</p>') + '</div>' +
+      ($('mn-ag-on').checked ? '<div class="mn-pv-book">' + escapeHtml(t('Agendar cita', 'Book an appointment')) + '</div>' : '') +
       '<div class="mn-pv-foot">' + escapeHtml(t('Hecho con WebListo', 'Made with WebListo')) + '</div>';
   }
 
@@ -885,37 +1124,33 @@
                    beauty: ['Estudio Valeria', [['Corte y peinado', 'Desde MXN $350'], ['Manicure y pedicure', 'MXN $480'], ['Masaje relajante · 60 min', 'MXN $650']]],
                    commerce: ['Abarrotes La Esquina', [['Despensa básica', 'Desde MXN $350'], ['Envío a domicilio', 'MXN $40'], ['Caja de refrescos · mayoreo', 'MXN $210']]],
                    general: ['Ana López · Fotografía', [['Sesión de retrato', 'MXN $1,500'], ['Boda completa', 'Desde MXN $12,000'], ['Evento por hora', 'MXN $900']]] };
+  var IP_ICONS = '<svg viewBox="0 0 66 13" aria-hidden="true"><path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3zM31 3c3.500 0 6 1.500 7.500 3L37 7.500C35.500 6 33.500 5 31 5s-4.500 1-6 2.500L23.500 6C25 4.500 27.500 3 31 3zm0 4c1.800 0 3 .700 4 1.700L31 13l-4-4.300C28 7.700 29.200 7 31 7z"/><rect x="42" y=".500" width="21" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="44" y="2.500" width="17" height="8" rx="2"/><path d="M64.500 4.500v4c1-.300 1.500-1 1.500-2s-.500-1.700-1.500-2z" opacity=".5"/></svg>';
   function renderDemo() {
-    // No type yet: the generic hero, so the generic example (a photographer). Real estate keeps the houses.
-    var key = !TYPE ? 'general' : (isRE() ? null : TYPE);
-    var d = key && DEMO_SVC[key];
+    // No type yet: the generic example (a photographer). Real estate keeps the houses. The name is theirs as they type it.
+    var key = TYPE || 'general', d = DEMO_SVC[key], typed = $('mn-hname').value.trim();
+    var name = typed || (d ? d[0] : 'Nadia Domínguez'), list, wants;
     if (d) {
-      $('mn-demo').innerHTML = '<div class="dm-head"><div class="dm-logo">' + escapeHtml(d[0].charAt(0)) + '</div>' +
-        '<div class="dm-eye">' + escapeHtml(pair(TYPES[key].eyebrow)) + '</div><div class="dm-name">' + escapeHtml(d[0]) + '</div>' +
-        '<div class="dm-acts"><span>WhatsApp</span><span>' + escapeHtml(t('Llamar', 'Call')) + '</span></div></div>' +
-        '<div class="dm-list">' + d[1].map(function (r) {
-          return '<div class="dm-svc"><b>' + escapeHtml(r[0]) + '</b><p>' + escapeHtml(r[1]) + '<i>' + escapeHtml(t('Pedir', 'Ask')) + '</i></p></div>';
-        }).join('') + '</div>';
-      $('mn-chat').innerHTML = '<div class="mn-chat-top"><i></i>' + escapeHtml(t('Cliente · hoy', 'Client · today')) + '</div>' +
-        '<div class="mn-bub"><div class="mn-prev"><div><b>' + escapeHtml(d[0]) + '</b><span>' + escapeHtml(t('Servicios y precios', 'Services and prices')) + '</span><em>weblisto.app</em></div></div>' +
-        '<p>' + escapeHtml(t('Aquí están mis servicios y precios 👇', 'Here are my services and prices 👇')) + '</p><small>10:24 ✓✓</small></div>' +
-        '<div class="mn-reply">' + escapeHtml(t('¡Hola! Me interesa: ', 'Hi! I am interested in: ') + d[1][0][0]) + '<small>10:31</small></div>';
-      return;
+      wants = d[1][0][0];
+      list = d[1].map(function (r) {
+        return '<div class="dm-svc"><span class="ic"><svg><use href="#i-' + TYPE_IC[key] + '"/></svg></span><div><b>' + escapeHtml(r[0]) + '</b><p>' + escapeHtml(r[1]) + '<i>' + escapeHtml(t('Pedir', 'Ask')) + '</i></p></div></div>';
+      }).join('');
+    } else {
+      wants = DEMO[0].title;
+      list = DEMO.map(function (p, i) {
+        return '<div class="dm-card"><img src="' + DEMO_IMG[i] + '" alt=""><div><b>' + escapeHtml(p.title) + '</b><small>' + escapeHtml(p.neighborhood + ', ' + p.town) + '</small>' +
+          '<p>' + escapeHtml(money(p)) + '<i>' + escapeHtml(t('Me interesa', 'I\'m interested')) + '</i></p></div></div>';
+      }).join('');
     }
-    var cards = DEMO.slice(0, 2).map(function (p, i) {
-      return '<div class="dm-card"><img src="' + DEMO_IMG[i] + '" alt="" loading="lazy"><div><small>' + escapeHtml(p.neighborhood + ' · ' + p.town) + '</small>' +
-        '<b>' + escapeHtml(p.title) + '</b><p>' + escapeHtml(money(p)) + '<i>' + escapeHtml(t('Me interesa', 'I\'m interested')) + '</i></p></div></div>';
-    }).join('');
-    $('mn-demo').innerHTML = '<div class="dm-head"><div class="dm-logo">N</div>' +
-      '<div class="dm-eye">' + escapeHtml(t('Portafolio de propiedades', 'Property portfolio')) + '</div>' +
-      '<div class="dm-name">Nadia Domínguez</div>' +
-      '<div class="dm-acts"><span>WhatsApp</span><span>' + escapeHtml(t('Llamar', 'Call')) + '</span><span>' + escapeHtml(t('Ubicación', 'Location')) + '</span></div></div>' +
-      '<div class="dm-list">' + cards + '</div>';
-    $('mn-chat').innerHTML = '<div class="mn-chat-top"><i></i>' + escapeHtml(t('Cliente · hoy', 'Client · today')) + '</div>' +
-      '<div class="mn-bub"><div class="mn-prev"><img src="' + DEMO_IMG[0] + '" alt=""><div><b>Nadia Domínguez · ' + escapeHtml(t('Propiedades', 'Properties')) + '</b>' +
-      '<span>' + escapeHtml(t('8 propiedades en León', '8 properties in León')) + '</span><em>weblisto.app/nadia</em></div></div>' +
-      '<p>' + escapeHtml(t('Te comparto todo lo que tengo disponible 👇', 'Here is everything I have available 👇')) + '</p><small>10:24 ✓✓</small></div>' +
-      '<div class="mn-reply">' + escapeHtml(t('¡Me interesa la casa de Jardines del Moral!', 'I\'m interested in the Jardines del Moral house!')) + '<small>10:31</small></div>';
+    var bar = '<div class="ip-bar dm-top"><b>9:41</b><i></i>' + IP_ICONS + '</div>';
+    $('mn-demo').innerHTML = bar + '<div class="dm-head"><div class="dm-logo">' + escapeHtml(Array.from(name)[0].toUpperCase()) + '</div>' +
+      '<div class="dm-eye">' + escapeHtml(pair(TYPES[key].eyebrow)) + '</div><div class="dm-name">' + escapeHtml(name) + '</div>' +
+      '<div class="dm-acts"><span>WhatsApp</span><span>' + escapeHtml(t('Agendar cita', 'Book')) + '</span></div></div><div class="dm-list">' + list +
+      '<div class="dm-book"><b>' + escapeHtml(t('Agenda tu cita', 'Book your appointment')) + '</b><div>' + ['10:00', '11:00', '12:30'].map(function (h, i) { return '<span' + (i === 1 ? ' class="on"' : '') + '>' + h + '</span>'; }).join('') + '</div></div></div>' +
+      '<div class="dm-float">' + escapeHtml(t('Escribir por WhatsApp', 'Message on WhatsApp')) + '</div><span class="ip-home"></span>';
+    $('mn-chat').innerHTML = '<div class="mn-chat-top"><i><svg><use href="#i-wa"/></svg></i>' + escapeHtml(t('Tu cliente', 'Your client')) + '</div>' +
+      '<div class="mn-bub"><div class="mn-prev"><div class="ic">' + escapeHtml(Array.from(name)[0].toUpperCase()) + '</div><div><b>' + escapeHtml(name) + '</b><span>weblisto.app</span></div></div>' +
+      '<p>' + escapeHtml(d ? t('Aquí están mis servicios y precios', 'Here are my services and prices') : t('Aquí están mis propiedades', 'Here are my properties')) + '</p></div>' +
+      '<div class="mn-reply">' + escapeHtml(t('¡Hola! Me interesa: ', 'Hi! I am interested in: ') + wants) + '</div>';
   }
   renderTypes();
   (function () {
@@ -924,6 +1159,40 @@
     if (k) chooseType(k, true); else { renderHero(); renderDemo(); }
   })();
   miniTrack('mini_view', TYPE ? { business_type: TYPE } : {});
+
+  /* ---------- bookings (agencies.agenda; rules in api/_agenda.js) ---------- */
+  var agDays = [1, 2, 3, 4, 5], agTouched = false;
+  var AG_TZ = ['America/Mexico_City', 'America/Cancun', 'America/Merida', 'America/Monterrey', 'America/Chihuahua', 'America/Mazatlan', 'America/Hermosillo', 'America/Tijuana'];
+  function renderDays() {
+    var names = document.documentElement.lang === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    $('mn-ag-days').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(function (d) {
+      return '<label><input type="checkbox" data-day="' + d + '"' + (agDays.indexOf(d) !== -1 ? ' checked' : '') + '><span>' + names[d] + '</span></label>';
+    }).join('');
+  }
+  $('mn-ag-days').addEventListener('change', function () {
+    agDays = Array.from(this.querySelectorAll('input:checked')).map(function (c) { return Number(c.getAttribute('data-day')); });
+  });
+  function setAgenda(on) { $('mn-ag-on').checked = on; $('mn-ag').hidden = !on; }
+  $('mn-ag-on').addEventListener('change', function () { agTouched = true; setAgenda(this.checked); renderPreview(); });
+  /* Businesses that work by appointment start with it ticked (they see it and its hours before saving); others opt in. */
+  function defaultAgenda() { if (!agTouched) setAgenda(TYPE === 'beauty' || TYPE === 'professional'); }
+  function agendaProblem() {
+    if (!$('mn-ag-on').checked) return '';
+    if (!agDays.length) return t('Elige al menos un día para tus citas.', 'Pick at least one day for bookings.');
+    var a = $('mn-ag-start').value.split(':'), b = $('mn-ag-end').value.split(':');
+    if (!((b[0] * 60 + +b[1]) - (a[0] * 60 + +a[1]) >= Number($('mn-ag-slot').value))) return t('Revisa el horario de tus citas: «Hasta» debe ser después de «Desde».', 'Check your booking hours: “Until” must be after “From”.');
+    return '';
+  }
+  /* The page exists only now, so the hours are saved after it. A failure never fails the page. → true when fine */
+  async function saveAgenda() {
+    if (!$('mn-ag-on').checked) return true;
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    var body = { enabled: true, days: agDays, start: $('mn-ag-start').value, end: $('mn-ag-end').value, slot: Number($('mn-ag-slot').value) };
+    if (AG_TZ.indexOf(tz) !== -1) body.tz = tz;
+    try { return (await authedFetch('/api/panel?resource=agenda', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).ok; }
+    catch (e) { return false; }
+  }
+  renderDays();
 
   function renderPreview() {
     var typed = $('mn-name').value.trim();
@@ -998,13 +1267,13 @@
       $('mn-re-review').hidden = true; $('mn-addr-wrap').hidden = false;
       setBi($('mn-review-hint'), 'Una vista previa con tus servicios. Escribe tu nombre y tu WhatsApp; lo demás lo completas desde tu panel.', 'A preview with your services. Add your name and WhatsApp; the rest you complete from your panel.');
       $('mn-name').placeholder = t('Tu nombre o el de tu negocio', 'Your name or your business\'s');
-      renderPreview();
+      defaultAgenda(); renderPreview();
       show('step-review');
       miniTrack('mini_preview', { count: chosenSvcs().length, from: 'services', business_type: TYPE });
       setTimeout(function () { $('mn-name').focus(); }, 400);
       return;
     }
-    $('mn-re-review').hidden = false; $('mn-addr-wrap').hidden = true;
+    $('mn-re-review').hidden = false; $('mn-addr-wrap').hidden = true; defaultAgenda();
     setBi($('mn-review-hint'), 'Una vista previa con tus propiedades. Abajo puedes corregir los datos y agregar fotos (hasta 10 propiedades).', 'A preview with your properties. Below you can fix the details and add photos (up to 10 properties).');
     if (mode === 'photos') {
       if (!photoProps.length) { msg($('mn-read-msg'), t('Sube las fotos de al menos una propiedad.', 'Upload the photos of at least one property.'), 'err'); return; }
@@ -1185,7 +1454,7 @@
   }
 
   $('mn-next').addEventListener('click', async function () {
-    var problem = reviewProblem();
+    var problem = reviewProblem() || agendaProblem();
     if (problem) { msg($('mn-review-msg'), problem, 'err'); return; }
     msg($('mn-review-msg'), '');
     // Already signed in on this device (a reload, or a second try): save straight away.
@@ -1314,12 +1583,14 @@
       }
       var photos = await uploadPhotos(d, out);
       await uploadBrand(d, out);
+      var agendaOk = await saveAgenda();
       msg(out, '');
       $('mn-pay').href = '/panel?pay=1';
       $('mn-url').textContent = location.origin + '/' + encodeURIComponent(d.slug);
       var pm = $('mn-photo-msg');
       if (photos.total && !photos.failed) msg(pm, t('Se guardaron tus ' + photos.total + ' fotos.', 'Your ' + photos.total + ' photos were saved.'), 'ok');
       else if (photos.failed) msg(pm, t(photos.failed + ' foto(s) no se pudieron subir. Puedes agregarlas desde tu panel.', photos.failed + ' photo(s) could not be uploaded. You can add them from your panel.'), 'err');
+      if (!agendaOk) { var am = document.createElement('div'); am.textContent = t('No pudimos guardar tus horarios de citas. Actívalos en tu panel, en Agenda.', 'We could not save your booking hours. Turn them on in your panel, under Agenda.'); pm.appendChild(am); }
       show('step-done');
       miniTrack('mini_signup', { count: d.saved || 0, services: d.services_saved || 0, photos: photos.total || 0, business_type: TYPE });
     } catch (err) {
@@ -1336,7 +1607,7 @@
   });
 
   document.addEventListener('langchange', function () {
-    renderTypes(); renderSvcs();
+    renderTypes(); renderSvcs(); renderStep1(); renderDays();
     renderDemo();
     renderPhotoProps();
     if (!$('step-review').hidden) { if (isRE() && props.length) renderProps(); renderPreview(); }

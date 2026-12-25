@@ -226,7 +226,7 @@ export async function syncProplync(svc, { publicIds = null, siteOrigin = process
   if (error) throw error;
 
   const listings = [];
-  // A Mini page not paid for (or lapsed) keeps its listings out of the marketplace too (plans.js pageActive);
+  // A WebListo page not paid for (or lapsed) keeps its listings out of the marketplace too (plans.js pageActive);
   // left out here, the daily run retires them like any unpublished listing.
   for (const r of (rows || []).filter((x) => x.status === 'published' && pageActive(x.agencies))) {
     // Markets limit what we crawl, never what our own agencies can list: a

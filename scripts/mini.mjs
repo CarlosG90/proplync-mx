@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Proplync.mx · PropLync Mini: see who is waiting to pay, and activate a page by hand
+ * Proplync.mx · WebListo: see who is waiting to pay, and activate a page by hand
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * A Mini page goes live only once it is paid (MXN 249 for 3 months; plans.js).
+ * A WebListo page goes live only once it is paid (MXN 249 for 3 months; plans.js).
  * Until Mercado Pago is connected, the agent pays by transfer or WhatsApp and a
  * person releases the page. This is that release, so it is done the same way
  * every time: the paid period is extended (never shortened) and the drafts the
@@ -12,6 +12,7 @@
  *   node scripts/mini.mjs list                      pages waiting, active and lapsed
  *   node scripts/mini.mjs activate <slug>           one paid period (3 months)
  *   node scripts/mini.mjs activate <slug> --periods 2
+ *   node scripts/mini.mjs activate <slug> --plan negocio     starter | page | page_year | negocio (default page)
  *   node scripts/mini.mjs login-link <email>        one-time sign-in link to that customer's panel
  *   node scripts/mini.mjs crm <slug> [--days 30]     turn on (or extend) the client CRM add-on after its payment
  *   node scripts/mini.mjs create <email> --name "<business>" [--type real_estate|professional|trades|beauty|general]
@@ -33,7 +34,7 @@
  */
 
 import { parseArgs, serviceClient, die } from './_lib.mjs';
-import { MINI_PERIOD_DAYS, MINI_PRICE_MXN, pageActive, CRM_PERIOD_DAYS, CRM_PRICE_MXN, extendUntil, extendCrm } from '../api/_lib/plans.js';
+import { MINI_PLANS, MINI_PERIOD_DAYS, MINI_PRICE_MXN, pageActive, CRM_PERIOD_DAYS, CRM_PRICE_MXN, extendUntil, extendCrm } from '../api/_lib/plans.js';
 // Re-exported: the tests import them from here.
 export { extendUntil, extendCrm };
 import { provisionAgency } from '../api/_lib/agency.js';
@@ -47,16 +48,16 @@ async function list(svc) {
   const { data, error } = await svc.from('agencies')
     .select('id, name, slug, whatsapp_number, plan_expires_at, created_at')
     .eq('plan', 'mini').order('created_at', { ascending: false }).limit(100);
-  if (error) die(`Could not read Mini pages: ${error.message}`);
-  if (!data.length) { console.log('\n  No Mini pages yet.\n'); return; }
-  // "Ya pagué" / "Pedir datos de pago" from the Mini panel (mini/api/panel.js) are events rows,
+  if (error) die(`Could not read WebListo pages: ${error.message}`);
+  if (!data.length) { console.log('\n  No WebListo pages yet.\n'); return; }
+  // "Ya pagué" / "Pedir datos de pago" from the WebListo panel (mini/api/panel.js) are events rows,
   // so a notice is never lost to a failed email. Show each page's latest one.
   const { data: notices } = await svc.from('events')
     .select('session, created_at, props').eq('name', 'mini_paid_notice')
     .gt('created_at', new Date(Date.now() - 120 * 864e5).toISOString())
     .order('created_at', { ascending: false }).limit(500);
   const lastNotice = latestNoticeByAgency(notices || []);
-  console.log('\n  Mini pages (newest first)\n');
+  console.log('\n  WebListo pages (newest first)\n');
   for (const a of data) {
     const state = !a.plan_expires_at ? 'PENDING' : pageActive({ plan: 'mini', plan_expires_at: a.plan_expires_at }) ? 'active' : 'lapsed';
     console.log(`    ${state.padEnd(8)} until ${day(a.plan_expires_at)}  ${String(a.slug).padEnd(28)} ${a.whatsapp_number || '-'}  ${a.name}`);
@@ -76,15 +77,17 @@ export function latestNoticeByAgency(rows) {
   return out;
 }
 
-async function activate(svc, slug, periods) {
+async function activate(svc, slug, periods, planKey = 'page') {
+  const plan = MINI_PLANS[planKey];
   const { data: agency, error } = await svc.from('agencies')
-    .select('id, name, slug, plan, plan_expires_at').eq('slug', slug).maybeSingle();
+    .select('id, name, slug, plan, plan_expires_at, crm_until').eq('slug', slug).maybeSingle();
   if (error) die(`Could not read the agency: ${error.message}`);
   if (!agency) die(`No agency with slug "${slug}".`);
   if (agency.plan !== 'mini') die(`"${slug}" is on plan ${agency.plan}, not mini. Nothing changed.`);
 
-  const until = extendUntil(agency.plan_expires_at, periods);
-  const { error: upErr } = await svc.from('agencies').update({ plan_expires_at: until }).eq('id', agency.id);
+  const until = extendUntil(agency.plan_expires_at, periods, Date.now(), plan.days);
+  const patch = { plan_expires_at: until, ...(plan.crm ? { crm_until: extendCrm(agency.crm_until, plan.days * periods) } : {}) };
+  const { error: upErr } = await svc.from('agencies').update(patch).eq('id', agency.id);
   if (upErr) die(`Could not extend the page: ${upErr.message}`);
   const { data: published, error: pubErr } = await svc.from('listings')
     .update({ status: 'published' }).eq('agency_id', agency.id).eq('status', 'draft').select('public_id');
@@ -92,7 +95,7 @@ async function activate(svc, slug, periods) {
 
   // For the funnel (scripts/funnel.mjs): an activation is the paid step.
   const { error: evErr } = await svc.from('events').insert({
-    name: 'mini_activated', page: 'operator', session: agency.id, props: { slug: agency.slug, periods, until }
+    name: 'mini_activated', page: 'operator', session: agency.id, props: { slug: agency.slug, periods, until, product: planKey }
   });
   const site = (process.env.MINI_SITE_URL || '').replace(/\/$/, '');
   console.log(`\n  ✓ ${agency.name} is live until ${day(until)}`);
@@ -115,7 +118,7 @@ async function crm(svc, slug, days) {
 }
 
 async function loginLink(svc, email) {
-  const site = (process.env.MINI_SITE_URL || 'https://proplync-mini.vercel.app').replace(/\/$/, '');
+  const site = (process.env.MINI_SITE_URL || 'https://weblisto.app').replace(/\/$/, '');
   const { data, error } = await svc.auth.admin.generateLink({ type: 'magiclink', email, options: { redirectTo: site + '/panel' } });
   if (error) die(`Could not create a sign-in link for ${email}: ${error.message}`);
   console.log(`\n  One-time sign-in link for ${email} (works once, expires in about an hour):\n\n  ${data.properties.action_link}\n`);
@@ -153,7 +156,7 @@ async function create(svc, email, args, dryRun) {
   try { plan = createCard(args); } catch (err) { die(err.message); }
   const { name, card } = plan;
   const suggested = args.flags.has('suggested') ? typeFor(card.business_type).services : [];
-  console.log(`\n  ${dryRun ? 'DRY RUN, nothing written.' : 'Creating'} Mini page "${name}" (${card.business_type}) for ${email}`);
+  console.log(`\n  ${dryRun ? 'DRY RUN, nothing written.' : 'Creating'} WebListo page "${name}" (${card.business_type}) for ${email}`);
   console.log(`  Card: WhatsApp ${card.whatsapp_number || '-'} · phone ${card.phone || '-'} · public email ${card.public_email || '-'} · tags ${card.services.join(', ') || '-'}`);
   console.log(`  Services to add: ${suggested.length ? '\n    - ' + suggested.map((x) => x.title_es).join('\n    - ') : 'none'}`);
   if (dryRun) { console.log(''); return; }
@@ -177,7 +180,7 @@ async function create(svc, email, args, dryRun) {
     const { error: sErr } = await svc.from('mini_services').insert(rows);
     if (sErr) die(`Page ${agency.slug} created but the services did not save: ${sErr.message}`);
   }
-  const site = (process.env.MINI_SITE_URL || 'https://proplync-mini.vercel.app').replace(/\/$/, '');
+  const site = (process.env.MINI_SITE_URL || 'https://weblisto.app').replace(/\/$/, '');
   console.log(`\n  ✓ Page ready, unpaid: ${site}/${agency.slug}  (agency ${agency.id}, user ${user.id})`);
   console.log(`    The customer signs in at ${site}/panel with ${email} (email code), or hand them:`);
   console.log(`      node scripts/mini.mjs login-link ${email}`);
@@ -188,7 +191,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2), ['help', 'suggested', 'dry-run']);
   const [cmd, slug] = args._;
   if (!cmd || args.flags.has('help')) {
-    console.log('\n  node scripts/mini.mjs list\n  node scripts/mini.mjs activate <slug> [--periods n]\n  node scripts/mini.mjs crm <slug> [--days 30]\n  node scripts/mini.mjs login-link <email>\n' +
+    console.log('\n  node scripts/mini.mjs list\n  node scripts/mini.mjs activate <slug> [--periods n] [--plan starter|page|page_year|negocio]\n  node scripts/mini.mjs crm <slug> [--days 30]\n  node scripts/mini.mjs login-link <email>\n' +
       '  node scripts/mini.mjs create <email> --name "<business>" [--type ' + BUSINESS_TYPE_KEYS.join('|') + ']\n' +
       '       [--whatsapp "+52 …"] [--phone "+52 …"] [--public-email <addr>] [--tags "A, B"] [--suggested] [--dry-run]\n');
     return;
@@ -204,7 +207,9 @@ async function main() {
     if (!slug) die('Which page? node scripts/mini.mjs activate <slug>');
     const periods = Number(args.periods || 1);
     if (!Number.isInteger(periods) || periods < 1 || periods > 8) die('--periods must be a whole number from 1 to 8.');
-    return activate(svc, slug, periods);
+    const planKey = args.plan || 'page';
+    if (!Object.hasOwn(MINI_PLANS, planKey) || !MINI_PLANS[planKey].sold) die('--plan must be starter, page, page_year or negocio.');
+    return activate(svc, slug, periods, planKey);
   }
   if (cmd === 'crm') {
     if (!slug) die('Which page? node scripts/mini.mjs crm <slug> [--days 30]');

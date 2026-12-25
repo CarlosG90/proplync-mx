@@ -32,31 +32,34 @@
  * index (23505) and does nothing. If the activation fails after the insert, the row is
  * removed so Mercado Pago's next retry tries again.
  *
- * Env (Mini's Vercel project): MERCADOPAGO_ACCESS_TOKEN (production or test credentials),
+ * Env (WebListo's Vercel project): MERCADOPAGO_ACCESS_TOKEN (production or test credentials),
  * MERCADOPAGO_WEBHOOK_SECRET (Your integrations → Webhooks), MINI_SITE_URL (public address).
  * -----------------------------------------------------------------------------
  */
 
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
-import { MINI_PRICE_MXN, CRM_PRICE_MXN, MINI_PERIOD_DAYS, CRM_PERIOD_DAYS, extendUntil, extendCrm } from './_proplync/_lib/plans.js';
+import { MINI_PLANS, extendUntil, extendCrm } from './_proplync/_lib/plans.js';
 
 const API = 'https://api.mercadopago.com';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** What each product costs and buys. Prices live in plans.js; this only names them. */
 export const PRODUCTS = {
-  page: { amount: MINI_PRICE_MXN, days: MINI_PERIOD_DAYS, title: 'WebListo · página por 3 meses' },
-  crm: { amount: CRM_PRICE_MXN, days: CRM_PERIOD_DAYS, title: 'WebListo · lista de clientes por 1 mes' }
+  starter: { ...MINI_PLANS.starter, title: 'WebListo · primer mes con todo incluido' },
+  page: { ...MINI_PLANS.page, title: 'WebListo · Página por 3 meses' },
+  page_year: { ...MINI_PLANS.page_year, title: 'WebListo · Página por 1 año' },
+  negocio: { ...MINI_PLANS.negocio, title: 'WebListo · Negocio por 3 meses' },
+  crm: { ...MINI_PLANS.crm, title: 'WebListo · lista de clientes por 1 mes' }
 };
 
 /**
  * "mini_<agency uuid>_<product>": the only link between an order and a page. Orders allow
- * at most 64 characters of letters, digits, "-" and "_" (46 here). Pure.
+ * at most 64 characters of letters, digits, "-" and "_" (51 at most here). Pure.
  */
 export function makeReference(agencyId, product) { return `mini_${agencyId}_${product}`; }
 export function parseReference(ref) {
-  const m = /^mini_([0-9a-f-]{36})_(page|crm)$/i.exec(String(ref || ''));
-  return m && UUID.test(m[1]) ? { agencyId: m[1].toLowerCase(), product: m[2] } : null;
+  const m = /^mini_([0-9a-f-]{36})_(starter|page_year|page|negocio|crm)$/i.exec(String(ref || ''));
+  return m && UUID.test(m[1]) ? { agencyId: m[1].toLowerCase(), product: m[2].toLowerCase() } : null;
 }
 
 export function siteUrl(req) {
@@ -78,7 +81,7 @@ export function buildOrder({ agency, product, email, site }) {
     external_reference: makeReference(agency.id, product),
     description: p.title,
     payer: { email },
-    items: [{ title: p.title, quantity: 1, unit_price: money(p.amount), external_code: `mini-${product}` }],
+    items: [{ title: p.title, quantity: 1, unit_price: money(p.amount), external_code: `mini-${product.replace('_', '-')}` }],
     config: {
       online: {
         success_url: `${site}/panel?mp=ok`,
@@ -200,22 +203,26 @@ export async function applyOrder(svc, order, checked, now = Date.now()) {
     if (!agency || String(agency.plan || '').toLowerCase() !== 'mini') return { applied: false, reason: 'not_a_mini_page', agency };
 
     let until;
-    if (checked.product === 'page') {
-      until = extendUntil(agency.plan_expires_at, 1, now);
-      const { error: e1 } = await svc.from('agencies').update({ plan_expires_at: until }).eq('id', agency.id);
+    const p = PRODUCTS[checked.product];
+    if (checked.product !== 'crm') {
+      until = extendUntil(agency.plan_expires_at, 1, now, p.days);
+      // One update for both dates: a retry after a failure can't leave the page extended without its CRM.
+      const patch = { plan_expires_at: until };
+      if (p.crm) patch.crm_until = extendCrm(agency.crm_until, p.days, now);
+      const { error: e1 } = await svc.from('agencies').update(patch).eq('id', agency.id);
       if (e1) throw e1;
       const { error: e2 } = await svc.from('listings').update({ status: 'published' }).eq('agency_id', agency.id).eq('status', 'draft');
       if (e2) throw e2;
     } else {
-      until = extendCrm(agency.crm_until, CRM_PERIOD_DAYS, now);
+      until = extendCrm(agency.crm_until, p.days, now);
       const { error: e1 } = await svc.from('agencies').update({ crm_until: until }).eq('id', agency.id);
       if (e1) throw e1;
     }
     await svc.from('mini_payments').update({ applied_at: new Date(now).toISOString() }).eq('mp_order_id', id);
     // For the funnel (scripts/funnel.mjs), the same event names the operator script writes.
     await svc.from('events').insert({
-      name: checked.product === 'page' ? 'mini_activated' : 'mini_crm_activated', page: 'mercadopago', session: agency.id,
-      props: { slug: agency.slug, until, mp_order_id: id }
+      name: checked.product === 'crm' ? 'mini_crm_activated' : 'mini_activated', page: 'mercadopago', session: agency.id,
+      props: { slug: agency.slug, until, mp_order_id: id, product: checked.product }
     });
     return { applied: true, until, agency };
   } catch (err) {

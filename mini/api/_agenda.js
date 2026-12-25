@@ -2,7 +2,7 @@
  * WebListo · "Agendar cita": the owner's settings, the free times, one request
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
- * Clients book from the Mini page (mini/api/agenda.js); the owner approves in the
+ * Clients book from the WebListo page (mini/api/agenda.js); the owner approves in the
  * panel (mini/api/panel.js ?resource=agenda). This file is the shared, pure part:
  * what settings are allowed, which times are free, and what a request must carry.
  *
