@@ -151,7 +151,7 @@
   #pn-asset-pick{cursor:pointer}
   #pn-asset-pick.is-off{opacity:.45;pointer-events:none}
   .pn-check{display:flex;align-items:center;gap:10px;font-size:.9rem}
-  .pn-check input{width:20px;height:20px;accent-color:var(--gold)}
+  .pn-check input{flex:none;width:20px;height:20px;accent-color:var(--gold)}
   .pn-count{font-family:var(--mono);font-size:.7rem;color:var(--on-sand-light)}
 
   /* forms */
@@ -161,6 +161,7 @@
   .pn-grid2{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .pn-form label,.pn-grid2 label{grid-template-columns:minmax(0,1fr);min-width:0}
   .pn-form select{max-width:100%;min-width:0;text-overflow:ellipsis}
+  .pn-form label.pn-check{display:flex} /* box beside its text: the label rule above stacks them otherwise */
   .pn-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;box-shadow:0 12px 28px -10px rgba(10,22,40,.6)}
   .pn-fab[hidden]{display:none}
   .pn-form label{display:grid;gap:5px;font-size:.78rem;font-weight:600;color:var(--on-sand)}
