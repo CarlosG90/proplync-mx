@@ -39,6 +39,14 @@ async function takenTimes(svc, agencyId, now) {
   return (data || []).map((r) => r.starts_at);
 }
 
+/** One tap from the alert email to the client's WhatsApp, message started. 10 digits is a Mexican number. Pure. */
+export function replyToClient(booking, business) {
+  let phone = String(booking.client_phone).replace(/\D/g, '');
+  if (phone.length === 10) phone = '52' + phone;
+  const text = `Hola ${booking.client_name}, recibí tu solicitud de cita en ${business} para el ${booking.date} a las ${booking.time}.`;
+  return { label: 'Responder por WhatsApp', url: `https://wa.me/${phone}?text=${encodeURIComponent(text)}` };
+}
+
 export default async function handler(req, res, deps = {}) {
   const svc = (deps.getServiceClient || getServiceClient)();
   const now = (deps.now || Date.now)();
@@ -96,7 +104,8 @@ export default async function handler(req, res, deps = {}) {
       // The owner hears of it by email: before, a request waited in the panel until they looked.
       if (await underAlertCap(svc, 'mini_appointments', page.agency.id, now)) {
         await (deps.alertOwner || alertOwner)(page.agency.id, `Nueva solicitud de cita: ${booking.client_name}`,
-          [['Nombre', booking.client_name], ['WhatsApp', booking.client_phone], ['Fecha', `${booking.date} ${booking.time}`], ['Comentario', booking.note || '—']]);
+          [['Nombre', booking.client_name], ['WhatsApp', booking.client_phone], ['Fecha', `${booking.date} ${booking.time}`], ['Comentario', booking.note || '—']],
+          undefined, replyToClient(booking, page.agency.name));
       }
       res.status(201).json({ ok: true, id: data.id, starts_at: data.starts_at });
       return;

@@ -189,7 +189,11 @@ export async function notifyOperator({ subject, text }) {
  */
 export async function notifyOwner({ agencyId, subject, text, html, from }) {
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return { sent: false, reason: 'not_configured' };
+  if (!apiKey) {
+    // Logged: these are promises made to paying owners, and a missing key once dropped them without a trace.
+    logDegraded('notify:owner', new Error('RESEND_API_KEY is not set'));
+    return { sent: false, reason: 'not_configured' };
+  }
   try {
     const to = await ownerEmailFor(agencyId);
     if (!to) return { sent: false, reason: 'no_recipient' };
