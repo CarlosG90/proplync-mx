@@ -340,6 +340,7 @@
         <div class="pn-eyebrow"><span data-es="Agenda" data-en="Agenda">Agenda</span><span class="pn-count" id="ag-state"></span></div>
         <h2 data-es="Tus clientes agendan, tú autorizas" data-en="Clients book, you approve">Tus clientes agendan, tú autorizas</h2>
         <p class="pn-sub" data-es="Tu página muestra un calendario con tus horarios libres: el cliente elige día y hora, y la solicitud llega aquí. Al confirmarla o rechazarla te abrimos WhatsApp con el mensaje listo para enviárselo." data-en="Your page shows “Book an appointment”: the client picks a day and time, and the request arrives here. When you confirm or decline it we open WhatsApp with the message ready to send.">Tu página muestra un calendario con tus horarios libres: el cliente elige día y hora, y la solicitud llega aquí. Al confirmarla o rechazarla te abrimos WhatsApp con el mensaje listo para enviárselo.</p>
+        <p class="pn-sub" id="ag-mail" style="overflow-wrap:anywhere" hidden></p>
         <div id="ag-list" style="margin-top:12px"></div>
         <details class="pn-convo" style="margin-top:14px" id="ag-set-wrap"><summary data-es="Horarios y ajustes" data-en="Hours and settings">Horarios y ajustes</summary>
           <div class="pn-form" style="margin-top:10px">
@@ -855,6 +856,7 @@
     var session = await getSession();
     if (!session) { $('pn-out').hidden = true; show('pn-signin'); return; }
     $('pn-out').hidden = false;
+    S.email = (session.user && session.user.email) || '';
     var both = await Promise.all([api('/api/panel?resource=agency'), api('/api/panel'), api('/api/panel?resource=services'), api('/api/panel?resource=assets'), api('/api/panel?resource=bot'), api('/api/panel?resource=cases'), api('/api/panel?resource=agenda'), api('/api/panel?resource=look')]);
     var ag = both[0], ls = both[1], sv = both[2], as = both[3], bt = both[4], cs = both[5], agd = both[6], lk = both[7];
     if (ag.status === 401 || ls.status === 401) { show('pn-none'); return; }
@@ -1984,6 +1986,8 @@
     }).join('') + '</ul>' : '<p class="pn-sub">' + escapeHtml(a.enabled ? t('Aún no hay citas. Cuando alguien agende desde tu página aparecerá aquí.', 'No appointments yet. When someone books from your page it shows here.')
       : t('La agenda está apagada. Ábrela en «Horarios y ajustes».', 'The agenda is off. Turn it on in “Hours and settings”.')) + '</p>';
     if (!a.enabled) $('ag-set-wrap').open = true;
+    $('ag-mail').hidden = !S.email;
+    $('ag-mail').textContent = S.email ? t('Cada solicitud también te llega por correo a ' + S.email + '.', 'Each request is also emailed to you at ' + S.email + '.') : '';
     $('ag-on').checked = !!a.enabled;
     var names = isEn() ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
     $('ag-days').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(function (d) {

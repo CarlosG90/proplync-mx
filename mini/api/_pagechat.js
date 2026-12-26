@@ -63,20 +63,21 @@ export function cleanInquiry(body) {
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** An alert to the owner: title, rows of [label, value], a button to the panel. Pure. */
-export function alertEmail({ subject, rows, site = 'https://weblisto.app' }) {
+export function alertEmail({ subject, rows, action = null, site = 'https://weblisto.app' }) {
   const link = site.replace(/\/$/, '') + '/panel';
-  const text = [subject, '', ...rows.map(([k, v]) => `${k}: ${v}`), '', `Ver en tu panel: ${link}`].join('\n');
+  const text = [subject, '', ...rows.map(([k, v]) => `${k}: ${v}`), '', ...(action ? [`${action.label}: ${action.url}`] : []), `Ver en tu panel: ${link}`].join('\n');
+  const reply = action ? `<a href="${esc(action.url)}" style="display:inline-block;padding:12px 18px;margin:0 8px 8px 0;background:#c9a96e;color:#0a1628;border-radius:999px;text-decoration:none">${esc(action.label)}</a>` : '';
   const html = `<div style="font-family:-apple-system,Segoe UI,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#0a1628">
 <h1 style="font-size:20px;margin:0 0 16px">${esc(subject)}</h1>
 ${rows.map(([k, v]) => `<p style="margin:0 0 8px"><b>${esc(k)}:</b> ${esc(v)}</p>`).join('')}
-<p style="margin:20px 0 0"><a href="${esc(link)}" style="display:inline-block;padding:12px 18px;background:#0a1628;color:#fff;border-radius:999px;text-decoration:none">Ver en tu panel</a></p></div>`;
+<p style="margin:20px 0 0">${reply}<a href="${esc(link)}" style="display:inline-block;padding:12px 18px;background:#0a1628;color:#fff;border-radius:999px;text-decoration:none">Ver en tu panel</a></p></div>`;
   return { subject, text, html };
 }
 
 /** Best effort: a failed email never loses the request, which is already saved. */
-export async function alertOwner(agencyId, subject, rows, send = notifyOwner) {
+export async function alertOwner(agencyId, subject, rows, send = notifyOwner, action = null) {
   try {
-    return await send({ agencyId, from: FROM, ...alertEmail({ subject, rows, site: process.env.MINI_SITE_URL || undefined }) });
+    return await send({ agencyId, from: FROM, ...alertEmail({ subject, rows, action, site: process.env.MINI_SITE_URL || undefined }) });
   } catch (err) {
     logDegraded('mini:alert', err);
     return { sent: false };

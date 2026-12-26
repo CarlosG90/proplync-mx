@@ -93,3 +93,11 @@ test('alert email escapes what the visitor typed', () => {
   const m = P.alertEmail({ subject: 's', rows: [['Pregunta', '<img onerror=x>']] });
   assert.equal(m.html.includes('<img'), false);
 });
+
+test('booking alert: the email carries a WhatsApp reply to the client (10 digits gets Mexico\'s code)', async () => {
+  const { replyToClient } = await import('../mini/api/agenda.js');
+  const a = replyToClient({ client_name: 'Ana', client_phone: '998 123 4567', date: '2027-01-04', time: '10:00' }, 'Studio');
+  assert.match(a.url, /^https:\/\/wa\.me\/529981234567\?text=Hola%20Ana/);
+  const mail = P.alertEmail({ subject: 's', rows: [], action: a });
+  assert.ok(mail.html.includes('Responder por WhatsApp') && mail.text.includes(a.url));
+});
