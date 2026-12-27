@@ -23,7 +23,7 @@ import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
 /* CLEAN START: everything before this moment was internal testing (the first customers are the founders' own
    test accounts). Dashboards count from here unless ?history=1. Nothing is deleted: the old rows stay in `events`.
    Moving the start later (e.g. the day the first Meta campaign goes live) is a one-line change. */
-export const BASELINE = '2026-12-28T06:00:00Z'; // 2026-12-28 00:00 in Mexico City, the day the Meta campaigns start
+export const BASELINE = '2026-12-27T20:30:00Z'; // 2026-12-27 14:30 in Mexico City, when the Meta campaign started
 const AD_SOURCES = new Set(['facebook', 'instagram', 'fb', 'ig', 'meta', 'l.facebook.com', 'm.facebook.com', 'lm.facebook.com', 'l.instagram.com']);
 const PAGE = 1000;
 const MAX_ROWS = 50000;
