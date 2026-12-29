@@ -120,6 +120,8 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-start .mn-msg:empty{display:none}
   .mn-price-line{color:rgba(255,255,255,.88);font-size:.95rem;line-height:1.5;margin-top:var(--sp-4)}
   .mn-price-line b{color:#fff;font-weight:600}
+  .mn-price-top{display:none;color:rgba(255,255,255,.88);font-size:.95rem;line-height:1.4;margin:0 0 10px}
+  .mn-price-top b{color:#e6c98f;font-weight:600}
 
   /* the page in a phone, and the chat where it is shared */
   .mn-visual{--s:.68;position:relative;justify-self:center;width:min(380px,100%);height:calc(844px * var(--s) + 46px)}
@@ -462,6 +464,25 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     .mn-row .btn{width:100%;justify-content:center}
     .mn-foot{padding-bottom:88px}
   }
+  /* Phones: ad visitors arrive in a short in-app browser. The price, the choice and the name field have to be on
+     the first screen, above the ad-consent bar; the longer sentence moves below the form. */
+  @media (max-width:560px){
+    .mn-hero h1{font-size:2rem;line-height:1.08}
+    .mn-hero-copy{display:flex;flex-direction:column}
+    .mn-hero-copy .lede{order:3;font-size:1rem}
+    .mn-start{margin-top:var(--sp-3);display:flex;flex-direction:column}
+    /* only one of the two shows, by the promotion's own rule */
+    .mn-price-top:not([hidden]){display:block}
+    .mn-types{gap:6px}
+    .mn-types span{min-height:44px;padding:5px 10px;font-size:.9rem}
+    .mn-start .q{margin-top:10px}
+    .mn-start-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+    .mn-start-row .btn{padding-left:14px;padding-right:14px;white-space:nowrap}
+    /* The ad already chose the type (?tipo=): name and button go first, the other types after. */
+    .mn-start .mn-price-line{order:3}
+    .mn-start.picked fieldset{order:2;margin-top:var(--sp-4)}
+    .mn-start.picked .q{margin-top:0}
+  }
   @media (max-width:420px){header nav{gap:10px} header .wordmark{font-size:1.02rem} header .navtools{gap:8px} header .navtools .btn{padding:8px 11px}}
   @media (prefers-reduced-motion:reduce){.mn-paint{animation:none}}
 </style>
@@ -515,6 +536,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <h1 id="hero-h1" data-es="Tus servicios y precios en <em>un solo link</em>" data-en="Your services and prices in <em>one link</em>">Tus servicios y precios en <em>un solo link</em></h1>
       <p class="lede" id="hero-lede" data-es="Tus clientes lo abren, ven lo que ofreces, piden su cita o te escriben por WhatsApp." data-en="Your clients open it, see what you offer, book a time or message you on WhatsApp.">Tus clientes lo abren, ven lo que ofreces, piden su cita o te escriben por WhatsApp.</p>
       <form class="mn-start" id="mn-start" novalidate>
+        <p class="mn-price-top only-promo" data-es="<b>Tu primer mes por $49.</b> Después, desde $99 al mes." data-en="<b>First month MXN 49.</b> Then from MXN 99 a month."><b>Tu primer mes por $49.</b> Después, desde $99 al mes.</p><p class="mn-price-top no-promo" data-es="<b>Desde $99 al mes,</b> sin cargos automáticos." data-en="<b>From MXN 99 a month,</b> no automatic charges."><b>Desde $99 al mes,</b> sin cargos automáticos.</p>
         <fieldset>
           <legend data-es="¿A qué te dedicas?" data-en="What do you do?">¿A qué te dedicas?</legend>
           <div class="mn-types" id="mn-types"></div>
@@ -1035,7 +1057,16 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 
   /* Every "Crear mi página" on the page (hero, price, footer, phone bar, chat) comes through here. */
   var builtType = null, prefilled = '';
+  /* The steps between "arrived" and "built a preview", once per visit: without them an ad that brings visitors
+     and no previews gives no clue where they stop. */
+  var tracked = {};
+  function trackOnce(name, props) { if (tracked[name]) return; tracked[name] = true; miniTrack(name, props || {}); }
+  window.addEventListener('scroll', function onScroll() {
+    if (window.scrollY < 120) return;
+    window.removeEventListener('scroll', onScroll); trackOnce('mini_scroll');
+  }, { passive: true });
   function startBuild() {
+    trackOnce('mini_start', { business_type: TYPE || 'none' });
     if (!TYPE) {
       msg($('mn-start-msg'), t('Elige a qué te dedicas para empezar.', 'Pick what you do to start.'));
       $('inicio').scrollIntoView({ block: 'start' });
@@ -1051,7 +1082,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   window.WL_START = startBuild;   // js/webchat.js
   $('mn-start').addEventListener('submit', function (e) { e.preventDefault(); startBuild(); });
   document.querySelectorAll('.js-start').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); startBuild(); }); });
-  $('mn-hname').addEventListener('input', function () { renderDemo(); });
+  $('mn-hname').addEventListener('input', function () { trackOnce('mini_name'); renderDemo(); });
 
   /* Phone bar: only once the hero's own button is out of sight, and never while they are building. */
   (function () {
@@ -1191,7 +1222,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     var slug = q && q.toLowerCase();
     niche = slug ? NICHE[NICHE_ALIAS[slug] || slug] || null : null;
     var k = niche ? niche.type : q && (TIPO[slug] || (TYPES[q] ? q : null));
-    if (k) chooseType(k, true); else { renderHero(); renderDemo(); }
+    if (k) { chooseType(k, true); $('mn-start').classList.add('picked'); } else { renderHero(); renderDemo(); }
   })();
   miniTrack('mini_view', TYPE ? { business_type: TYPE } : {});
 

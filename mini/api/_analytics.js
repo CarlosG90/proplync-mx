@@ -28,7 +28,7 @@ const AD_SOURCES = new Set(['facebook', 'instagram', 'fb', 'ig', 'meta', 'l.face
 const PAGE = 1000;
 const MAX_ROWS = 50000;
 export const FUNNEL = ['mini_view', 'mini_type', 'mini_preview', 'mini_signup', 'mini_pay_open', 'mini_checkout_open', 'mini_activated'];
-const PATH_STEPS = new Set(['mini_view', 'mini_type', 'mini_paste_services', 'mini_preview', 'mini_signup', 'mini_panel_view', 'mini_pay_open', 'mini_checkout_open', 'mini_activated']);
+const PATH_STEPS = new Set(['mini_view', 'mini_scroll', 'mini_name', 'mini_start', 'mini_type', 'mini_paste_services', 'mini_preview', 'mini_signup', 'mini_panel_view', 'mini_pay_open', 'mini_checkout_open', 'mini_activated']);
 const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' });
 
 export function allowedEmails(env = process.env) {
