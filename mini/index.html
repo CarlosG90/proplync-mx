@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <script>/* Opening promotion, until MINI_PROMO_ENDS (api/_lib/plans.js); the server checks the date again at checkout. */
 if (Date.now() < Date.parse('2027-02-08T06:00:00Z')) document.documentElement.classList.add('promo');</script>
-<title data-es="Tu negocio en un solo link · WebListo" data-en="Your business in one link · WebListo">Tu negocio en un solo link · WebListo</title>
-<meta name="description" content="Tus servicios, tus precios y tu WhatsApp en una página con tu marca, lista en minutos. Para cualquier negocio de servicios y para asesores inmobiliarios. Desde MXN 99 al mes.">
-<meta property="og:title" content="Tu negocio en un solo link, con tu marca">
-<meta property="og:description" content="Elige a qué te dedicas y en minutos tienes tu página con tus servicios y un botón directo a tu WhatsApp. Desde MXN 99 al mes.">
+<title data-es="Tu página web con citas en línea · WebListo" data-en="Your website with online booking · WebListo">Tu página web con citas en línea · WebListo</title>
+<meta name="description" content="Crea la página web de tu negocio en minutos: tus servicios, tus precios, citas en línea y tu WhatsApp en un solo link. Desde MXN 99 al mes.">
+<meta property="og:title" content="Tu página web para vender más, con citas en línea">
+<meta property="og:description" content="Tus clientes ven tus servicios y precios, apartan su cita y te escriben por WhatsApp. Lista en minutos, desde MXN 99 al mes.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WebListo">
 <meta property="og:locale" content="es_MX">
@@ -333,7 +333,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-req div{display:flex;gap:6px;margin-top:10px}
   .mn-req i{flex:1;text-align:center;font-style:normal;font-weight:600;font-size:.8rem;padding:7px 0;border-radius:999px;border:1px solid var(--sand-3)}
   .mn-req i.ok{background:var(--metal);border-color:transparent}
-  @media (min-width:900px){.mn-book-steps{grid-template-columns:repeat(3,1fr);gap:var(--sp-10)}}
+  .mn-book-grid{display:grid;gap:var(--sp-12);align-items:center}
 
   /* Real customer pages beside that customer's own words. Screenshots (img/examples/) rather than live iframes:
      the landing stays fast and a customer's later edit can't break it. Refresh them by hand. */
@@ -355,6 +355,12 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-textlink:hover{text-decoration-color:var(--ink)}
 
   /* a real sequence, so it is numbered */
+  .mn-does{list-style:none;margin:var(--sp-8) 0 0;padding:0;display:grid}
+  .mn-does li{padding:var(--sp-5) 0;border-top:1px solid var(--line)}
+  .mn-does h3{font-size:1.3rem;line-height:1.2;color:var(--ink)}
+  .mn-does p{color:var(--on-sand-dim);margin-top:6px;line-height:1.55;max-width:34em}
+  @media (min-width:900px){.mn-does{grid-template-columns:repeat(3,1fr);gap:var(--sp-10)}}
+  @media (max-width:759px){.mn-kind:not(.picked) .mn-visual{display:none}}
   .mn-how-list{list-style:none;counter-reset:s;margin:var(--sp-10) 0 0;padding:0;display:grid;gap:var(--sp-8)}
   .mn-how-list li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;column-gap:var(--sp-3)}
 .mn-how-list li::before{content:counter(s);font-family:var(--display);font-weight:300;font-style:italic;font-size:3.4rem;line-height:.9;background:linear-gradient(160deg,#d3b176,#96702f);-webkit-background-clip:text;background-clip:text;color:transparent;grid-row:span 2}
@@ -421,7 +427,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   @media (max-width:899px){.mn-bar.on{display:flex}}
   @media (min-width:760px){
     .mn-links{display:flex}
-    .mn-hero-grid,.mn-kind-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--sp-8)}
+    .mn-hero-grid,.mn-kind-grid,.mn-book-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--sp-8)}
     .mn-hero-copy{padding-bottom:var(--sp-16);align-self:center}
     .mn-visual{margin-bottom:var(--sp-8)}
     .mn-visual{--s:.6;width:100%;justify-self:end;align-self:center}
@@ -429,7 +435,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   @media (min-width:760px) and (max-width:899px){.mn-visual{--s:.6}}
   @media (min-width:900px){
     .mn-hero{padding-top:var(--sp-12)}
-    .mn-hero-grid,.mn-kind-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:var(--sp-10)}
+    .mn-hero-grid,.mn-kind-grid,.mn-book-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:var(--sp-10)}
     .mn-visual{--s:.72}
     .mn-how-list{grid-template-columns:repeat(3,1fr);gap:var(--sp-10)}
     .mn-how-list li{display:block}
@@ -506,27 +512,34 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 <section class="mn-hero" id="inicio">
   <div class="mn-wrap mn-hero-grid">
     <div class="mn-hero-copy">
-      <h1 id="hero-h1" data-es="Que no se te vaya un cliente <em>por no contestar</em>" data-en="Don't lose a client <em>because you couldn't answer</em>">Que no se te vaya un cliente <em>por no contestar</em></h1>
-      <p class="lede" id="hero-lede" data-es="Aparta su cita en tu página a cualquier hora. Tú solo confirmas." data-en="They book on your page at any hour. You just confirm.">Aparta su cita en tu página a cualquier hora. Tú solo confirmas.</p>
+      <h1 id="hero-h1" data-es="Tu página web para vender más, <em>con citas en línea</em>" data-en="Your website to sell more, <em>with online booking</em>">Tu página web para vender más, <em>con citas en línea</em></h1>
+      <p class="lede" id="hero-lede" data-es="Tus clientes ven tus servicios y precios, y apartan su cita a cualquier hora. Que no se te vayan por no contestar." data-en="Clients see your services and prices, and book at any hour. Don't lose them because you couldn't answer.">Tus clientes ven tus servicios y precios, y apartan su cita a cualquier hora. Que no se te vayan por no contestar.</p>
       <div class="mn-go" id="mn-go">
         <a href="#tipo" class="btn btn-gold js-start" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
         <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49.</b> Después, desde $99 al mes." data-en="<b>First month MXN 49.</b> Then from MXN 99 a month."><b>Tu primer mes por $49.</b> Después, desde $99 al mes.</p><p class="mn-price-line no-promo" data-es="<b>Desde $99 al mes,</b> sin cargos automáticos." data-en="<b>From MXN 99 a month,</b> no automatic charges."><b>Desde $99 al mes,</b> sin cargos automáticos.</p>
       </div>
     </div>
     <div class="mn-visual" aria-hidden="true">
-      <div class="mn-phone"><div class="mn-screen" id="hero-screen"><div class="ip-bar dm-top"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><div class="dm-head dm-top"><div class="dm-name" id="hero-biz">Estudio Valeria</div><div class="dm-eye" data-es="Agenda tu cita" data-en="Book your appointment">Agenda tu cita</div></div>
-        <div class="bk-body">
-          <b class="bk-month" data-es="Enero 2027" data-en="January 2027">Enero 2027</b>
-          <div class="bk-cal"><em>L</em><em>M</em><em>M</em><em>J</em><em>V</em><em>S</em><em>D</em><span></span><span></span><span></span><span></span><span class="off">1</span><span class="off">2</span><span class="off">3</span><span class="off">4</span><span class="off">5</span><span class="off">6</span><span class="off">7</span><span class="off">8</span><span class="off">9</span><span class="off">10</span><span class="">11</span><span class="on">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="off">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="off">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="off">31</span></div>
-          <b class="bk-day" data-es="Martes 12" data-en="Tuesday 12">Martes 12</b>
-          <div class="bk-times"><span>10:00</span><span class="on">11:00</span><span class="no">12:00</span><span>13:00</span><span>16:00</span><span>17:00</span></div>
-        </div><span class="ip-home"></span></div></div>
+      <div class="mn-phone"><div class="mn-screen" id="hero-screen"><div class="ip-bar dm-top"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><div class="dm-head"><div class="dm-logo">E</div><div class="dm-eye">Belleza y bienestar</div><div class="dm-name">Estudio Valeria</div><div class="dm-acts"><span>WhatsApp</span><span>Agendar cita</span></div></div><div class="dm-list"><div class="dm-svc"><span class="ic"><svg><use href="#i-scissors"/></svg></span><div><b>Corte y peinado</b><p>Desde MXN $350<i>Pedir</i></p></div></div><div class="dm-svc"><span class="ic"><svg><use href="#i-scissors"/></svg></span><div><b>Manicure y pedicure</b><p>MXN $480<i>Pedir</i></p></div></div><div class="dm-svc"><span class="ic"><svg><use href="#i-scissors"/></svg></span><div><b>Masaje relajante · 60 min</b><p>MXN $650<i>Pedir</i></p></div></div></div><span class="ip-home"></span></div></div>
       <div class="mn-req"><b data-es="Nueva solicitud de cita" data-en="New booking request">Nueva solicitud de cita</b><span data-es="Mariana, martes 12 a las 11:00" data-en="Mariana, Tuesday 12 at 11:00">Mariana, martes 12 a las 11:00</span><div><i class="ok" data-es="Confirmar" data-en="Confirm">Confirmar</i><i data-es="Rechazar" data-en="Decline">Rechazar</i></div></div>
     </div>
   </div>
 </section>
 
-<!-- What they do: second, not first. A question gives no reason to stay; the hero does. The example follows the choice. -->
+<!-- What WebListo is, in three lines: a web page first, bookings second. Say only what every plan includes. -->
+<section class="mn-sec mn-tint" id="que-hace">
+  <div class="mn-wrap">
+    <h2 data-es="Todo lo que hace tu página" data-en="Everything your page does">Todo lo que hace tu página</h2>
+    <ul class="mn-does">
+      <li><h3 data-es="Te presenta" data-en="It introduces you">Te presenta</h3><p data-es="Tus servicios, precios y fotos en un solo link, para tu Instagram, tu Facebook y tu WhatsApp." data-en="Your services, prices and photos in one link, for your Instagram, Facebook and WhatsApp.">Tus servicios, precios y fotos en un solo link, para tu Instagram, tu Facebook y tu WhatsApp.</p></li>
+      <li><h3 data-es="Recibe citas" data-en="It takes bookings">Recibe citas</h3><p data-es="Tu cliente elige día y hora en tu página. Tú solo confirmas." data-en="Your client picks a day and time on your page. You just confirm.">Tu cliente elige día y hora en tu página. Tú solo confirmas.</p></li>
+      <li><h3 data-es="Te acerca al cliente" data-en="It brings clients closer">Te acerca al cliente</h3><p data-es="Te escribe por WhatsApp con un toque, y tú ves tus citas en un calendario." data-en="They message you on WhatsApp in one tap, and you see your bookings on a calendar.">Te escribe por WhatsApp con un toque, y tú ves tus citas en un calendario.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- What they do: after the hero, not first. A question gives no reason to stay; the hero does. The example follows the choice
+     (on a phone it appears with the first tap: before that it would repeat the hero). -->
 <section class="mn-sec mn-kind" id="tipo">
   <div class="mn-wrap mn-kind-grid">
     <form class="mn-start" id="mn-start" novalidate>
@@ -720,6 +733,15 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <ol class="mn-book-steps"><li><h3 data-es="Tu cliente elige solo" data-en="Your client books alone">Tu cliente elige solo</h3><p data-es="Ve en tu página los días y horas que tienes libres y aparta a cualquier hora, sin escribirte primero." data-en="Your page shows your free days and times, and they book at any hour without messaging you first.">Ve en tu página los días y horas que tienes libres y aparta a cualquier hora, sin escribirte primero.</p></li><li><h3 data-es="El horario se aparta" data-en="The time is held">El horario se aparta</h3><p data-es="Nadie más puede pedir la misma hora. La solicitud llega a tu panel con nombre, WhatsApp y servicio." data-en="Nobody else can ask for that time. The request reaches your panel with name, WhatsApp and service.">Nadie más puede pedir la misma hora. La solicitud llega a tu panel con nombre, WhatsApp y servicio.</p></li><li><h3 data-es="Tú confirmas con un toque" data-en="You confirm with one tap">Tú confirmas con un toque</h3><p data-es="Se abre WhatsApp con el mensaje ya escrito para avisarle a tu cliente." data-en="WhatsApp opens with the message already written to let your client know.">Se abre WhatsApp con el mensaje ya escrito para avisarle a tu cliente.</p></li></ol>
       <a href="#inicio" class="btn btn-gold js-start" data-es="Quiero recibir citas" data-en="I want to take bookings">Quiero recibir citas</a>
       <p class="mn-book-note" data-es="Incluido en todos los planes." data-en="Included in every plan.">Incluido en todos los planes.</p>
+    </div>
+    <div class="mn-visual" aria-hidden="true">
+      <div class="mn-phone"><div class="mn-screen"><div class="ip-bar dm-top"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><div class="dm-head dm-top"><div class="dm-name">Estudio Valeria</div><div class="dm-eye" data-es="Agenda tu cita" data-en="Book your appointment">Agenda tu cita</div></div>
+        <div class="bk-body">
+          <b class="bk-month" data-es="Enero 2027" data-en="January 2027">Enero 2027</b>
+          <div class="bk-cal"><em>L</em><em>M</em><em>M</em><em>J</em><em>V</em><em>S</em><em>D</em><span></span><span></span><span></span><span></span><span class="off">1</span><span class="off">2</span><span class="off">3</span><span class="off">4</span><span class="off">5</span><span class="off">6</span><span class="off">7</span><span class="off">8</span><span class="off">9</span><span class="off">10</span><span class="">11</span><span class="on">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="off">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="off">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="off">31</span></div>
+          <b class="bk-day" data-es="Martes 12" data-en="Tuesday 12">Martes 12</b>
+          <div class="bk-times"><span>10:00</span><span class="on">11:00</span><span class="no">12:00</span><span>13:00</span><span>16:00</span><span>17:00</span></div>
+        </div><span class="ip-home"></span></div></div>
     </div>
   </div>
 </section>
@@ -928,26 +950,26 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
                oficios: 'trades', hogar: 'trades', belleza: 'beauty', bienestar: 'beauty', comercio: 'commerce', comercios: 'commerce', pymes: 'commerce', negocio: 'commerce', servicios: 'general', otro: 'general' };
   /* Trades that have their own ad link but no template of their own: they borrow a template and change what the
      visitor sees first (headline, suggested services, phone example). No health or result promises. */
-  function hero(who, whoEn, ledeEs, ledeEn) {
-    return ['Que no se te vaya un ' + who + ' <em>por no contestar</em>', "Don't lose a " + whoEn + " <em>because you couldn't answer</em>", ledeEs, ledeEn];
+  function hero(ledeEs, ledeEn) {
+    return ['Tu página web para vender más, <em>con citas en línea</em>', 'Your website to sell more, <em>with online booking</em>', ledeEs, ledeEn];
   }
   var NICHE = {
     barberia: { type: 'beauty',
-      hero: ['Que no se te vaya un cliente <em>por no contestar</em>', "Don't lose a client <em>because you couldn't answer</em>",
-        'Ve tus cortes y precios y aparta su cita a cualquier hora. Tú solo confirmas.',
-        'They see your cuts and prices and book at any hour. You just confirm.'],
+      hero: ['Tu página web para vender más, <em>con citas en línea</em>', 'Your website to sell more, <em>with online booking</em>',
+        'Tus clientes ven tus cortes y precios, y apartan su cita a cualquier hora. Que no se te vayan por no contestar.',
+        "Clients see your cuts and prices, and book at any hour. Don't lose them because you couldn't answer."],
       services: [['Corte de cabello', 'Haircut'], ['Arreglo de barba', 'Beard trim'], ['Corte y barba', 'Haircut and beard'], ['Corte para niño', 'Kids haircut']],
       demo: ['Barbería Don Beto', [['Corte de cabello', 'MXN $150'], ['Arreglo de barba', 'MXN $100'], ['Corte y barba', 'MXN $220']]] },
     fisioterapia: { type: 'professional',
-      hero: ['Que no se te vaya un paciente <em>por no contestar</em>', "Don't lose a patient <em>because you couldn't answer</em>",
-        'Ve tus terapias y aparta su cita a cualquier hora. Tú solo confirmas.',
-        'They see your therapies and book at any hour. You just confirm.'],
+      hero: ['Tu página web para vender más, <em>con citas en línea</em>', 'Your website to sell more, <em>with online booking</em>',
+        'Tus pacientes ven tus terapias y precios, y apartan su cita a cualquier hora. Que no se te vayan por no contestar.',
+        "Patients see your therapies and prices, and book at any hour. Don't lose them because you couldn't answer."],
       services: [['Valoración inicial', 'First assessment'], ['Sesión de fisioterapia', 'Physiotherapy session'], ['Terapia a domicilio', 'Home visit'], ['Masaje terapéutico', 'Therapeutic massage']],
       demo: ['Fisio Laura Méndez', [['Valoración inicial', 'MXN $400'], ['Sesión de fisioterapia', 'MXN $500'], ['Terapia a domicilio', 'Desde MXN $650']]] },
     entrenador: { type: 'beauty',
-      hero: ['Que no se te vaya un alumno <em>por no contestar</em>', "Don't lose a client <em>because you couldn't answer</em>",
-        'Ve tus planes y aparta su horario a cualquier hora. Tú solo confirmas.',
-        'They see your plans and book at any hour. You just confirm.'],
+      hero: ['Tu página web para vender más, <em>con citas en línea</em>', 'Your website to sell more, <em>with online booking</em>',
+        'Tus alumnos ven tus planes y precios, y apartan su horario a cualquier hora. Que no se te vayan por no contestar.',
+        "Clients see your plans and prices, and book at any hour. Don't lose them because you couldn't answer."],
       services: [['Sesión de entrenamiento personal', 'Personal training session'], ['Plan mensual', 'Monthly plan'], ['Clase en grupo', 'Group class'], ['Rutina por escrito', 'Written routine']],
       demo: ['Coach Daniel Ortiz', [['Sesión personal', 'MXN $250'], ['Plan mensual', 'Desde MXN $1,200'], ['Clase en grupo', 'MXN $100']]] }
   };
@@ -966,20 +988,23 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   /* The hero speaks to whoever the ad brought (?tipo=). A tap on the picker changes the light and the phone but
      leaves the headline alone: text changing length above the buttons would move them under the visitor's thumb. */
   var HERO = {
-    any: hero('cliente', 'client', 'Aparta su cita en tu página a cualquier hora. Tú solo confirmas.', 'They book on your page at any hour. You just confirm.'),
-    real_estate: hero('cliente', 'client', 'Ve tus propiedades y aparta su visita a cualquier hora. Tú solo confirmas.', 'They see your properties and book a visit at any hour. You just confirm.'),
-    commerce: ['Todo tu catálogo en <em>un solo link</em>', 'Your whole catalog in <em>one link</em>',
-      'Tus productos, precios y promociones en una página. Tus clientes te piden por WhatsApp lo que quieren comprar.',
-      'Your products, prices and deals on one page. Customers message you on WhatsApp with what they want to buy.']
+    any: hero('Tus clientes ven tus servicios y precios, y apartan su cita a cualquier hora. Que no se te vayan por no contestar.', "Clients see your services and prices, and book at any hour. Don't lose them because you couldn't answer."),
+    real_estate: hero('Tus clientes ven tus propiedades y apartan su visita a cualquier hora. Que no se te vayan por no contestar.', "Clients see your properties and book a visit at any hour. Don't lose them because you couldn't answer."),
+    commerce: ['Tu página web para vender más, <em>con todo tu catálogo</em>', 'Your website to sell more, <em>with your whole catalog</em>',
+      'Tus clientes ven tus productos y precios, y te piden por WhatsApp.',
+      'Customers see your products and prices, and order on WhatsApp.']
   };
   var heroKey = 'any';
   function renderHero() {
     var n = nicheFor(heroKey), h = n ? n.hero : HERO[heroKey] || HERO.any;
     setBi($('hero-h1'), h[0], h[1], true); setBi($('hero-lede'), h[2], h[3]);
-    // A shop sells from its catalogue: its phone shows products. Everyone else sees the calendar.
-    var d = n ? n.demo : DEMO_SVC[heroKey];
-    if (heroKey === 'commerce') { $('hero-screen').innerHTML = $('mn-demo').innerHTML; document.querySelector('.mn-hero .mn-req').hidden = true; }
-    else if (d || isRE()) $('hero-biz').textContent = d ? d[0] : 'Nadia Domínguez';
+    drawHeroPhone();
+  }
+  /* The hero phone is a whole page, so "web page" and "bookings" both read at a glance. No ad type: the salon.
+     A shop has no booking request on top: it sells from its catalogue. */
+  function drawHeroPhone() {
+    $('hero-screen').innerHTML = demoHtml(heroKey === 'any' ? 'beauty' : heroKey);
+    document.querySelector('.mn-hero .mn-req').hidden = heroKey === 'commerce';
   }
   /* Step 1's heading: the type was already chosen in the hero, so the card goes straight to what they offer. */
   function renderStep1() {
@@ -1027,7 +1052,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     if (changed && !$('app').hidden && $('step-done').hidden) { $('app').hidden = true; builtType = null; }
     if (!fromUrl) miniTrack('mini_type', { business_type: k });
   }
-  $('mn-types').addEventListener('change', function (e) { if (e.target.name === 'mn-type') chooseType(e.target.value); });
+  $('mn-types').addEventListener('change', function (e) { if (e.target.name === 'mn-type') { $('tipo').classList.add('picked'); chooseType(e.target.value); } });
 
   /* Every "Crear mi página" on the page (hero, price, footer, phone bar, chat) comes through here. */
   var builtType = null;
@@ -1162,9 +1187,10 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
                    commerce: ['Abarrotes La Esquina', [['Despensa básica', 'Desde MXN $350'], ['Envío a domicilio', 'MXN $40'], ['Caja de refrescos · mayoreo', 'MXN $210']]],
                    general: ['Ana López · Fotografía', [['Sesión de retrato', 'MXN $1,500'], ['Boda completa', 'Desde MXN $12,000'], ['Evento por hora', 'MXN $900']]] };
   var IP_ICONS = '<svg viewBox="0 0 66 13" aria-hidden="true"><path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3zM31 3c3.500 0 6 1.500 7.500 3L37 7.500C35.500 6 33.500 5 31 5s-4.500 1-6 2.500L23.500 6C25 4.500 27.500 3 31 3zm0 4c1.800 0 3 .700 4 1.700L31 13l-4-4.300C28 7.700 29.200 7 31 7z"/><rect x="42" y=".500" width="21" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="44" y="2.500" width="17" height="8" rx="2"/><path d="M64.500 4.500v4c1-.300 1.500-1 1.500-2s-.500-1.700-1.500-2z" opacity=".5"/></svg>';
-  function renderDemo() {
-    // No type yet: the generic example (a photographer). Real estate keeps the houses.
-    var key = TYPE || 'general', d = nicheFor(key) ? nicheFor(key).demo : DEMO_SVC[key];
+  // No type yet: the generic example (a photographer). Real estate keeps the houses.
+  function renderDemo() { $('mn-demo').innerHTML = demoHtml(TYPE || 'general'); }
+  function demoHtml(key) {
+    var d = nicheFor(key) ? nicheFor(key).demo : DEMO_SVC[key];
     var name = d ? d[0] : 'Nadia Domínguez', list;
     if (d) {
       list = d[1].map(function (r) {
@@ -1177,7 +1203,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       }).join('');
     }
     var bar = '<div class="ip-bar dm-top"><b>9:41</b><i></i>' + IP_ICONS + '</div>';
-    $('mn-demo').innerHTML = bar + '<div class="dm-head"><div class="dm-logo">' + escapeHtml(Array.from(name)[0].toUpperCase()) + '</div>' +
+    return bar + '<div class="dm-head"><div class="dm-logo">' + escapeHtml(Array.from(name)[0].toUpperCase()) + '</div>' +
       '<div class="dm-eye">' + escapeHtml(pair(TYPES[key].eyebrow)) + '</div><div class="dm-name">' + escapeHtml(name) + '</div>' +
       '<div class="dm-acts"><span>WhatsApp</span><span>' + escapeHtml(t('Agendar cita', 'Book')) + '</span></div></div><div class="dm-list">' + list +
       '<div class="dm-book"><b>' + escapeHtml(t('Agenda tu cita', 'Book your appointment')) + '</b><div>' + ['10:00', '11:00', '12:30'].map(function (h, i) { return '<span' + (i === 1 ? ' class="on"' : '') + '>' + h + '</span>'; }).join('') + '</div></div></div>' +
@@ -1647,7 +1673,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 
   document.addEventListener('langchange', function () {
     renderTypes(); renderSvcs(); renderStep1(); renderDays();
-    renderDemo();
+    renderDemo(); drawHeroPhone();
     renderPhotoProps();
     if (!$('step-review').hidden) { if (isRE() && props.length) renderProps(); renderPreview(); }
   });
