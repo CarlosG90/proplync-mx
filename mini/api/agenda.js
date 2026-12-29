@@ -33,10 +33,11 @@ async function loadPage(svc, slug) {
   return config.enabled ? { agency, config } : null;
 }
 async function takenTimes(svc, agencyId, now) {
-  const { data, error } = await svc.from('mini_appointments').select('starts_at').eq('agency_id', agencyId)
-    .in('status', ['requested', 'confirmed']).gte('starts_at', new Date(now).toISOString()).limit(2000);
+  // A day back: a whole-day block that started at midnight still holds this afternoon.
+  const { data, error } = await svc.from('mini_appointments').select('starts_at, minutes').eq('agency_id', agencyId)
+    .in('status', ['requested', 'confirmed']).gte('starts_at', new Date(now - 86400000).toISOString()).limit(2000);
   if (error) throw error;
-  return (data || []).map((r) => r.starts_at);
+  return data || [];
 }
 
 /** One tap from the alert email to the client's WhatsApp, message started. 10 digits is a Mexican number. Pure. */
