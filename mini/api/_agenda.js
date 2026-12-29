@@ -17,7 +17,7 @@
 export const TIME_ZONES = ['America/Mexico_City', 'America/Cancun', 'America/Merida', 'America/Monterrey',
   'America/Chihuahua', 'America/Mazatlan', 'America/Hermosillo', 'America/Tijuana'];
 export const DEFAULT_AGENDA = { enabled: false, days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00', slot: 60, ahead: 30, notice: 2, tz: 'America/Mexico_City' };
-export const APPOINTMENT_FIELDS = 'id, service_id, starts_at, minutes, client_name, client_phone, note, status, created_at';
+export const APPOINTMENT_FIELDS = 'id, service_id, starts_at, minutes, client_name, client_phone, note, status, source, created_at';
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PHONE = /^[0-9+()\-\s]{6,30}$/;
@@ -90,14 +90,26 @@ export function utcToLocal(instant, tz) {
     weekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday) };
 }
 
+/** Stored appointments (or bare instants) → [start, end) in ms. Pure. */
+export function busySpans(taken, slot) {
+  return (taken || []).map((x) => {
+    const row = x && typeof x === 'object' && !(x instanceof Date) ? x : { starts_at: x };
+    const from = new Date(row.starts_at).getTime();
+    return [from, from + (row.minutes || slot) * 60000];
+  });
+}
+export const overlaps = (spans, at, minutes) => spans.some(([from, to]) => at < to && at + minutes * 60000 > from);
+
 /**
  * The free times for the next `ahead` days: [{ date, weekday, times: ['09:00', …] }], one entry per day in the
- * window (empty times = not bookable; the page strikes it through). `taken` are instants already requested or
- * confirmed. Times closer than `notice` hours from now are not offered. Pure, for tests.
+ * window (empty times = not bookable; the page strikes it through). `taken` is what already holds time: rows
+ * { starts_at, minutes } (requested, confirmed, blocked) or bare instants, which last one slot. A time is free only
+ * if the whole appointment fits without touching any of them, so a changed slot length or an owner's own entry at
+ * an odd hour never gets double-booked. Times closer than `notice` hours from now are not offered. Pure, for tests.
  */
 export function freeSlots(rawConfig, taken = [], now = Date.now()) {
   const c = agendaConfig(rawConfig);
-  const busy = new Set(taken.map((x) => new Date(x).getTime()));
+  const busy = busySpans(taken, c.slot);
   const today = utcToLocal(now, c.tz).date;
   const out = [];
   for (let i = 0; i <= c.ahead; i++) {
@@ -110,7 +122,7 @@ export function freeSlots(rawConfig, taken = [], now = Date.now()) {
       for (const [from, to] of (c.hours && c.hours[weekday]) || [[c.start, c.end]]) {
         for (let m = mins(from); m + c.slot <= mins(to); m += c.slot) {
           const t = hhmm(m), at = localToUtc(date, t, c.tz);
-          if (at < now + c.notice * 3600000 || busy.has(at)) continue;
+          if (at < now + c.notice * 3600000 || overlaps(busy, at, c.slot)) continue;
           times.push(t);
         }
       }
@@ -133,4 +145,41 @@ export function cleanBooking(body) {
   let service_id = null;
   if (b.service_id) { if (!UUID.test(String(b.service_id))) return { error: 'invalid_service' }; service_id = b.service_id; }
   return { booking: { date: b.date, time: b.time, client_name: name, client_phone: phone, note, service_id } };
+}
+
+/**
+ * What the owner writes in the panel → rows to store, or { error }. Two kinds:
+ *   { type: 'appointment', date, time, minutes, name, phone?, service_id?, note? }
+ *   { type: 'block', date, until?, from?, to?, label? }   (no hours = the whole day; `until` repeats it daily)
+ * Each row: { date, time, minutes, client_name, client_phone, note, service_id, source }. Pure, for tests.
+ */
+export function cleanOwnerEntry(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const real = (d) => DATE.test(String(d || '')) && new Date(d + 'T12:00:00Z').toISOString().slice(0, 10) === d;
+  if (!real(b.date)) return { error: 'invalid_date' };
+  const text = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+  if (b.type === 'block') {
+    const all = !b.from && !b.to;
+    if (!all && !(HHMM.test(String(b.from)) && HHMM.test(String(b.to)))) return { error: 'invalid_time' };
+    const from = all ? '00:00' : b.from, minutes = all ? 1440 : mins(b.to) - mins(b.from);
+    if (minutes < 15) return { error: 'invalid_hours' };
+    const until = b.until || b.date;
+    if (!real(until) || until < b.date) return { error: 'invalid_until' };
+    const rows = [];
+    for (let d = b.date; d <= until; d = new Date(Date.parse(d + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10)) {
+      if (rows.length === 60) return { error: 'block_too_long' };
+      rows.push({ date: d, time: from, minutes, client_name: text(b.label, 120) || 'Bloqueado', client_phone: null, note: null, service_id: null, source: 'block' });
+    }
+    return { rows };
+  }
+  if (b.type !== 'appointment') return { error: 'invalid_type' };
+  if (!HHMM.test(String(b.time || ''))) return { error: 'invalid_time' };
+  if (!Number.isInteger(b.minutes) || b.minutes < 10 || b.minutes > 480) return { error: 'invalid_slot' };
+  const name = text(b.name, 120);
+  if (!name) return { error: 'invalid_name' };
+  const phone = text(b.phone, 40);
+  if (phone && (!PHONE.test(phone) || phone.replace(/\D/g, '').length < 8)) return { error: 'invalid_phone' };
+  let service_id = null;
+  if (b.service_id) { if (!UUID.test(String(b.service_id))) return { error: 'invalid_service' }; service_id = b.service_id; }
+  return { rows: [{ date: b.date, time: b.time, minutes: b.minutes, client_name: name, client_phone: phone, note: text(b.note, 500), service_id, source: 'manual' }] };
 }

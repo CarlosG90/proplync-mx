@@ -69,7 +69,7 @@ async function results(svc, agency, now) {
   const since = new Date(now - 30 * DAY).toISOString();
   const [v, b] = await Promise.all([
     svc.from('events').select('session').eq('name', 'mini_page_view').eq('props->>slug', agency.slug).gte('created_at', since).limit(1000),
-    svc.from('mini_appointments').select('id', { count: 'exact', head: true }).eq('agency_id', agency.id).gte('created_at', since)
+    svc.from('mini_appointments').select('id', { count: 'exact', head: true }).eq('agency_id', agency.id).eq('source', 'page').gte('created_at', since)
   ]);
   if (v.error) throw v.error;
   if (b.error) throw b.error;

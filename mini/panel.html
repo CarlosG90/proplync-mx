@@ -83,6 +83,25 @@
   .pn-item-title{font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pn-item-meta{font-size:.78rem;color:var(--on-sand);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .pn-pill{font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:var(--sand-2);color:var(--on-sand)}
+  /* Agenda: a month to see which days have people, then that day by the hour */
+  .ag-cal{margin-top:16px}
+  .ag-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .ag-head b{font-family:var(--display);font-weight:400;font-size:1.2rem}
+  .ag-head b::first-letter{text-transform:uppercase}
+  .ag-head button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--white);font-size:1.2rem;cursor:pointer;color:var(--ink)}
+  .ag-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center}
+  .ag-grid em{font-style:normal;font-size:.7rem;font-weight:600;color:var(--on-sand-light)}
+  .ag-grid button{position:relative;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--white);font:600 .9rem var(--body);color:var(--ink);cursor:pointer;padding:0}
+  .ag-grid button.past{color:var(--on-sand-light)}
+  .ag-grid button.blocked{background:var(--sand-2)}
+  .ag-grid button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .ag-grid button.today:not(.on){border-color:var(--ink)}
+  .ag-grid i{position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#b48d4f}
+  .ag-h{font-size:.92rem;font-weight:600;margin:18px 0 8px}
+  .ag-h::first-letter{text-transform:uppercase}
+  .ag-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .ag-acts .pn-btn{min-height:40px;padding:0 14px}
+  #ag-form:not([hidden]){margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
   .pn-pill.warn{background:rgba(201,169,110,.22);color:#7a5a1c}
   .pn-edit{flex:none}
   .pn-ord{display:flex;flex-direction:column;gap:2px;flex:none}
@@ -339,9 +358,13 @@
       <section class="pn-card" id="pn-agenda-card" data-tab="agenda">
         <div class="pn-eyebrow"><span data-es="Agenda" data-en="Agenda">Agenda</span><span class="pn-count" id="ag-state"></span></div>
         <h2 data-es="Tus clientes agendan, tú autorizas" data-en="Clients book, you approve">Tus clientes agendan, tú autorizas</h2>
-        <p class="pn-sub" data-es="Tu página muestra un calendario con tus horarios libres: el cliente elige día y hora, y la solicitud llega aquí. Al confirmarla o rechazarla te abrimos WhatsApp con el mensaje listo para enviárselo." data-en="Your page shows “Book an appointment”: the client picks a day and time, and the request arrives here. When you confirm or decline it we open WhatsApp with the message ready to send.">Tu página muestra un calendario con tus horarios libres: el cliente elige día y hora, y la solicitud llega aquí. Al confirmarla o rechazarla te abrimos WhatsApp con el mensaje listo para enviárselo.</p>
+        <p class="pn-sub" data-es="El cliente elige día y hora en tu página y la solicitud llega aquí. Anota también tus otras citas y bloquea horas: así solo se ofrece lo libre." data-en="Clients pick a day and time on your page and the request lands here. Add your other appointments and block hours too, so only free time is offered.">El cliente elige día y hora en tu página y la solicitud llega aquí. Anota también tus otras citas y bloquea horas: así solo se ofrece lo libre.</p>
         <p class="pn-sub" id="ag-mail" style="overflow-wrap:anywhere" hidden></p>
-        <div id="ag-list" style="margin-top:12px"></div>
+        <div id="ag-pending"></div>
+        <div id="ag-cal" class="ag-cal"></div>
+        <div id="ag-day"></div>
+        <div class="pn-row"><button class="pn-btn pn-gold" type="button" data-ag-new="appointment" data-es="Agregar cita" data-en="Add appointment">Agregar cita</button><button class="pn-btn pn-line" type="button" data-ag-new="block" data-es="Bloquear horas" data-en="Block time">Bloquear horas</button></div>
+        <form id="ag-form" class="pn-form" novalidate hidden></form>
         <details class="pn-convo" style="margin-top:14px" id="ag-set-wrap"><summary data-es="Horarios y ajustes" data-en="Hours and settings">Horarios y ajustes</summary>
           <div class="pn-form" style="margin-top:10px">
             <label class="pn-check"><input type="checkbox" id="ag-on"><span data-es="Mostrar «Agendar cita» en mi página" data-en="Show “Book an appointment” on my page">Mostrar «Agendar cita» en mi página</span></label>
@@ -800,6 +823,14 @@
     extra_too_long: ['La información extra es muy larga (máximo 4,000).', 'The extra information is too long (4,000 max).'],
     never_too_long: ['El texto de «nunca» es muy largo (máximo 800).', 'The “never” text is too long (800 max).'],
     invalid_hours: ['Revisa los horarios: la hora de fin va después de la de inicio y los turnos no se enciman.', 'Check the hours: end after start, and shifts must not overlap.'],
+    invalid_date: ['Elige un día válido.', 'Pick a valid day.'],
+    invalid_time: ['Revisa la hora.', 'Check the time.'],
+    invalid_until: ['El último día debe ser igual o posterior al primero.', 'The last day must be on or after the first.'],
+    block_too_long: ['Bloquea como máximo 60 días a la vez.', 'Block 60 days at most at a time.'],
+    has_appointments: ['Hay citas en ese horario. Primero cancélalas o muévelas.', 'There are appointments then. Cancel or move them first.'],
+    slot_taken: ['Ese horario ya está ocupado.', 'That time is already taken.'],
+    invalid_name: ['Escribe el nombre.', 'Enter the name.'],
+    invalid_slot: ['Elige la duración.', 'Pick the length.'],
     invalid_days: ['Elige al menos un día.', 'Pick at least one day.'],
     invalid_ahead: ['Días hacia adelante: de 1 a 90.', 'Days ahead: 1 to 90.'],
     invalid_notice: ['Aviso mínimo: de 0 a 72 horas.', 'Minimum notice: 0 to 72 hours.'],
@@ -1962,29 +1993,70 @@
     try { return new Date(iso).toLocaleString(isEn() ? 'en-US' : 'es-MX', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso; }
   }
   function agSvc(id) { var v = id && S.services.filter(function (x) { return x.id === id; })[0]; return v ? (v.title_es || '') : ''; }
+  /* Dates and hours are read in the owner's zone, wherever the phone happens to be. */
+  function agTz() { return (S.agenda && S.agenda.agenda.tz) || 'America/Mexico_City'; }
+  function agDate(at) { return new Intl.DateTimeFormat('en-CA', { timeZone: agTz(), year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(at)); }
+  function agTime(at) { return new Intl.DateTimeFormat('en-GB', { timeZone: agTz(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(at)); }
+  function agDayName(date, opts) { return new Date(date + 'T12:00:00Z').toLocaleDateString(isEn() ? 'en-US' : 'es-MX', Object.assign({ timeZone: 'UTC' }, opts)); }
+  function agLive(x) { return x.status === 'requested' || x.status === 'confirmed'; }
+  function agPhone(x) { var p = String(x.client_phone || '').replace(/\D/g, ''); return p.length === 10 ? '52' + p : p; }
+  /* The message the owner sends: written here, sent by them. */
+  function agText(x, kind) {
+    var name = (S.agency && S.agency.name) || '', when = agWhen(x.starts_at), svc = agSvc(x.service_id), hi = 'Hola ' + x.client_name + ', soy ' + name + '. ';
+    if (kind === 'confirmed') return hi + 'Tu cita' + (svc ? ' (' + svc + ')' : '') + ' quedó confirmada para el ' + when + '. ¡Te esperamos!';
+    if (kind === 'declined') return hi + 'Ese horario (' + when + ') no me es posible. ¿Te acomoda otro día u hora?';
+    if (kind === 'remind') return hi + 'Te recuerdo tu cita' + (svc ? ' (' + svc + ')' : '') + ' del ' + when + '. ¿Me confirmas que vienes?';
+    if (kind === 'move') return hi + 'Necesito mover tu cita del ' + when + '. ¿Qué otro día u hora te acomoda?';
+    return hi + 'Tuve que cancelar tu cita del ' + when + '. ¿Agendamos otro día?';
+  }
+  function agWa(x, kind) { return 'https://wa.me/' + agPhone(x) + '?text=' + encodeURIComponent(agText(x, kind)); }
+  function agBtn(x, st, cls, es, en) { return '<button class="pn-btn ' + cls + ' pn-edit" type="button" data-ag="' + escapeHtml(x.id) + '" data-st="' + st + '">' + escapeHtml(t(es, en)) + '</button>'; }
+  function agLink(href, label) { return '<a class="pn-btn pn-line pn-edit" href="' + escapeHtml(href) + '"' + (href.indexOf('tel:') ? ' target="_blank" rel="noopener"' : '') + '>' + escapeHtml(label) + '</a>'; }
+  function agItem(x, title) {
+    var phone = agPhone(x), block = x.source === 'block', upcoming = Date.parse(x.starts_at) + x.minutes * 60000 > Date.now();
+    var acts = block ? (upcoming ? agBtn(x, 'cancelled', 'pn-line', 'Quitar bloqueo', 'Unblock') : '') :
+      (x.status === 'requested' && upcoming ? agBtn(x, 'confirmed', 'pn-gold', 'Confirmar', 'Confirm') + agBtn(x, 'declined', 'pn-line', 'Rechazar', 'Decline') : '') +
+      (x.status === 'confirmed' && upcoming && phone ? agLink(agWa(x, 'remind'), t('Recordar', 'Remind')) + agLink(agWa(x, 'move'), t('Reagendar', 'Reschedule')) : '') +
+      (phone ? agLink('https://wa.me/' + phone, 'WhatsApp') + agLink('tel:+' + phone, t('Llamar', 'Call')) : '') +
+      (x.status === 'confirmed' && upcoming ? agBtn(x, 'cancelled', 'pn-line', 'Cancelar', 'Cancel') : '');
+    return '<li class="pn-item" style="align-items:flex-start"><div class="pn-item-main">' +
+      '<div class="pn-item-title">' + escapeHtml(title + ' · ' + x.client_name) + '</div>' +
+      '<div class="pn-item-meta">' + (block ? '' : '<span class="pn-pill' + (x.status === 'requested' ? ' warn' : '') + '">' + escapeHtml(pair(AG_ST[x.status] || AG_ST.requested)) + '</span>') +
+        (agSvc(x.service_id) ? '<span>' + escapeHtml(agSvc(x.service_id)) + '</span>' : '') + (x.client_phone ? '<span>' + escapeHtml(x.client_phone) + '</span>' : '') + '</div>' +
+      (x.note ? '<div class="pn-item-meta"><span>' + escapeHtml(x.note) + '</span></div>' : '') +
+      (acts ? '<div class="ag-acts">' + acts + '</div>' : '') + '</div></li>';
+  }
+  function agSpan(x) {
+    if (x.minutes >= 1440) return t('Todo el día', 'All day');
+    return agTime(x.starts_at) + (x.source === 'block' ? '–' + agTime(Date.parse(x.starts_at) + x.minutes * 60000) : '');
+  }
+  var agSel = '', agMonth = '';   // the day being looked at, and the month shown (YYYY-MM)
+  function renderCal() {
+    var list = S.agenda.appointments || [], today = agDate(Date.now());
+    if (!agSel) agSel = today;
+    if (!agMonth) agMonth = agSel.slice(0, 7);
+    var y = +agMonth.slice(0, 4), m = +agMonth.slice(5, 7), days = new Date(Date.UTC(y, m, 0)).getUTCDate(), lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+    var people = {}, shut = {};
+    list.filter(agLive).forEach(function (x) { (x.source === 'block' ? shut : people)[agDate(x.starts_at)] = true; });
+    var cells = (isEn() ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D']).map(function (d) { return '<em>' + d + '</em>'; }).join('') + new Array(lead + 1).join('<span></span>');
+    for (var d = 1; d <= days; d++) {
+      var date = agMonth + '-' + (d < 10 ? '0' : '') + d;
+      var cls = (date === agSel ? ' on' : '') + (date === today ? ' today' : '') + (date < today ? ' past' : '') + (shut[date] ? ' blocked' : '');
+      cells += '<button type="button" class="' + cls.trim() + '" data-agd="' + date + '" aria-pressed="' + (date === agSel) + '" aria-label="' + escapeHtml(agDayName(date, { day: 'numeric', month: 'long' }) + (people[date] ? t(', con citas', ', has appointments') : '')) + '">' + d + (people[date] ? '<i></i>' : '') + '</button>';
+    }
+    $('ag-cal').innerHTML = '<div class="ag-head"><button type="button" data-agm="-1" aria-label="' + escapeHtml(t('Mes anterior', 'Previous month')) + '">‹</button><b>' + escapeHtml(agDayName(agMonth + '-01', { month: 'long', year: 'numeric' })) + '</b><button type="button" data-agm="1" aria-label="' + escapeHtml(t('Mes siguiente', 'Next month')) + '">›</button></div><div class="ag-grid">' + cells + '</div>';
+    var mine = list.filter(function (x) { return agLive(x) && agDate(x.starts_at) === agSel; });
+    $('ag-day').innerHTML = '<div class="ag-h">' + escapeHtml(agDayName(agSel, { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>' +
+      (mine.length ? '<ul class="pn-list">' + mine.map(function (x) { return agItem(x, agSpan(x)); }).join('') + '</ul>' : '<p class="pn-sub">' + escapeHtml(t('Sin citas este día.', 'Nothing on this day.')) + '</p>');
+  }
   function renderAgenda() {
     if (!S.agenda) { $('pn-agenda-card').hidden = true; return; }
     $('pn-agenda-card').hidden = false;
     var a = S.agenda.agenda, list = S.agenda.appointments || [], now = Date.now();
-    var pending = list.filter(function (x) { return x.status === 'requested' && Date.parse(x.starts_at) > now; }).length;
-    $('ag-state').textContent = a.enabled ? (pending ? pending + ' ' + t('por confirmar', 'to confirm') : t('Activa', 'On')) : t('Apagada', 'Off');
-    var upcoming = list.filter(function (x) { return Date.parse(x.starts_at) > now - 3600000; });
-    $('ag-list').innerHTML = upcoming.length ? '<ul class="pn-list">' + upcoming.map(function (x) {
-      var phone = String(x.client_phone || '').replace(/\D/g, ''); if (phone.length === 10) phone = '52' + phone;
-      return '<li class="pn-item" style="align-items:flex-start"><div class="pn-item-main">' +
-        '<div class="pn-item-title">' + escapeHtml(agWhen(x.starts_at)) + '</div>' +
-        '<div class="pn-item-meta"><span>' + escapeHtml(x.client_name) + ' · ' + escapeHtml(x.client_phone) + '</span></div>' +
-        (agSvc(x.service_id) ? '<div class="pn-item-meta"><span>' + escapeHtml(agSvc(x.service_id)) + '</span></div>' : '') +
-        (x.note ? '<div class="pn-item-meta"><span>' + escapeHtml(x.note) + '</span></div>' : '') +
-        '<div class="pn-item-meta"><span class="pn-pill' + (x.status === 'requested' ? ' warn' : '') + '">' + escapeHtml(pair(AG_ST[x.status] || AG_ST.requested)) + '</span></div></div>' +
-        '<div style="display:flex;flex-direction:column;gap:6px;flex:none">' +
-          (x.status === 'requested' ? '<button class="pn-btn pn-gold pn-edit" type="button" data-ag="' + escapeHtml(x.id) + '" data-st="confirmed">' + escapeHtml(t('Confirmar', 'Confirm')) + '</button>' +
-            '<button class="pn-btn pn-line pn-edit" type="button" data-ag="' + escapeHtml(x.id) + '" data-st="declined">' + escapeHtml(t('Rechazar', 'Decline')) + '</button>' :
-           x.status === 'confirmed' ? '<button class="pn-btn pn-line pn-edit" type="button" data-ag="' + escapeHtml(x.id) + '" data-st="cancelled">' + escapeHtml(t('Cancelar', 'Cancel')) + '</button>' : '') +
-          (phone ? '<a class="pn-btn pn-line pn-edit" href="https://wa.me/' + phone + '" target="_blank" rel="noopener" aria-label="WhatsApp"><svg><use href="#i-wa"/></svg></a>' : '') +
-        '</div></li>';
-    }).join('') + '</ul>' : '<p class="pn-sub">' + escapeHtml(a.enabled ? t('Aún no hay citas. Cuando alguien agende desde tu página aparecerá aquí.', 'No appointments yet. When someone books from your page it shows here.')
-      : t('La agenda está apagada. Ábrela en «Horarios y ajustes».', 'The agenda is off. Turn it on in “Hours and settings”.')) + '</p>';
+    var pending = list.filter(function (x) { return x.status === 'requested' && Date.parse(x.starts_at) > now; });
+    $('ag-state').textContent = a.enabled ? (pending.length ? pending.length + ' ' + t('por confirmar', 'to confirm') : t('Activa', 'On')) : t('Apagada', 'Off');
+    $('ag-pending').innerHTML = pending.length ? '<div class="ag-h">' + escapeHtml(t('Por confirmar', 'To confirm')) + '</div><ul class="pn-list">' + pending.map(function (x) { return agItem(x, agWhen(x.starts_at)); }).join('') + '</ul>' : '';
+    renderCal();
     if (!a.enabled) $('ag-set-wrap').open = true;
     $('ag-mail').hidden = !S.email;
     $('ag-mail').textContent = S.email ? t('Cada solicitud también te llega por correo a ' + S.email + '.', 'Each request is also emailed to you at ' + S.email + '.') : '';
@@ -2015,22 +2087,70 @@
     S.agenda.agenda = r.data.agenda; renderAgenda(); renderSetup();
     msg($('ag-msg'), body.enabled ? t('Guardado. Tu página ya muestra «Agendar cita».', 'Saved. Your page now shows “Book an appointment”.') : t('Guardado.', 'Saved.'), 'ok');
   };
-  /* Confirm / decline: save, then open WhatsApp to the client with the message written (the owner presses send). */
-  $('ag-list').addEventListener('click', async function (e) {
+  /* Confirm / decline / cancel: save, then open WhatsApp to the client with the message written (the owner presses send). */
+  $('pn-agenda-card').addEventListener('click', async function (e) {
+    var m = e.target.closest('[data-agm]');
+    if (m) {
+      var next = new Date(Date.UTC(+agMonth.slice(0, 4), +agMonth.slice(5, 7) - 1 + Number(m.getAttribute('data-agm')), 1));
+      agMonth = next.toISOString().slice(0, 7); renderCal(); return;
+    }
+    var d = e.target.closest('[data-agd]');
+    if (d) { agSel = d.getAttribute('data-agd'); renderCal(); return; }
+    var n = e.target.closest('[data-ag-new]');
+    if (n) { agForm(n.getAttribute('data-ag-new')); return; }
     var b = e.target.closest('[data-ag]'); if (!b) return;
     var id = b.getAttribute('data-ag'), st = b.getAttribute('data-st');
     var x = (S.agenda.appointments || []).filter(function (a) { return a.id === id; })[0]; if (!x) return;
-    var win = window.open('about:blank', '_blank');
+    var tell = x.source !== 'block' && agPhone(x);
+    var win = tell ? window.open('about:blank', '_blank') : null;
+    b.disabled = true;
     var r = await api('/api/panel?resource=agenda&id=' + encodeURIComponent(id), jsonOpts('PUT', { status: st }));
-    if (!r.ok) { if (win) win.close(); msg($('ag-msg'), errText(r.data.error), 'err'); return; }
+    if (!r.ok) { b.disabled = false; if (win) win.close(); msg($('ag-msg'), errText(r.data.error), 'err'); return; }
     x.status = r.data.appointment.status; renderAgenda();
-    var phone = String(x.client_phone || '').replace(/\D/g, ''); if (phone.length === 10) phone = '52' + phone;
-    var name = (S.agency && S.agency.name) || '', when = agWhen(x.starts_at), svc = agSvc(x.service_id);
-    var text = st === 'confirmed' ? 'Hola ' + x.client_name + ', soy ' + name + '. Tu cita' + (svc ? ' (' + svc + ')' : '') + ' quedó confirmada para el ' + when + '. ¡Te esperamos!'
-      : st === 'declined' ? 'Hola ' + x.client_name + ', soy ' + name + '. Ese horario (' + when + ') no me es posible. ¿Te acomoda otro día u hora?'
-      : 'Hola ' + x.client_name + ', soy ' + name + '. Tuve que cancelar tu cita del ' + when + '. ¿Agendamos otro día?';
-    var url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
+    if (!tell) return;
+    var url = agWa(x, st);
     if (win) win.location = url; else location.href = url;
+  });
+
+  function agForm(kind) {
+    var f = $('ag-form'), block = kind === 'block';
+    function field(es, en, control) { return '<label><span>' + escapeHtml(t(es, en)) + '</span>' + control + '</label>'; }
+    var day = agSel < agDate(Date.now()) ? agDate(Date.now()) : agSel;
+    var html = '<b>' + escapeHtml(block ? t('Bloquear horas', 'Block time') : t('Agregar cita', 'Add appointment')) + '</b>';
+    if (block) {
+      html += '<div class="pn-grid2">' + field('Día', 'Day', '<input class="pn-in" type="date" id="agf-date" value="' + day + '">') + field('Hasta el día (opcional)', 'Until day (optional)', '<input class="pn-in" type="date" id="agf-until">') +
+        field('De', 'From', '<input class="pn-in" type="time" id="agf-from" step="900">') + field('A', 'To', '<input class="pn-in" type="time" id="agf-to" step="900">') + '</div>' +
+        '<p class="pn-sub" style="margin:0">' + escapeHtml(t('Sin horas se bloquea el día completo.', 'Leave the hours empty to block the whole day.')) + '</p>' +
+        field('Motivo (solo lo ves tú)', 'Reason (only you see it)', '<input class="pn-in" id="agf-label" maxlength="120" placeholder="' + escapeHtml(t('Comida, vacaciones…', 'Lunch, holiday…')) + '">');
+    } else {
+      var slot = S.agenda.agenda.slot;
+      html += field('Nombre del cliente', 'Client\'s name', '<input class="pn-in" id="agf-name" maxlength="120" autocomplete="off">') +
+        field('WhatsApp (opcional)', 'WhatsApp (optional)', '<input class="pn-in" id="agf-phone" type="tel" maxlength="30" autocomplete="off">') +
+        field('Servicio (opcional)', 'Service (optional)', '<select class="pn-in" id="agf-svc"><option value="">' + escapeHtml(t('Sin especificar', 'Not specified')) + '</option>' +
+          S.services.map(function (v) { return '<option value="' + escapeHtml(v.id) + '">' + escapeHtml(v.title_es || '') + '</option>'; }).join('') + '</select>') +
+        '<div class="pn-grid2">' + field('Día', 'Day', '<input class="pn-in" type="date" id="agf-date" value="' + day + '">') + field('Hora', 'Time', '<input class="pn-in" type="time" id="agf-time" step="300">') + '</div>' +
+        field('Duración', 'Length', '<select class="pn-in" id="agf-min">' + [15, 20, 30, 45, 60, 90, 120, 180, 240].map(function (v) { return '<option value="' + v + '"' + (v === slot ? ' selected' : '') + '>' + v + ' min</option>'; }).join('') + '</select>') +
+        field('Comentario (opcional)', 'Note (optional)', '<input class="pn-in" id="agf-note" maxlength="500">');
+    }
+    html += '<div class="pn-row" style="margin:0"><button class="pn-btn pn-gold" type="submit">' + escapeHtml(t('Guardar', 'Save')) + '</button><button class="pn-btn pn-line" type="button" id="agf-close">' + escapeHtml(t('Cerrar', 'Close')) + '</button></div>';
+    f.innerHTML = html; f.hidden = false; f.setAttribute('data-kind', kind); msg($('ag-msg'), '');
+    $('agf-close').onclick = function () { f.hidden = true; };
+    f.scrollIntoView({ block: 'nearest' });
+  }
+  $('ag-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var f = this, kind = f.getAttribute('data-kind');
+    function v(id) { return $(id) ? $(id).value.trim() : ''; }
+    var body = kind === 'block'
+      ? { type: kind, date: v('agf-date'), until: v('agf-until') || undefined, from: v('agf-from') || undefined, to: v('agf-to') || undefined, label: v('agf-label') }
+      : { type: kind, date: v('agf-date'), time: v('agf-time'), minutes: Number(v('agf-min')), name: v('agf-name'), phone: v('agf-phone'), service_id: v('agf-svc') || undefined, note: v('agf-note') };
+    var send = f.querySelector('[type=submit]'); send.disabled = true;
+    var r = await api('/api/panel?resource=agenda', jsonOpts('POST', body));
+    send.disabled = false;
+    if (!r.ok) { msg($('ag-msg'), errText(r.data.error), 'err'); return; }
+    S.agenda.appointments = (S.agenda.appointments || []).concat(r.data.appointments).sort(function (a, b) { return Date.parse(a.starts_at) - Date.parse(b.starts_at); });
+    agSel = body.date; agMonth = agSel.slice(0, 7); f.hidden = true; renderAgenda();
+    msg($('ag-msg'), kind === 'block' ? t('Bloqueado. Esas horas ya no se ofrecen en tu página.', 'Blocked. Those hours are no longer offered on your page.') : t('Cita guardada. Esa hora ya no se ofrece en tu página.', 'Saved. That time is no longer offered on your page.'), 'ok');
   });
 
   /* ---------- the agent's card ---------- */
