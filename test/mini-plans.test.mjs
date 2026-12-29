@@ -132,7 +132,7 @@ test('sendReminders: one email per notice however often it runs; a failed send i
   const svc = fakeSvc({
     agencies: [agency({ plan_expires_at: inDays(9) }), agency({ id: 'b', slug: 'b', plan_expires_at: inDays(60) }), agency({ id: 'c', slug: 'c', plan: 'pro', plan_expires_at: inDays(2) })],
     events: ['s1', 's1', 's2'].map((session) => ({ name: 'mini_page_view', session, props: { slug: 'qa' }, created_at: inDays(-1) })),
-    mini_appointments: [{ id: 1, agency_id: AG, created_at: inDays(-2) }]
+    mini_appointments: [{ id: 1, agency_id: AG, source: 'page', created_at: inDays(-2) }]
   });
   const mail = [], send = async (m) => { mail.push(m); return { sent: true }; };
   assert.deepEqual(await sendReminders(svc, { now: NOW, send: async () => ({ sent: false }) }), { due: 1, sent: 0, already: 0, failed: 1 });

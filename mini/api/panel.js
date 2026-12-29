@@ -22,7 +22,7 @@
  *       recent conversations (mini_bot, supabase/021; rules in api/_bot.js).
  *   GET/POST/PUT/DELETE ?resource=cases (&id=, &service=&stages=1)  the client CRM:
  *       jobs per service, WhatsApp leads, totals (mini_cases, supabase/022; api/_cases.js).
- *   GET/PUT ?resource=agenda (&id=)  "Agendar cita": settings, appointments, confirm/decline
+ *   GET/POST/PUT ?resource=agenda (&id=)  "Agendar cita": settings, calendar, own entries, confirm/decline
  *       (agencies.agenda, mini_appointments, supabase/024; rules in api/_agenda.js).
  *   GET ?action=analytics[&days=&tests=1]  the private funnel for /analiticas; allowlisted emails only (api/_analytics.js)
  *   GET ?action=slug&slug= (is it free?) · POST ?action=slug { slug }  the owner's page link (api/_slug.js)
@@ -60,7 +60,7 @@ import { handleSlug } from './_slug.js';
 import { handleAnalytics } from './_analytics.js';
 import { handleAiWrite } from './_ai.js';
 import { handleLook } from './_look.js';
-import { cleanAgenda, agendaConfig, APPOINTMENT_FIELDS, TIME_ZONES } from './_agenda.js';
+import { cleanAgenda, agendaConfig, cleanOwnerEntry, busySpans, overlaps, localToUtc, APPOINTMENT_FIELDS, TIME_ZONES } from './_agenda.js';
 import { createCheckout, siteUrl } from './_mercadopago.js';
 
 /* The shared PropLync listings handler answers any origin (Access-Control-Allow-Origin: *).
@@ -286,20 +286,53 @@ export const handleSlugRoute = ownRoute('slug', handleSlug);
 export const handleLookRoute = ownRoute('look', handleLook);
 export const handleAiRoute = ownRoute('ai', (req, res) => handleAiWrite(req, res));
 
-/** "Agendar cita", the owner's side: settings, the appointments, confirm / decline (mini_appointments, supabase/024). */
+/** The owner's own appointment or blocked hours. Never over something that already holds the time. */
+async function addEntry(req, res, { auth, svc }) {
+  const { rows, error } = cleanOwnerEntry(req.body);
+  if (error) { res.status(400).json({ error }); return; }
+  const { data: ag, error: aErr } = await svc.from('agencies').select('agenda').eq('id', auth.agencyId).maybeSingle();
+  if (aErr) throw aErr;
+  const tz = agendaConfig(ag && ag.agenda).tz;
+  const insert = rows.map(({ date, time, ...row }) => ({
+    ...row, agency_id: auth.agencyId, starts_at: new Date(localToUtc(date, time, tz)).toISOString(), status: 'confirmed'
+  }));
+  const first = Date.parse(insert[0].starts_at), last = Date.parse(insert[insert.length - 1].starts_at);
+  const { data: held, error: hErr } = await svc.from('mini_appointments').select('starts_at, minutes, source').eq('agency_id', auth.agencyId)
+    .in('status', ['requested', 'confirmed']).gte('starts_at', new Date(first - 86400000).toISOString())
+    .lte('starts_at', new Date(last + 86400000).toISOString()).limit(2000);
+  if (hErr) throw hErr;
+  const clash = (held || []).find((h) => insert.some((n) => overlaps(busySpans([h], n.minutes), Date.parse(n.starts_at), n.minutes)));
+  if (clash) {
+    res.status(409).json({ error: req.body.type === 'block' && clash.source !== 'block' ? 'has_appointments' : 'slot_taken' });
+    return;
+  }
+  if (insert[0].service_id) {
+    const { data: s } = await svc.from('mini_services').select('id').eq('id', insert[0].service_id).eq('agency_id', auth.agencyId).maybeSingle();
+    if (!s) insert[0].service_id = null;
+  }
+  const { data, error: iErr } = await svc.from('mini_appointments').insert(insert).select(APPOINTMENT_FIELDS);
+  if (iErr) {
+    if (iErr.code === '23505') { res.status(409).json({ error: 'slot_taken' }); return; }
+    throw iErr;
+  }
+  res.status(201).json({ appointments: data || [] });
+}
+
+/** "Agendar cita", the owner's side: settings, the calendar, confirm / decline (mini_appointments, supabase/024, 033). */
 async function handleAgenda(req, res, { auth, svc }) {
   const id = req.query && req.query.id;
   if (req.method === 'GET') {
     const [ag, ap] = await Promise.all([
       svc.from('agencies').select('agenda').eq('id', auth.agencyId).maybeSingle(),
       svc.from('mini_appointments').select(APPOINTMENT_FIELDS).eq('agency_id', auth.agencyId)
-        .gte('starts_at', new Date(Date.now() - 14 * 864e5).toISOString()).order('starts_at', { ascending: true }).limit(300)
+        .gte('starts_at', new Date(Date.now() - 62 * 864e5).toISOString()).order('starts_at', { ascending: true }).limit(1000)
     ]);
     if (ag.error) throw ag.error;
     if (ap.error) throw ap.error;
     res.status(200).json({ agenda: agendaConfig(ag.data && ag.data.agenda), time_zones: TIME_ZONES, appointments: ap.data || [] });
     return;
   }
+  if (req.method === 'POST') { await addEntry(req, res, { auth, svc }); return; }
   if ((req.method === 'PUT' || req.method === 'PATCH') && id) {
     if (!/^[0-9a-f-]{36}$/i.test(String(id))) { res.status(400).json({ error: 'invalid_id' }); return; }
     const status = req.body && req.body.status;
