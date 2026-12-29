@@ -66,12 +66,12 @@
     d.id = 'wl-consent';   // js/webchat.js lifts the chat above this bar
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', es() ? 'Medición de anuncios' : 'Ad measurement');
-    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:520px;margin:0 auto;background:#0a1628;color:#f0ede8;border:1px solid rgba(201,169,110,.45);border-radius:14px;padding:12px 14px;font:14px/1.4 "Hanken Grotesk",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:520px;margin:0 auto;background:#0a1628;color:#f0ede8;border:1px solid rgba(201,169,110,.45);border-radius:14px;padding:10px 12px;font:13px/1.35 "Hanken Grotesk",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
     var msg = document.createElement('div');
     msg.textContent = es()
-      ? '¿Aceptas que Meta mida nuestros anuncios? Recibe los pasos que das aquí, sin tu nombre, correo ni teléfono.'
-      : 'May Meta measure our ads? It receives the steps you take here, without your name, email or phone.';
-    var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap';
+      ? '¿Meta puede medir nuestros anuncios? Recibe tus pasos aquí, no tu nombre, correo ni teléfono.'
+      : 'May Meta measure our ads? It gets your steps here, not your name, email or phone.';
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap';
     function btn(label, primary, val) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
       b.style.cssText = 'cursor:pointer;border-radius:10px;padding:0 16px;min-height:44px;font:600 14px inherit;font-family:inherit;border:1px solid #c9a96e;' + (primary ? 'background:#c9a96e;color:#0a1628' : 'background:transparent;color:#f0ede8');
