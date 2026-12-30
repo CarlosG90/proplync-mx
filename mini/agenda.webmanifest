@@ -1,0 +1,10 @@
+{
+  "name": "Mi agenda · WebListo",
+  "short_name": "Mi agenda",
+  "start_url": "/agenda",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f5f0",
+  "theme_color": "#0a1628",
+  "icons": [{ "src": "/img/brand/weblisto-perfil-512.png", "sizes": "512x512", "type": "image/png" }]
+}

@@ -106,7 +106,7 @@ export default async function handler(req, res, deps = {}) {
       if (await underAlertCap(svc, 'mini_appointments', page.agency.id, now)) {
         await (deps.alertOwner || alertOwner)(page.agency.id, `Nueva solicitud de cita: ${booking.client_name}`,
           [['Nombre', booking.client_name], ['WhatsApp', booking.client_phone], ['Fecha', `${booking.date} ${booking.time}`], ['Comentario', booking.note || '—']],
-          undefined, replyToClient(booking, page.agency.name));
+          undefined, replyToClient(booking, page.agency.name), '/agenda');
       }
       res.status(201).json({ ok: true, id: data.id, starts_at: data.starts_at });
       return;

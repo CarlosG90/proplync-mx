@@ -183,3 +183,19 @@ export function cleanOwnerEntry(body) {
   if (b.service_id) { if (!UUID.test(String(b.service_id))) return { error: 'invalid_service' }; service_id = b.service_id; }
   return { rows: [{ date: b.date, time: b.time, minutes: b.minutes, client_name: name, client_phone: phone, note: text(b.note, 500), service_id, source: 'manual' }] };
 }
+
+/**
+ * What the owner's calendar reads: ?from=&to= (days, both included, 62 at most) or, without them, from 62 days
+ * back onwards. A day is added on each side because the days are the owner's and the rows are in UTC. null = bad range.
+ */
+export function agendaRange(query, now = Date.now()) {
+  const q = query || {}, day = 86400000;
+  if (q.from === undefined && q.to === undefined) return { from: new Date(now - 62 * day).toISOString(), to: null };
+  const at = (v) => {
+    const ms = /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? Date.parse(v + 'T00:00:00Z') : NaN;
+    return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === v ? ms : NaN;
+  };
+  const from = at(q.from), to = at(q.to);
+  if (!(to >= from) || to - from > 62 * day) return null;
+  return { from: new Date(from - day).toISOString(), to: new Date(to + 2 * day).toISOString() };
+}

@@ -60,7 +60,7 @@ import { handleSlug } from './_slug.js';
 import { handleAnalytics } from './_analytics.js';
 import { handleAiWrite } from './_ai.js';
 import { handleLook } from './_look.js';
-import { cleanAgenda, agendaConfig, cleanOwnerEntry, busySpans, overlaps, localToUtc, APPOINTMENT_FIELDS, TIME_ZONES } from './_agenda.js';
+import { cleanAgenda, agendaConfig, cleanOwnerEntry, agendaRange, busySpans, overlaps, localToUtc, APPOINTMENT_FIELDS, TIME_ZONES } from './_agenda.js';
 import { createCheckout, siteUrl } from './_mercadopago.js';
 
 /* The shared PropLync listings handler answers any origin (Access-Control-Allow-Origin: *).
@@ -322,10 +322,13 @@ async function addEntry(req, res, { auth, svc }) {
 async function handleAgenda(req, res, { auth, svc }) {
   const id = req.query && req.query.id;
   if (req.method === 'GET') {
+    const range = agendaRange(req.query);
+    if (!range) { res.status(400).json({ error: 'invalid_range' }); return; }
+    let rows = svc.from('mini_appointments').select(APPOINTMENT_FIELDS).eq('agency_id', auth.agencyId).gte('starts_at', range.from);
+    if (range.to) rows = rows.lt('starts_at', range.to);
     const [ag, ap] = await Promise.all([
       svc.from('agencies').select('agenda').eq('id', auth.agencyId).maybeSingle(),
-      svc.from('mini_appointments').select(APPOINTMENT_FIELDS).eq('agency_id', auth.agencyId)
-        .gte('starts_at', new Date(Date.now() - 62 * 864e5).toISOString()).order('starts_at', { ascending: true }).limit(1000)
+      rows.order('starts_at', { ascending: true }).limit(1000)
     ]);
     if (ag.error) throw ag.error;
     if (ap.error) throw ap.error;

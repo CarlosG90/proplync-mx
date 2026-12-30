@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<title data-es="Mi agenda · WebListo" data-en="My calendar · WebListo">Mi agenda · WebListo</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/agenda.webmanifest">
+<link rel="apple-touch-icon" href="/img/brand/weblisto-perfil-512.png">
+<meta name="theme-color" content="#0a1628">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/tokens.css">
+<!--
+  WHY THIS PAGE EXISTS
+  An owner who takes bookings needs to see the week and the month the way they
+  know from their phone's calendar: what is booked, when, and with whom. The
+  panel's Agenda tab is a narrow column among page settings; this is the agenda
+  on its own, at full width, and it can be saved to the home screen.
+
+  HOW IT TALKS TO THE SERVER
+  The panel's own endpoint, mini/api/panel.js ?resource=agenda (GET with a range,
+  POST an entry, PUT a status). Signing in stays on /panel (?next=agenda).
+  Date math, layout and the appointment actions are js/agenda-core.js, shared
+  with the panel. Everything from the server is escaped (js/escape.js).
+-->
+<style>
+  body{background:var(--paper);color:var(--ink);font-family:var(--body);margin:0}
+  [hidden]{display:none !important}
+  .pn-bar{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--on-ink)}
+  .cal-wrap{max-width:1100px;margin:0 auto;padding:0 12px}
+  .pn-bar .cal-wrap{display:flex;align-items:center;justify-content:space-between;height:54px;gap:10px}
+  .pn-back{color:var(--on-ink);text-decoration:none;font:600 .9rem var(--body);display:inline-flex;align-items:center;min-height:44px}
+  .pn-lang{display:flex;border:1px solid rgba(255,255,255,.16);border-radius:999px;overflow:hidden}
+  .pn-lang button{background:none;border:0;color:var(--on-ink-dim);font:600 .7rem var(--body);padding:8px 11px;cursor:pointer}
+  .pn-lang button.on{background:var(--gold);color:var(--ink)}
+  main.cal-wrap{padding-top:14px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  #cal-msg:empty{display:none}
+
+  .cal-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .cal-top h1{font-family:var(--display);font-weight:400;font-size:1.3rem;margin:0;flex:1 1 100%;line-height:1.2}
+  .cal-top h1::first-letter{text-transform:uppercase}
+  .cal-nav{display:flex;gap:6px}
+  .cal-nav button,.cal-views button{min-height:44px;border:1px solid var(--line);background:var(--white);color:var(--ink);font:600 .84rem var(--body);cursor:pointer;padding:0 14px}
+  .cal-nav button{border-radius:999px;min-width:44px}
+  .cal-views{display:flex;margin-left:auto;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+  .cal-views button{border:0;padding:0 13px}
+  .cal-views button[aria-pressed=true]{background:var(--ink);color:#fff}
+  @media (min-width:760px){.cal-top h1{flex:1 1 auto;order:2;font-size:1.6rem;margin-left:8px}.cal-nav{order:1}.cal-views{order:3}}
+
+  .cal-pending{margin-top:10px;border:1px solid rgba(180,141,79,.5);background:rgba(201,169,110,.16);border-radius:14px;padding:4px 12px}
+  .cal-pending summary{cursor:pointer;font-weight:600;font-size:.9rem;min-height:40px;line-height:40px}
+
+  .cal{margin-top:10px;background:var(--white);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  /* month */
+  .mo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .mo em,.tg-head span{font-style:normal;text-align:center;font-size:.68rem;font-weight:600;color:var(--on-sand-dim);padding:7px 0;border-bottom:1px solid var(--line)}
+  .mo button{all:unset;box-sizing:border-box;cursor:pointer;min-height:78px;min-width:0;padding:3px 2px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+  .mo button:nth-child(7n+1){border-left:0}
+  .mo button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  .mo b{font-size:.74rem;font-weight:600;align-self:center;width:22px;height:22px;line-height:22px;border-radius:50%;text-align:center}
+  .mo button.out b{color:var(--on-sand-light)}
+  .mo button.out{background:var(--paper)}
+  .mo button.today b{background:var(--ink);color:#fff}
+  .chip{font-size:.6rem;font-weight:600;line-height:1.5;border-radius:4px;padding:0 3px;overflow:hidden;white-space:nowrap;background:#1f4e8c;color:#fff}
+  .chip.requested{background:#f3e2b8;color:#5a4210;box-shadow:inset 0 0 0 1px #b48d4f}
+  .chip.block{background:var(--sand-2);color:var(--on-sand)}
+  .chip i{font-style:normal;font-weight:400;display:none}
+  .mo small{font-size:.62rem;font-weight:700;color:var(--on-sand-dim);text-align:center}
+  @media (min-width:760px){.mo button{min-height:112px;padding:5px}.chip{font-size:.72rem;text-overflow:ellipsis}.chip i{display:inline}.chip .s{display:none}.mo small{text-align:left}}
+
+  /* week and day: an hour grid. --hh is one hour's height. */
+  .tg{--hh:52px;--axis:34px}
+  .tg-head,.tg-all,.tg-body{display:grid;grid-template-columns:var(--axis) repeat(var(--n),minmax(0,1fr))}
+  .tg-head button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-size:.68rem;font-weight:600;color:var(--on-sand-dim);padding:6px 0;border-bottom:1px solid var(--line)}
+  .tg-head button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  .tg-head button b{display:block;margin:2px auto 0;width:28px;height:28px;line-height:28px;border-radius:50%;font-size:.95rem;color:var(--ink)}
+  .tg-head button.today b{background:var(--ink);color:#fff}
+  .tg-head span{padding:0}
+  .tg-all>span{font-size:.55rem;color:var(--on-sand-light);padding:4px 2px;border-bottom:1px solid var(--line)}
+  .tg-all>div{border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:2px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .tg-axis{position:relative}
+  .tg-axis span{position:absolute;right:4px;font-size:.62rem;color:var(--on-sand-light);transform:translateY(-50%)}
+  .tg-col{position:relative;border-left:1px solid var(--line);cursor:pointer;
+    background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hh) - 1px),var(--line) calc(var(--hh) - 1px),var(--line) var(--hh))}
+  .tg-off{position:absolute;left:0;right:0;background:rgba(26,36,56,.045);pointer-events:none}
+  .tg-now{position:absolute;left:0;right:0;height:2px;background:#c4432b;pointer-events:none;z-index:3}
+  .ev{position:absolute;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;box-sizing:border-box;z-index:2;overflow:hidden;border:0;border-radius:5px;padding:2px 3px;margin:0;text-align:left;cursor:pointer;font:600 .66rem/1.25 var(--body);background:#1f4e8c;color:#fff;box-shadow:0 0 0 1px var(--white)}
+  .ev.requested{background:#f3e2b8;color:#5a4210;box-shadow:inset 0 0 0 1.5px #b48d4f}
+  .ev.block{background:repeating-linear-gradient(45deg,var(--sand-2),var(--sand-2) 5px,var(--sand) 5px,var(--sand) 10px);color:var(--on-sand)}
+  .ev span{display:block;overflow:hidden;white-space:nowrap}
+  .ev .full{display:none}
+  .tg.one .ev{font-size:.84rem;padding:4px 9px}
+  .tg.one .ev .full{display:block;text-overflow:ellipsis}
+  .tg.one .ev .short{display:none}
+  .chip.tap{border:0;cursor:pointer;text-align:left;font-family:var(--body);min-height:24px}
+  @media (min-width:760px){.tg{--axis:52px}.ev{font-size:.76rem;padding:3px 6px}.ev .full{display:block;text-overflow:ellipsis}.ev .short{display:none}}
+
+  .cal-empty{margin:10px 2px 0;font-size:.86rem;color:var(--on-sand-dim)}
+  .cal-add{position:fixed;right:max(14px,calc((100vw - 1100px)/2));bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;min-height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--gold);color:var(--ink);font:700 .92rem var(--body);box-shadow:var(--shadow-xl);cursor:pointer}
+
+  /* sheets and the same controls as the panel */
+  .pn-sheet{border:0;padding:0;margin:auto 0 0;width:100%;max-width:100%;max-height:90vh;border-radius:22px 22px 0 0;background:var(--paper);color:var(--ink)}
+  .pn-sheet::backdrop{background:rgba(10,22,40,.55)}
+  @media (min-width:760px){.pn-sheet{margin:auto;max-width:520px;border-radius:22px}}
+  .sheet-in{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .sheet-head h2{font-family:var(--display);font-weight:400;font-size:1.2rem;margin:0}
+  .sheet-head h2::first-letter{text-transform:uppercase}
+  .pn-x{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--sand);font-size:1.3rem;cursor:pointer;color:var(--ink)}
+  .pn-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:600 .86rem var(--body);text-decoration:none;cursor:pointer;border:1px solid transparent;background:var(--white);color:var(--ink)}
+  .pn-btn:disabled{opacity:.5;cursor:default}
+  .pn-gold{background:var(--gold);color:var(--ink)}
+  .pn-line{border-color:var(--line)}
+  .pn-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+  .pn-item{display:flex;gap:12px;min-width:0;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--white)}
+  .pn-item-main{flex:1;min-width:0}
+  .pn-item-title{font-weight:600;font-size:.94rem;overflow-wrap:anywhere}
+  .pn-item-meta{font-size:.8rem;color:var(--on-sand);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;overflow-wrap:anywhere}
+  .pn-pill{font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:var(--sand-2);color:var(--on-sand)}
+  .pn-pill.warn{background:rgba(201,169,110,.22);color:#7a5a1c}
+  .ag-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .pn-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+  .pn-grid2{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pn-form label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-size:.78rem;font-weight:600;color:var(--on-sand);min-width:0}
+  .pn-in{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:400 1rem var(--body);background:var(--white);color:var(--ink);min-height:44px;min-width:0}
+  .pn-in:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .seg{display:flex;gap:8px;margin-top:12px}
+  .seg button{flex:1}
+  .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .pn-msg{font-size:.86rem;margin:10px 2px 0;min-height:1em}
+  .pn-msg.err{color:#a23a24}
+  .pn-msg.ok{color:#23704f}
+</style>
+</head>
+<body>
+<header class="pn-bar"><div class="cal-wrap">
+  <a class="pn-back" href="/panel?tab=agenda" data-es="‹ Mi panel" data-en="‹ My panel">‹ Mi panel</a>
+  <div class="pn-lang" role="group" aria-label="Language"><button id="es" type="button">ES</button><button id="en" type="button">EN</button></div>
+</div></header>
+
+<main class="cal-wrap">
+  <p id="cal-loading" data-es="Cargando tu agenda…" data-en="Loading your calendar…">Cargando tu agenda…</p>
+  <div id="cal-app" hidden>
+    <div class="cal-top">
+      <h1 id="cal-title"></h1>
+      <div class="cal-nav">
+        <button type="button" data-move="-1" id="cal-prev">‹</button>
+        <button type="button" data-move="0" data-es="Hoy" data-en="Today">Hoy</button>
+        <button type="button" data-move="1" id="cal-next">›</button>
+      </div>
+      <div class="cal-views" role="group">
+        <button type="button" data-view="day" data-es="Día" data-en="Day">Día</button>
+        <button type="button" data-view="week" data-es="Semana" data-en="Week">Semana</button>
+        <button type="button" data-view="month" data-es="Mes" data-en="Month">Mes</button>
+      </div>
+    </div>
+    <details class="cal-pending" id="cal-pending" hidden><summary id="cal-pending-n"></summary><ul class="pn-list" id="cal-pending-list"></ul></details>
+    <div class="pn-msg" id="cal-msg" aria-live="polite"></div>
+    <div class="cal" id="cal"></div>
+    <p class="cal-empty" id="cal-empty"></p>
+    <button class="cal-add" type="button" id="cal-add" data-es="+ Agregar" data-en="+ Add">+ Agregar</button>
+  </div>
+</main>
+
+<dialog class="pn-sheet" id="ev"><div class="sheet-in">
+  <div class="sheet-head"><h2 id="ev-title"></h2><button class="pn-x" type="button" data-close="ev" aria-label="Cerrar">×</button></div>
+  <ul class="pn-list" id="ev-body"></ul>
+  <div class="pn-msg" id="ev-msg" aria-live="polite"></div>
+</div></dialog>
+
+<dialog class="pn-sheet" id="add"><div class="sheet-in">
+  <div class="sheet-head"><h2 id="add-title"></h2><button class="pn-x" type="button" data-close="add" aria-label="Cerrar">×</button></div>
+  <div class="seg">
+    <button class="pn-btn pn-line" type="button" data-kind="appointment" data-es="Cita" data-en="Appointment">Cita</button>
+    <button class="pn-btn pn-line" type="button" data-kind="block" data-es="Bloquear horas" data-en="Block time">Bloquear horas</button>
+  </div>
+  <form id="add-form" class="pn-form" novalidate></form>
+  <div class="pn-msg" id="add-msg" aria-live="polite"></div>
+</div></dialog>
+
+<!-- Same pinned files and integrity hashes as panel.html. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="/js/escape.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/supabase-client.js"></script>
+<script src="/js/agenda-core.js?v=2026-12-30"></script>
+<script>
+(function () {
+  'use strict';
+  var A = WL_AGENDA;
+  var rows = {}, config = null, services = [], business = '';
+  var view = 'week', cursor = '', asked = 0;
+  function $(id) { return document.getElementById(id); }
+  function isEn() { return document.documentElement.lang === 'en'; }
+  function t(es, en) { return isEn() ? en : es; }
+  function tz() { return (config && config.tz) || 'America/Mexico_City'; }
+  function today() { return A.dateOf(Date.now(), tz()); }
+  function msg(el, text, kind) { el.textContent = text || ''; el.className = 'pn-msg' + (kind ? ' ' + kind : ''); }
+  function fmt(date, opts) { return new Date(date + 'T12:00:00Z').toLocaleDateString(isEn() ? 'en-US' : 'es-MX', Object.assign({ timeZone: 'UTC' }, opts)); }
+  var ag = A.ui({ tz: tz, services: function () { return services; }, business: function () { return business; }, t: t, isEn: isEn });
+
+  var ERR = {
+    unauthorized: ['Tu sesión terminó. Vuelve a entrar.', 'Your session ended. Sign in again.'],
+    rate_limited: ['Demasiados intentos. Espera unos minutos.', 'Too many attempts. Wait a few minutes.'],
+    invalid_date: ['Elige un día válido.', 'Pick a valid day.'],
+    invalid_time: ['Revisa la hora.', 'Check the time.'],
+    invalid_hours: ['La hora de fin va después de la de inicio.', 'The end must be after the start.'],
+    invalid_until: ['El último día debe ser igual o posterior al primero.', 'The last day must be on or after the first.'],
+    block_too_long: ['Bloquea como máximo 60 días a la vez.', 'Block 60 days at most at a time.'],
+    has_appointments: ['Hay citas en ese horario. Primero cancélalas o muévelas.', 'There are appointments then. Cancel or move them first.'],
+    slot_taken: ['Ese horario ya está ocupado.', 'That time is already taken.'],
+    invalid_name: ['Escribe el nombre.', 'Enter the name.'],
+    invalid_slot: ['Elige la duración.', 'Pick the length.'],
+    invalid_phone: ['Revisa el teléfono.', 'Check the phone number.']
+  };
+  function errText(code) { var e = ERR[code]; return e ? t(e[0], e[1]) : t('No se pudo completar. Intenta de nuevo.', 'That did not work. Try again.'); }
+
+  async function api(path, opts) {
+    try {
+      var r = await authedFetch(path, opts || {});
+      var d = await r.json().catch(function () { return {}; });
+      if (r.status === 429) d.error = d.error || 'rate_limited';
+      return { ok: r.ok, status: r.status, data: d };
+    } catch (e) { return { ok: false, status: 0, data: {} }; }
+  }
+  function json(method, body) { return { method: method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }; }
+  function keep(list) { (list || []).forEach(function (x) { rows[x.id] = x; }); }
+  function all() {
+    return Object.keys(rows).map(function (k) { return rows[k]; }).filter(A.live)
+      .sort(function (a, b) { return Date.parse(a.starts_at) - Date.parse(b.starts_at); });
+  }
+  function byDay() {
+    var out = {};
+    all().forEach(function (x) { var d = A.dateOf(x.starts_at, tz()); (out[d] = out[d] || []).push(x); });
+    return out;
+  }
+  function cls(x) { return x.source === 'block' ? 'block' : x.status; }
+  function label(x) { return ag.span(x) + ', ' + x.client_name + (x.source === 'block' ? '' : ', ' + ag.state(x)); }
+
+  /* ---------- the views ---------- */
+  function monthHTML(days, map) {
+    var names = isEn() ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    var room = matchMedia('(min-width:760px)').matches ? 3 : 2;
+    return '<div class="mo">' + names.map(function (n) { return '<em>' + n + '</em>'; }).join('') + days.map(function (d) {
+      var list = map[d] || [];
+      var cl = (d.slice(0, 7) !== cursor.slice(0, 7) ? 'out ' : '') + (d === today() ? 'today' : '');
+      return '<button type="button" class="' + cl.trim() + '" data-day="' + d + '" aria-label="' +
+        escapeHtml(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }) + ': ' + (list.length ? list.map(label).join('; ') : t('sin citas', 'nothing booked'))) + '"><b>' + Number(d.slice(8)) + '</b>' +
+        list.slice(0, room).map(function (x) {
+          var short = x.source === 'block' ? t('Bloq.', 'Busy') : String(x.client_name).split(/\s+/)[0];
+          return '<span class="chip ' + cls(x) + '"><i>' + escapeHtml(A.wholeDay(x) ? '' : A.timeOf(x.starts_at, tz()) + ' ') + escapeHtml(x.client_name) + '</i><span class="s">' + escapeHtml(short) + '</span></span>';
+        }).join('') +
+        (list.length > room ? '<small>+' + (list.length - room) + '</small>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function gridHTML(days, map) {
+    var placed = {}, flat = [];
+    days.forEach(function (d) {
+      placed[d] = A.layout((map[d] || []).filter(function (x) { return !A.wholeDay(x); }), tz());
+      flat = flat.concat(placed[d]);
+    });
+    var range = A.hourRange(config, days, flat), lo = range[0] * 60, hi = range[1] * 60, total = hi - lo;
+    function pct(min) { return (100 * (min - lo) / total).toFixed(3) + '%'; }
+    var one = days.length === 1;
+    var head = '<div class="tg-head"><span></span>' + days.map(function (d) {
+      return '<button type="button" class="' + (d === today() ? 'today' : '') + '" data-day="' + d + '" aria-label="' + escapeHtml(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })) + '">' +
+        escapeHtml(fmt(d, { weekday: one ? 'long' : 'short' }).replace('.', '')) + '<b>' + Number(d.slice(8)) + '</b></button>';
+    }).join('') + '</div>';
+    var allDay = days.some(function (d) { return (map[d] || []).some(A.wholeDay); })
+      ? '<div class="tg-all"><span>' + escapeHtml(t('Día', 'All')) + '</span>' + days.map(function (d) {
+          return '<div>' + (map[d] || []).filter(A.wholeDay).map(function (x) {
+            return '<button type="button" class="chip tap ' + cls(x) + '" data-ev="' + escapeHtml(x.id) + '" aria-label="' + escapeHtml(label(x)) + '">' + escapeHtml(x.client_name) + '</button>';
+          }).join('') + '</div>';
+        }).join('') + '</div>' : '';
+    var axis = '<div class="tg-axis">';
+    for (var h = range[0]; h < range[1]; h++) axis += '<span style="top:' + pct(h * 60) + (h === range[0] ? ';transform:translateY(3px)' : '') + '">' + h + ':00</span>';
+    axis += '</div>';
+    var now = A.minutesOf(A.timeOf(Date.now(), tz()));
+    var cols = days.map(function (d) {
+      var off = '', at = lo;
+      A.shifts(config, d).concat([[hi, hi]]).forEach(function (s) {
+        var end = Math.min(s[0], hi);
+        if (end > at) off += '<div class="tg-off" style="top:' + pct(at) + ';height:' + (100 * (end - at) / total).toFixed(3) + '%"></div>';
+        at = Math.max(at, s[1]);
+      });
+      var events = placed[d].map(function (i) {
+        var x = i.row, block = x.source === 'block';
+        var name = block ? x.client_name : x.client_name + (ag.service(x.service_id) && one ? ' · ' + ag.service(x.service_id) : '');
+        return '<button type="button" class="ev ' + cls(x) + '" data-ev="' + escapeHtml(x.id) + '" aria-label="' + escapeHtml(label(x)) + '" style="top:' + pct(i.from) +
+          ';height:' + Math.max(100 * (i.to - i.from) / total, 100 * 24 / total).toFixed(3) + '%;left:' + (100 * i.col / i.cols) + '%;width:' + (100 / i.cols) + '%">' +
+          '<span class="short">' + escapeHtml(block ? '—' : A.initials(x.client_name)) + '</span>' +
+          '<span class="full">' + escapeHtml(A.timeOf(x.starts_at, tz()) + ' ' + name) + '</span></button>';
+      }).join('');
+      var line = d === today() && now >= lo && now <= hi ? '<div class="tg-now" style="top:' + pct(now) + '"></div>' : '';
+      return '<div class="tg-col" data-slot="' + d + '" data-lo="' + lo + '" data-total="' + total + '">' + off + events + line + '</div>';
+    }).join('');
+    return '<div class="tg' + (one ? ' one' : '') + '" style="--n:' + days.length + '">' + head + allDay +
+      '<div class="tg-body" style="height:calc(var(--hh) * ' + (range[1] - range[0]) + ')">' + axis + cols + '</div></div>';
+  }
+
+  function title(days) {
+    if (view === 'month') return fmt(cursor, { month: 'long', year: 'numeric' });
+    if (view === 'day') return fmt(cursor, { weekday: 'long', day: 'numeric', month: 'long' });
+    return fmt(days[0], { day: 'numeric', month: 'short' }) + ' – ' + fmt(days[6], { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function render() {
+    if (!config) return;
+    var days = A.viewDays(view, cursor), map = byDay();
+    $('cal-title').textContent = title(days);
+    $('cal').innerHTML = view === 'month' ? monthHTML(days, map) : gridHTML(days, map);
+    var shown = days.some(function (d) { return (view !== 'month' || d.slice(0, 7) === cursor.slice(0, 7)) && map[d]; });
+    $('cal-empty').textContent = shown ? '' : view === 'day' ? t('Sin citas este día.', 'Nothing on this day.') : view === 'week' ? t('Sin citas esta semana.', 'Nothing this week.') : t('Sin citas este mes.', 'Nothing this month.');
+    document.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === view)); });
+    $('cal-prev').setAttribute('aria-label', t('Anterior', 'Previous'));
+    $('cal-next').setAttribute('aria-label', t('Siguiente', 'Next'));
+    var pending = all().filter(function (x) { return x.status === 'requested' && Date.parse(x.starts_at) > Date.now(); });
+    $('cal-pending').hidden = !pending.length;
+    $('cal-pending-n').textContent = pending.length + ' ' + t('por confirmar', 'to confirm');
+    $('cal-pending-list').innerHTML = pending.map(function (x) { return ag.item(x, ag.when(x.starts_at)); }).join('');
+    $('es').classList.toggle('on', !isEn()); $('en').classList.toggle('on', isEn());
+  }
+
+  /* The first load brings 62 days back and everything ahead (up to 1,000 rows). Other days are asked for once,
+     when shown; coming back to the page asks again, so a new request appears without a reload. */
+  var since = '', whole = true, seen = {}, last = 0;
+  async function fetchShown(again) {
+    var days = A.viewDays(view, cursor), key = days[0] + days.length, turn = ++asked;
+    if (!again && (seen[key] || (whole && days[0] >= since))) return;
+    var r = await api('/api/panel?resource=agenda&from=' + days[0] + '&to=' + days[days.length - 1]);
+    if (turn !== asked) return;
+    if (!r.ok) { msg($('cal-msg'), errText(r.data.error), 'err'); return; }
+    msg($('cal-msg'), '');
+    keep(r.data.appointments);
+    seen[key] = true; last = Date.now();
+    render();
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (config && !document.hidden && Date.now() - last > 60000) fetchShown(true);
+  });
+  function go(nextView, date) {
+    view = nextView; cursor = date;
+    try { localStorage.setItem('mini_agenda_view', view); } catch (e) {}
+    render();
+    fetchShown();
+  }
+
+  /* ---------- one appointment ---------- */
+  var open = '';
+  function showEvent(id) {
+    var x = rows[id];
+    if (!x || !A.live(x)) return;
+    open = id;
+    $('ev-title').textContent = fmt(A.dateOf(x.starts_at, tz()), { weekday: 'long', day: 'numeric', month: 'long' });
+    $('ev-body').innerHTML = ag.item(x, ag.span(x));
+    msg($('ev-msg'), '');
+    if (!$('ev').open) $('ev').showModal();
+  }
+  /* Confirm / decline / cancel: save, then open WhatsApp to the client with the message written (the owner presses send). */
+  async function setStatus(b) {
+    var x = rows[b.getAttribute('data-ag')], st = b.getAttribute('data-st');
+    if (!x) return;
+    var tell = x.source !== 'block' && A.phoneOf(x);
+    var win = tell ? window.open('about:blank', '_blank') : null;
+    b.disabled = true;
+    var r = await api('/api/panel?resource=agenda&id=' + encodeURIComponent(x.id), json('PUT', { status: st }));
+    if (!r.ok) { b.disabled = false; if (win) win.close(); msg($('ev').open ? $('ev-msg') : $('cal-msg'), errText(r.data.error), 'err'); return; }
+    x.status = r.data.appointment.status;
+    if ($('ev').open) $('ev').close();
+    render();
+    if (!tell) return;
+    var url = ag.waUrl(x, st);
+    if (win) win.location = url; else location.href = url;
+  }
+
+  /* ---------- add an appointment or block hours ---------- */
+  var draft = { kind: 'appointment', date: '', time: '' };
+  function field(es, en, control) { return '<label><span>' + escapeHtml(t(es, en)) + '</span>' + control + '</label>'; }
+  function input(id, type, value, extra) { return '<input class="pn-in" id="' + id + '" type="' + type + '" value="' + escapeHtml(value || '') + '"' + (extra || '') + '>'; }
+  function drawForm() {
+    var block = draft.kind === 'block', slot = config.slot, html;
+    if (block) {
+      var to = draft.time ? A.clock(Math.min(1439, A.minutesOf(draft.time) + slot)) : '';
+      html = '<div class="pn-grid2">' + field('Día', 'Day', input('f-date', 'date', draft.date)) + field('Hasta el día (opcional)', 'Until day (optional)', input('f-until', 'date', '')) +
+        field('De', 'From', input('f-from', 'time', draft.time, ' step="900"')) + field('A', 'To', input('f-to', 'time', to, ' step="900"')) + '</div>' +
+        '<p style="margin:0;font-size:.84rem">' + escapeHtml(t('Sin horas se bloquea el día completo.', 'Leave the hours empty to block the whole day.')) + '</p>' +
+        field('Motivo (solo lo ves tú)', 'Reason (only you see it)', input('f-label', 'text', '', ' maxlength="120" placeholder="' + escapeHtml(t('Comida, vacaciones…', 'Lunch, holiday…')) + '"'));
+    } else {
+      var lengths = [15, 20, 30, 45, 60, 90, 120, 180, 240];
+      html = field('Nombre del cliente', 'Client\'s name', input('f-name', 'text', '', ' maxlength="120" autocomplete="off"')) +
+        field('WhatsApp (opcional)', 'WhatsApp (optional)', input('f-phone', 'tel', '', ' maxlength="30" autocomplete="off"')) +
+        field('Servicio (opcional)', 'Service (optional)', '<select class="pn-in" id="f-svc"><option value="">' + escapeHtml(t('Sin especificar', 'Not specified')) + '</option>' +
+          services.map(function (v) { return '<option value="' + escapeHtml(v.id) + '">' + escapeHtml(v.title_es || '') + '</option>'; }).join('') + '</select>') +
+        '<div class="pn-grid2">' + field('Día', 'Day', input('f-date', 'date', draft.date)) + field('Hora', 'Time', input('f-time', 'time', draft.time, ' step="300"')) + '</div>' +
+        field('Duración', 'Length', '<select class="pn-in" id="f-min">' + lengths.map(function (v) { return '<option value="' + v + '"' + (v === slot ? ' selected' : '') + '>' + v + ' min</option>'; }).join('') + '</select>') +
+        field('Comentario (opcional)', 'Note (optional)', input('f-note', 'text', '', ' maxlength="500"'));
+    }
+    $('add-form').innerHTML = html + '<button class="pn-btn pn-gold" type="submit">' + escapeHtml(t('Guardar', 'Save')) + '</button>';
+    $('add-title').textContent = block ? t('Bloquear horas', 'Block time') : t('Agregar cita', 'Add appointment');
+    document.querySelectorAll('[data-kind]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-kind') === draft.kind)); });
+    msg($('add-msg'), '');
+  }
+  function showForm(kind, date, time) {
+    // A tapped day is kept even if it is past (writing down a walk-in); the button never starts in the past.
+    var day = date || (view === 'day' && cursor > today() ? cursor : today());
+    draft = { kind: kind, date: day, time: time || '' };
+    drawForm();
+    $('add').showModal();
+  }
+  $('add-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var kind = draft.kind;
+    function v(id) { return $(id) ? $(id).value.trim() : ''; }
+    var body = kind === 'block'
+      ? { type: kind, date: v('f-date'), until: v('f-until') || undefined, from: v('f-from') || undefined, to: v('f-to') || undefined, label: v('f-label') }
+      : { type: kind, date: v('f-date'), time: v('f-time'), minutes: Number(v('f-min')), name: v('f-name'), phone: v('f-phone'), service_id: v('f-svc') || undefined, note: v('f-note') };
+    var send = this.querySelector('[type=submit]'); send.disabled = true;
+    var r = await api('/api/panel?resource=agenda', json('POST', body));
+    send.disabled = false;
+    if (!r.ok) { msg($('add-msg'), errText(r.data.error), 'err'); return; }
+    keep(r.data.appointments);
+    $('add').close();
+    go(view, body.date);
+  });
+
+  /* ---------- taps ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-ag],[data-ev],[data-day],[data-move],[data-view],[data-kind],[data-close],[data-slot]');
+    if (!el) return;
+    if (el.hasAttribute('data-ag')) return setStatus(el);
+    if (el.hasAttribute('data-ev')) return showEvent(el.getAttribute('data-ev'));
+    if (el.hasAttribute('data-day')) return go('day', el.getAttribute('data-day'));
+    if (el.hasAttribute('data-view')) return go(el.getAttribute('data-view'), cursor);
+    if (el.hasAttribute('data-move')) {
+      var n = Number(el.getAttribute('data-move'));
+      return go(view, n ? A.step(view, cursor, n) : today());
+    }
+    if (el.hasAttribute('data-kind')) { draft.kind = el.getAttribute('data-kind'); return drawForm(); }
+    if (el.hasAttribute('data-close')) return $(el.getAttribute('data-close')).close();
+    // An empty spot in the hour grid: a new appointment at that half hour.
+    var box = el.getBoundingClientRect();
+    var min = Number(el.getAttribute('data-lo')) + (e.clientY - box.top) / box.height * Number(el.getAttribute('data-total'));
+    showForm('appointment', el.getAttribute('data-slot'), A.clock(Math.max(0, Math.min(1410, Math.floor(min / 30) * 30))));
+  });
+  $('cal-add').onclick = function () { showForm('appointment'); };
+  $('es').onclick = function () { setLang('es'); };
+  $('en').onclick = function () { setLang('en'); };
+  document.addEventListener('langchange', function () {
+    render();
+    if ($('add').open) drawForm();
+    if ($('ev').open) showEvent(open);
+  });
+
+  /* ---------- load ---------- */
+  async function load() {
+    var session = await getSession();
+    if (!session) { location.replace('/panel?next=agenda'); return; }
+    var all3 = await Promise.all([api('/api/panel?resource=agenda'), api('/api/panel?resource=services'), api('/api/panel?resource=agency')]);
+    var agd = all3[0];
+    if (agd.status === 401) { location.replace('/panel'); return; }
+    if (!agd.ok) { $('cal-loading').textContent = t('No pudimos cargar tu agenda. Recarga la página.', 'We could not load your calendar. Reload the page.'); return; }
+    config = agd.data.agenda;
+    keep(agd.data.appointments);
+    since = A.addDays(today(), -61); whole = (agd.data.appointments || []).length < 1000; last = Date.now();
+    services = all3[1].ok ? (all3[1].data.services || []) : [];
+    business = (all3[2].ok && all3[2].data.agency && all3[2].data.agency.name) || '';
+    var q = new URLSearchParams(location.search), saved = '';
+    try { saved = localStorage.getItem('mini_agenda_view') || ''; } catch (e) {}
+    view = ['day', 'week', 'month'].indexOf(saved) !== -1 ? saved : 'week';
+    $('cal-loading').hidden = true; $('cal-app').hidden = false;
+    go(view, today());
+    var add = q.get('new');
+    if (add === 'appointment' || add === 'block') { history.replaceState(null, '', location.pathname); showForm(add); }
+  }
+  load();
+})();
+</script>
+</body>
+</html>
