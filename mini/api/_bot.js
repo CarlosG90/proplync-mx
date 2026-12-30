@@ -80,6 +80,7 @@ function servicePrice(x) {
   if (x.price_kind === 'quote' || x.price == null) return 'precio a cotizar';
   if (x.price_kind === 'from') return 'desde ' + money(x.price, x.currency);
   if (x.price_kind === 'per_m2') return money(x.price, x.currency) + ' por m²';
+  if (x.price_kind === 'per_kg') return money(x.price, x.currency) + ' por kilo';
   return money(x.price, x.currency);
 }
 

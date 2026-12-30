@@ -1026,7 +1026,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   function renderSvcs() {
     $('mn-svc-list').innerHTML = svcs.length ? svcs.map(function (x, i) {
       var title = document.documentElement.lang === 'en' && x.title_en ? x.title_en : x.title_es;
-      var pr = x.price != null ? (x.price_kind === 'from' ? t('Desde ', 'From ') : '') + '$' + Number(x.price).toLocaleString('en-US') + (x.price_kind === 'per_m2' ? t(' por m²', ' per m²') : '') : '';
+      var pr = x.price != null ? (x.price_kind === 'from' ? t('Desde ', 'From ') : '') + '$' + Number(x.price).toLocaleString('en-US') + (x.price_kind === 'per_m2' ? t(' por m²', ' per m²') : x.price_kind === 'per_kg' ? t(' por kilo', ' per kilo') : '') : '';
       return '<label class="mn-svc' + (x.on ? '' : ' off') + '"><input type="checkbox" data-svc="' + i + '"' + (x.on ? ' checked' : '') + '><span>' + escapeHtml(title) + (pr ? '<small>' + escapeHtml(pr) + '</small>' : '') + '</span></label>';
     }).join('') : '<p class="mn-hint">' + escapeHtml(t('Escribe abajo lo que ofreces, uno por uno.', 'Type what you offer below, one at a time.')) + '</p>';
   }
@@ -1153,7 +1153,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   }
   function svcRowHTML(x) {
     var title = document.documentElement.lang === 'en' && x.title_en ? x.title_en : x.title_es;
-    var pr = x.price != null ? (x.price_kind === 'from' ? t('Desde ', 'From ') : '') + '$' + Number(x.price).toLocaleString('en-US') + (x.price_kind === 'per_m2' ? t(' por m²', ' per m²') : '') : t('Precio a cotizar', 'Price on request');
+    var pr = x.price != null ? (x.price_kind === 'from' ? t('Desde ', 'From ') : '') + '$' + Number(x.price).toLocaleString('en-US') + (x.price_kind === 'per_m2' ? t(' por m²', ' per m²') : x.price_kind === 'per_kg' ? t(' por kilo', ' per kilo') : '') : t('Precio a cotizar', 'Price on request');
     return '<div class="mn-pv-svc"><div><b>' + escapeHtml(title) + '</b><small>' + escapeHtml(pr) + '</small></div>' +
       '<span class="mn-pv-cta">' + escapeHtml(t('Pedir', 'Ask')) + '</span></div>';
   }

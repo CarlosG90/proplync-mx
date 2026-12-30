@@ -685,6 +685,7 @@
           <option value="fixed" data-es="Precio fijo" data-en="Fixed price">Precio fijo</option>
           <option value="from" data-es="Desde" data-en="From">Desde</option>
           <option value="per_m2" data-es="Por m²" data-en="Per m²">Por m²</option>
+          <option value="per_kg" data-es="Por kilo" data-en="Per kilo">Por kilo</option>
         </select></label>
         <label><span data-es="Moneda" data-en="Currency">Moneda</span><select class="pn-in" id="s-cur"><option>MXN</option><option>USD</option></select></label>
       </div>
@@ -1177,7 +1178,7 @@
   function svcPrice(x) {
     if (x.price_kind === 'quote' || x.price == null) return t('A cotizar', 'On request');
     var n = (x.currency || 'MXN') + ' $' + Number(x.price).toLocaleString('en-US');
-    return x.price_kind === 'from' ? t('Desde ', 'From ') + n : x.price_kind === 'per_m2' ? n + t(' por m²', ' per m²') : n;
+    return x.price_kind === 'from' ? t('Desde ', 'From ') + n : x.price_kind === 'per_m2' ? n + t(' por m²', ' per m²') : x.price_kind === 'per_kg' ? n + t(' por kilo', ' per kilo') : n;
   }
   function missingSuggestions() {
     var have = S.services.map(function (x) { return String(x.title_es || '').toLowerCase(); });
@@ -1673,7 +1674,7 @@
   function plPrice(x) {
     if (x.price_kind === 'quote' || x.price == null) return t('A cotizar', 'On request');
     var n = (x.currency || 'MXN') + ' $' + Number(x.price).toLocaleString('en-US');
-    return x.price_kind === 'from' ? t('Desde ', 'From ') + n : x.price_kind === 'per_m2' ? n + t(' por m²', ' per m²') : n;
+    return x.price_kind === 'from' ? t('Desde ', 'From ') + n : x.price_kind === 'per_m2' ? n + t(' por m²', ' per m²') : x.price_kind === 'per_kg' ? n + t(' por kilo', ' per kilo') : n;
   }
   $('pn-svc-paste').onclick = function () { $('pl-text').value = ''; $('pl-list').innerHTML = ''; $('pl-add').hidden = true; $('pl-read').hidden = false; msg($('pl-msg'), ''); sheet('pl'); };
   $('pl-read').onclick = async function () {
