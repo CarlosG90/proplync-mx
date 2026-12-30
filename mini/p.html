@@ -39,6 +39,8 @@ __META__
   :root[data-mpt=white] .mp-row{background:#f6f3ee}
   :root[data-mpt=rose] .mp-row{background:#fff}
   :root{--mp-accent:var(--gold);--mp-accent-ink:var(--ink);--mp-accent-hi:var(--mp-accent)}
+  /* Links and heading accents on the cream paper (the themes never darken it). brand() puts the brand colour here. */
+  :root{--mp-link:var(--sea-deep)}
   :root:is([data-mpt=white],[data-mpt=rose]){--mp-accent-ink:#1f2430;--mp-accent-hi:#74592a}
   /* --mp-accent-hi: the accent as text on navy. A dark brand colour is lifted toward cream so it stays readable there. */
   body{background:var(--paper);color:var(--ink);font-family:var(--body);margin:0}
@@ -101,6 +103,13 @@ __META__
   .mp-cover .mp-fit img{width:100%;height:auto;max-height:min(110vw,560px)}
   @media (min-width:600px){.mp-cover .mp-fit{border-radius:0 0 22px 22px}}
   .mp-card-hero.no-cover .mp-wrap{padding-top:44px}
+  /* On a computer the card sits beside its cover instead of far below it; phones keep the stack. */
+  @media (min-width:980px){
+    .mp-card-hero:not(.no-cover){display:grid;grid-template-columns:minmax(0,560px) minmax(0,440px);justify-content:center;align-items:center;gap:56px;padding:48px 24px}
+    .mp-card-hero:not(.no-cover) .mp-cover{width:100%;align-self:start;position:sticky;top:82px}
+    .mp-card-hero:not(.no-cover) .mp-cover .mp-fit{border-radius:22px}
+    .mp-card-hero:not(.no-cover) .mp-wrap{width:100%;padding:0}
+  }
   .mp-card-hero .mp-logo{width:96px;height:96px;border-radius:50%;margin:22px auto 0;position:relative;font-size:2.4rem;
     box-shadow:0 0 0 3px var(--mp-stage),0 0 0 4.5px color-mix(in srgb,var(--mp-accent) 85%,#fff),0 18px 40px -12px rgba(0,0,0,.6)}
   .mp-card-hero.no-cover .mp-logo{margin-top:0}
@@ -218,7 +227,7 @@ __META__
   .mp-kicker{font-family:var(--mono);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--on-sand-light);display:flex;align-items:center;gap:12px}
   .mp-kicker::before{content:"";width:28px;height:1px;background:currentColor;flex:none}
   .mp-list-head h2{font-family:var(--display);font-weight:300;font-size:clamp(1.7rem,6.4vw,2.4rem);line-height:1.08;letter-spacing:-.015em;margin:10px 0 0;color:var(--ink)}
-  .mp-list-head h2 em{font-style:italic;font-weight:400;color:var(--sea-deep)}
+  .mp-list-head h2 em{font-style:italic;font-weight:400;color:var(--mp-link)}
   .mp-seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--sand);border-radius:999px;padding:4px;flex:none}
   .mp-seg .mp-chip{border:0;background:none;min-height:38px;padding:8px 16px}
   .mp-seg .mp-chip.on{background:var(--white);color:var(--ink);box-shadow:var(--shadow-sm)}
@@ -243,9 +252,11 @@ __META__
   .mp-fit::before{content:"";position:absolute;inset:-24px;background:var(--bg) center/cover no-repeat;filter:blur(22px) saturate(1.1);opacity:.55;z-index:-1}
   .mp-fit img{display:block;width:100%;height:100%;object-fit:contain}
   .mp-fit.auto img{height:auto;max-height:min(115vw,560px)}
+  /* Every service photo is a wide photograph (fitWide() measures them): fill the card, no blurred bands. */
+  .mp-svcs.is-wide .mp-svc-img .mp-fit.auto img{aspect-ratio:3/2;height:auto;max-height:none;object-fit:cover}
   /* Side by side (2-3 columns) a wide flyer next to square ones made a ragged row: one square frame for all,
      the whole image still inside it. On a phone (one column) each keeps its own shape. */
-  @media (min-width:700px){.mp-svc-img .mp-fit.auto img{aspect-ratio:1/1;height:auto;max-height:none}}
+  @media (min-width:700px){.mp-svcs:not(.is-wide) .mp-svc-img .mp-fit.auto img{aspect-ratio:1/1;height:auto;max-height:none}}
   .mp-photo .mp-badge,.mp-photo .mp-count,.mp-svc-img .mp-count{z-index:1}
   .mp-photo.is-empty{aspect-ratio:16/7;background:linear-gradient(135deg,var(--sand),var(--sand-2));display:flex;align-items:center;justify-content:center}
   .mp-photo.is-empty svg{width:38px;height:38px;color:var(--on-sand-light);opacity:.5}
@@ -274,13 +285,13 @@ __META__
   .mp-svc .mp-body{padding:16px 18px 4px}
   .mp-svc-desc{color:var(--on-sand);font-size:.9rem;line-height:1.5;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   .mp-svc-desc.open{display:block;-webkit-line-clamp:unset}
-  .mp-svc-open{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--sea-deep);font:600 .84rem var(--body);min-height:32px}
+  .mp-svc-open{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--mp-link);font:600 .84rem var(--body);min-height:32px}
   .mp-svc-open:focus-visible{outline:2px solid var(--mp-accent);outline-offset:2px;border-radius:4px}
   .mp-svc-open small{font:600 .7rem var(--body);color:var(--on-sand-light)}
   .mp-svc-head{all:unset;cursor:pointer;display:block}
   .mp-svc-head:focus-visible{outline:2px solid var(--mp-accent);outline-offset:2px;border-radius:6px}
   .mp-sheet-assets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
-  .mp-svc-more{all:unset;cursor:pointer;color:var(--sea-deep);font:600 .8rem var(--body);margin-top:6px;display:inline-block}
+  .mp-svc-more{all:unset;cursor:pointer;color:var(--mp-link);font:600 .8rem var(--body);margin-top:6px;display:inline-block}
   .mp-svc-more:focus-visible{outline:2px solid var(--mp-accent);outline-offset:2px;border-radius:4px}
   .mp-svc-meta{font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;color:var(--on-sand-light);margin-top:8px}
   /* Material (mini_assets, supabase/020): the owner's infographics and PDFs. Tiles crop to the top of a tall
@@ -479,6 +490,8 @@ __META__
   /* The business template (mini/js/business-types.js). A page with only properties keeps the original wording. */
   function type() { return (window.MINI_TYPES && MINI_TYPES.typeFor(agency.business_type)) || { key: 'real_estate', hasListings: true, eyebrow: ['Servicios', 'Services'], greeting: ['Hola, vi tu página y quiero más información.', 'Hi, I saw your page and would like more information.'] }; }
   function pair(p) { return isEn() ? p[1] : p[0]; }
+  /* A shop or "other service" speaks as a business ("our services"); professionals and agents as a person. */
+  function isBusiness() { return type().key === 'commerce' || type().key === 'general'; }
   function propertiesOnly() { return !services.length && type().hasListings; }
   function greeting() {
     return propertiesOnly() ? t('Hola, vi tus propiedades en línea y quiero más información.', 'Hi, I saw your properties online and would like more information.') : pair(type().greeting);
@@ -506,6 +519,8 @@ __META__
     if (L === null) return;
     var s = document.documentElement.style;
     s.setProperty('--mp-accent', agency.primary_color);
+    // On the light cards: the brand colour itself when it is readable there, else darkened.
+    s.setProperty('--mp-link', ratio(L, 1) >= 4.5 ? agency.primary_color : 'color-mix(in srgb, ' + agency.primary_color + ' ' + (L > 0.6 ? 35 : 50) + '%, #1f2430)');
     s.setProperty('--mp-accent-ink', ratio(L, lum(INK_DARK)) >= ratio(L, lum(INK_LIGHT)) ? INK_DARK : INK_LIGHT);
     // As text: lifted toward cream on a dark stage, darkened on a light one.
     if (lightTheme()) s.setProperty('--mp-accent-hi', ratio(L, 1) >= 4.5 ? agency.primary_color : 'color-mix(in srgb, ' + agency.primary_color + ' ' + (L > 0.6 ? 35 : 50) + '%, #1f2430)');
@@ -666,6 +681,7 @@ __META__
     var n = (x.currency || 'MXN') + ' $' + Number(x.price).toLocaleString('en-US');
     if (x.price_kind === 'from') return t('Desde ', 'From ') + n;
     if (x.price_kind === 'per_m2') return n + ' ' + t('por m²', 'per m²');
+    if (x.price_kind === 'per_kg') return n + ' ' + t('por kilo', 'per kilo');
     return n;
   }
   function svcDuration(x) {
@@ -707,9 +723,25 @@ __META__
     if (!services.length || hidden('cards')) return '';
     return '<section class="mp-svcs" aria-labelledby="mp-svcs-h"><div class="mp-wrap">' +
       '<div class="mp-list-head"><div class="mp-kicker">' + escapeHtml(services.length + ' ' + (services.length === 1 ? t('servicio', 'service') : t('servicios', 'services'))) + '</div>' +
-      '<h2 id="mp-svcs-h">' + escapeHtml(t('Lo que', 'What')) + ' <em>' + escapeHtml(t('ofrezco', 'I offer')) + '</em></h2></div>' +
+      '<h2 id="mp-svcs-h">' + (isBusiness() ? escapeHtml(t('Nuestros', 'Our')) + ' <em>' + escapeHtml(t('servicios', 'services')) + '</em>'
+        : escapeHtml(t('Lo que', 'What')) + ' <em>' + escapeHtml(t('ofrezco', 'I offer')) + '</em>') + '</h2></div>' +
       '<div class="mp-grid">' + services.map(svcCardHTML).join('') + '</div>' +
       '</div></section>';
+  }
+
+  /* Wide = between 4:3 and 16:9, where a 3:2 frame trims only an edge. One square or tall image (a designed
+     flyer, its text to the border) keeps the whole section as it was. */
+  function fitWide() {
+    var sec = root.querySelector('.mp-svcs');
+    if (!sec) return;
+    var imgs = [].slice.call(sec.querySelectorAll('.mp-svc-img img'));
+    if (!imgs.length) return;
+    function check() {
+      var ok = imgs.every(function (i) { var r = i.naturalWidth / i.naturalHeight; return r >= 1.3 && r <= 1.8; });
+      sec.classList.toggle('is-wide', ok);
+    }
+    imgs.forEach(function (i) { i.loading = 'eager'; if (!i.complete) i.addEventListener('load', check); });
+    check();
   }
 
   function assetTitle(x, i) { return x.title || (x.kind === 'pdf' ? t('Documento ', 'Document ') : t('Imagen ', 'Image ')) + (i + 1); }
@@ -719,8 +751,7 @@ __META__
     if (hidden('material')) return '';
     var imgs = list.filter(function (x) { return x.kind !== 'pdf'; }), docs = list.filter(function (x) { return x.kind === 'pdf'; });
     return '<section class="mp-assets" aria-labelledby="mp-assets-h"><div class="mp-wrap">' +
-      '<div class="mp-list-head"><div class="mp-kicker">' + escapeHtml(list.length + ' ' + (list.length === 1 ? t('archivo', 'file') : t('archivos', 'files'))) + '</div>' +
-      '<h2 id="mp-assets-h">' + escapeHtml(t('Material e', 'Material and')) + ' <em>' + escapeHtml(t('información', 'information')) + '</em></h2></div>' +
+      '<div class="mp-list-head"><h2 id="mp-assets-h">' + escapeHtml(t('Promociones e', 'Offers and')) + ' <em>' + escapeHtml(t('información', 'information')) + '</em></h2></div>' +
       (imgs.length ? '<div class="mp-carousel" id="mp-carousel">' + imgs.map(function (x) {
         var label = assetTitle(x, list.indexOf(x));
         return '<button class="mp-asset" type="button" data-asset="' + escapeHtml(x.id) + '" aria-label="' + escapeHtml(t('Ver: ', 'View: ') + label) + '">' +
@@ -1036,7 +1067,7 @@ __META__
     else html = offHTML('WebListo', escapeHtml(t('Página no encontrada', 'Page not found')), t('Esta página no existe o cambió de dirección. Revisa el link que te compartieron.', 'This page does not exist or has moved. Check the link you were sent.')) + footHTML();
     bkKeep();
     root.innerHTML = html;
-    if (LIVE) watchBooking();
+    if (LIVE) { watchBooking(); fitWide(); }
     var car = document.getElementById('mp-carousel'), dots = document.getElementById('mp-dots');
     if (car && dots) car.addEventListener('scroll', function () {
       var items = car.children, best = 0, mid = car.scrollLeft + car.clientWidth / 2, d = Infinity;

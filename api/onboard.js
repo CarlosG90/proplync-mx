@@ -82,7 +82,7 @@ export function miniListingFields(p) {
 /* A service business signs up with services instead of properties (supabase/019).
    Kept to what the landing sends: a title and, optionally, a price. The panel edits the rest. */
 export const MINI_SIGNUP_SERVICES = 20;
-const PRICE_KINDS = ['fixed', 'from', 'per_m2', 'quote'];
+const PRICE_KINDS = ['fixed', 'from', 'per_m2', 'per_kg', 'quote'];
 
 /** One service from the signup → a mini_services row. Throws with the 400 code. */
 export function miniServiceFields(x, i = 0) {

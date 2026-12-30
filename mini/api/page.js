@@ -76,7 +76,7 @@ export function renderPage(template, model, { origin = '', focus = null, service
     desc = 'Esta vista previa solo la ve el dueño de la página.';
   } else if (svcPick) {
     const price = svcPick.price_kind === 'quote' || svcPick.price == null ? 'Precio a cotizar'
-      : `${svcPick.price_kind === 'from' ? 'Desde ' : ''}${svcPick.currency || 'MXN'} $${Number(svcPick.price).toLocaleString('en-US')}${svcPick.price_kind === 'per_m2' ? ' por m²' : ''}`;
+      : `${svcPick.price_kind === 'from' ? 'Desde ' : ''}${svcPick.currency || 'MXN'} $${Number(svcPick.price).toLocaleString('en-US')}${svcPick.price_kind === 'per_m2' ? ' por m²' : svcPick.price_kind === 'per_kg' ? ' por kilo' : ''}`;
     title = `${svcPick.title_es || svcPick.title_en} · ${a.name}`;
     desc = [price, (svcPick.description_es || '').slice(0, 140)].filter(Boolean).join(' · ');
     image = httpsOnly(svcPick.image) || httpsOnly(a.cover_url) || httpsOnly(a.logo_url);

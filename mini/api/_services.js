@@ -26,7 +26,7 @@ export const PUBLIC_SERVICE_FIELDS = 'id, title_es, title_en, description_es, de
 // Several photos per service (supabase/022 mini_services.images); `image` mirrors the first, the cover.
 export const MAX_SERVICE_PHOTOS = 8;
 export const MAX_SERVICES = 20;
-export const PRICE_KINDS = ['fixed', 'from', 'per_m2', 'quote'];
+export const PRICE_KINDS = ['fixed', 'from', 'per_m2', 'per_kg', 'quote'];
 const IMAGE_URL = /^https:\/\/\S+$/i;
 
 const text = (v, max, code) => {
