@@ -7,11 +7,11 @@
  * free; POST ?action=slug saves it. The old link stops working, so the panel says so before it saves.
  *
  * WHY A RESERVED LIST
- * The WebListo domain serves /:slug for pages and also /panel, /privacidad, /terminos, /api…, so a page named
+ * The WebListo domain serves /:slug for pages and also /panel, /agenda, /privacidad, /terminos, /api…, so a page named
  * "panel" would shadow (or be shadowed by) a real route. Those names are refused.
  * -----------------------------------------------------------------------------
  */
-export const RESERVED_SLUGS = new Set(['api', 'panel', 'privacidad', 'terminos', 'pago', 'pagina', 'mini', 'css', 'js', 'img', 'favicon',
+export const RESERVED_SLUGS = new Set(['api', 'panel', 'agenda', 'analiticas', 'privacidad', 'terminos', 'pago', 'pagina', 'mini', 'css', 'js', 'img', 'favicon',
   'index', 'login', 'signup', 'admin', 'www', 'agencia', 'propiedad', 'propiedades', 'invitacion', 'search', 'static', 'assets', 'legal',
   'robots', 'sitemap', 'proplync', 'weblisto', 'soporte', 'ayuda', 'help', 'app', 'null', 'undefined']);
 

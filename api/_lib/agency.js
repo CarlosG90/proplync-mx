@@ -24,10 +24,14 @@ export function slugify(name) {
     .slice(0, 60) || 'agencia';
 }
 
+// WebListo serves its pages at /:slug next to these files, which win: a business called "Agenda" would get a
+// link that opens the owner's calendar. (The names an owner may not choose later: mini/api/_slug.js.)
+const TAKEN_BY_ROUTES = new Set(['panel', 'agenda', 'analiticas', 'privacidad', 'terminos', 'pago', 'pagina', 'mini', 'index', 'api']);
+
 /** First free slug of the form base, base-2, base-3, ... */
 export async function uniqueSlug(svc, base) {
-  let slug = base;
-  let n = 2;
+  let slug = TAKEN_BY_ROUTES.has(base) ? `${base}-2` : base;
+  let n = slug === base ? 2 : 3;
   while (true) {
     const { data } = await svc.from('agencies').select('id').eq('slug', slug).maybeSingle();
     if (!data) return slug;
