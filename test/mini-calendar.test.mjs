@@ -41,13 +41,10 @@ test('layout: overlapping appointments share the width, separate ones do not', (
   assert.equal(C.layout([at('05:30', 120)], 'America/Mexico_City')[0].to, 1440, 'never past midnight');
 });
 
-test('hours shown: the working shifts, widened for anything outside them', () => {
+test('working shifts of a date, shaded around on the 24 hour grid', () => {
   const cfg = { days: [1, 2, 3], start: '09:00', end: '18:00', hours: { 2: [['10:00', '13:00'], ['16:00', '20:30']] } };
   assert.deepEqual(C.shifts(cfg, '2026-12-29'), [[600, 780], [960, 1230]]);
   assert.deepEqual(C.shifts(cfg, '2027-01-03'), [], 'Sunday off');
-  assert.deepEqual(C.hourRange(cfg, ['2026-12-28', '2026-12-29'], []), [9, 21]);
-  assert.deepEqual(C.hourRange(cfg, ['2026-12-28'], [{ from: 430, to: 460 }]), [7, 18]);
-  assert.deepEqual(C.hourRange(cfg, ['2027-01-03'], []), [9, 18], 'a day off still shows a grid');
 });
 
 test('an appointment\'s card escapes what clients typed', () => {

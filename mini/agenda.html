@@ -71,7 +71,11 @@
   .mo small{font-size:.62rem;font-weight:700;color:var(--on-sand-dim);text-align:center}
   @media (min-width:760px){.mo button{min-height:112px;padding:5px}.chip{font-size:.72rem;text-overflow:ellipsis}.chip i{display:inline}.chip .s{display:none}.mo small{text-align:left}}
 
-  /* week and day: an hour grid. --hh is one hour's height. */
+  /* week and day: all 24 hours, scrolled inside the card with the day names kept on top, as phone calendars do.
+     --hh is one hour's height. The bottom room lets the last hour scroll clear of the "Add" button. */
+  .cal.hours{overflow-y:auto;height:calc(100vh - 170px);height:calc(100dvh - 170px);min-height:380px;overscroll-behavior:contain}
+  .tg-top{position:sticky;top:0;z-index:5;background:var(--white)}
+  .tg{padding-bottom:76px}
   .tg{--hh:52px;--axis:34px}
   .tg-head,.tg-all,.tg-body{display:grid;grid-template-columns:var(--axis) repeat(var(--n),minmax(0,1fr))}
   .tg-head button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;font-size:.68rem;font-weight:600;color:var(--on-sand-dim);padding:6px 0;border-bottom:1px solid var(--line)}
@@ -258,12 +262,11 @@
   }
 
   function gridHTML(days, map) {
-    var placed = {}, flat = [];
+    var placed = {};
     days.forEach(function (d) {
       placed[d] = A.layout((map[d] || []).filter(function (x) { return !A.wholeDay(x); }), tz());
-      flat = flat.concat(placed[d]);
     });
-    var range = A.hourRange(config, days, flat), lo = range[0] * 60, hi = range[1] * 60, total = hi - lo;
+    var lo = 0, hi = 1440, total = 1440;
     function pct(min) { return (100 * (min - lo) / total).toFixed(3) + '%'; }
     var one = days.length === 1;
     var head = '<div class="tg-head"><span></span>' + days.map(function (d) {
@@ -277,7 +280,7 @@
           }).join('') + '</div>';
         }).join('') + '</div>' : '';
     var axis = '<div class="tg-axis">';
-    for (var h = range[0]; h < range[1]; h++) axis += '<span style="top:' + pct(h * 60) + (h === range[0] ? ';transform:translateY(3px)' : '') + '">' + h + ':00</span>';
+    for (var h = 1; h < 24; h++) axis += '<span style="top:' + pct(h * 60) + '">' + h + ':00</span>';
     axis += '</div>';
     var now = A.minutesOf(A.timeOf(Date.now(), tz()));
     var cols = days.map(function (d) {
@@ -298,8 +301,17 @@
       var line = d === today() && now >= lo && now <= hi ? '<div class="tg-now" style="top:' + pct(now) + '"></div>' : '';
       return '<div class="tg-col" data-slot="' + d + '" data-lo="' + lo + '" data-total="' + total + '">' + off + events + line + '</div>';
     }).join('');
-    return '<div class="tg' + (one ? ' one' : '') + '" style="--n:' + days.length + '">' + head + allDay +
-      '<div class="tg-body" style="height:calc(var(--hh) * ' + (range[1] - range[0]) + ')">' + axis + cols + '</div></div>';
+    return '<div class="tg' + (one ? ' one' : '') + '" style="--n:' + days.length + '"><div class="tg-top">' + head + allDay + '</div>' +
+      '<div class="tg-body" style="height:calc(var(--hh) * 24)">' + axis + cols + '</div></div>';
+  }
+  /* Where the grid opens: the start of the work day, or earlier if something is booked before it. */
+  function firstMinute(days, map) {
+    var at = [];
+    days.forEach(function (d) {
+      A.shifts(config, d).forEach(function (s) { at.push(s[0]); });
+      (map[d] || []).forEach(function (x) { if (!A.wholeDay(x)) at.push(A.minutesOf(A.timeOf(x.starts_at, tz()))); });
+    });
+    return at.length ? Math.min.apply(null, at) : 480;
   }
 
   function title(days) {
@@ -312,7 +324,11 @@
     if (!config) return;
     var days = A.viewDays(view, cursor), map = byDay();
     $('cal-title').textContent = title(days);
-    $('cal').innerHTML = view === 'month' ? monthHTML(days, map) : gridHTML(days, map);
+    // The hour the owner scrolled to stays put while they move between days or something is saved.
+    var box = $('cal'), grid = view !== 'month', had = box.classList.contains('hours'), top = box.scrollTop;
+    box.innerHTML = grid ? gridHTML(days, map) : monthHTML(days, map);
+    box.classList.toggle('hours', grid);
+    if (grid) box.scrollTop = had ? top : Math.max(0, firstMinute(days, map) / 60 - 0.25) * box.querySelector('.tg-body').offsetHeight / 24;
     var shown = days.some(function (d) { return (view !== 'month' || d.slice(0, 7) === cursor.slice(0, 7)) && map[d]; });
     $('cal-empty').textContent = shown ? '' : view === 'day' ? t('Sin citas este día.', 'Nothing on this day.') : view === 'week' ? t('Sin citas esta semana.', 'Nothing this week.') : t('Sin citas este mes.', 'Nothing this month.');
     document.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === view)); });

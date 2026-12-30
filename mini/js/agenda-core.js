@@ -70,14 +70,6 @@
     if (!c.days || c.days.indexOf(d) === -1) return [];
     return ((c.hours && c.hours[d]) || [[c.start, c.end]]).map(function (s) { return [minutesOf(s[0]), minutesOf(s[1])]; });
   }
-  /** First and last hour of the grid: the working hours, widened to fit anything outside them. */
-  function hourRange(config, days, items) {
-    var lo = Infinity, hi = -Infinity;
-    days.forEach(function (d) { shifts(config, d).forEach(function (s) { lo = Math.min(lo, s[0]); hi = Math.max(hi, s[1]); }); });
-    items.forEach(function (i) { lo = Math.min(lo, i.from); hi = Math.max(hi, i.to); });
-    if (!isFinite(lo)) { lo = 540; hi = 1080; }
-    return [Math.floor(lo / 60), Math.min(24, Math.ceil(hi / 60))];
-  }
   function initials(name) {
     return String(name || '').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
   }
@@ -131,6 +123,6 @@
   root.WL_AGENDA = {
     addDays: addDays, weekday: weekday, monday: monday, addMonths: addMonths, viewDays: viewDays, step: step,
     dateOf: dateOf, timeOf: timeOf, minutesOf: minutesOf, clock: clock, wholeDay: wholeDay, layout: layout, shifts: shifts,
-    hourRange: hourRange, initials: initials, live: live, phoneOf: phoneOf, ui: ui
+    initials: initials, live: live, phoneOf: phoneOf, ui: ui
   };
 })(typeof window !== 'undefined' ? window : globalThis);
