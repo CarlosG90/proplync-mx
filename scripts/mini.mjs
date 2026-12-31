@@ -80,13 +80,17 @@ export function latestNoticeByAgency(rows) {
 async function activate(svc, slug, periods, planKey = 'page') {
   const plan = MINI_PLANS[planKey];
   const { data: agency, error } = await svc.from('agencies')
-    .select('id, name, slug, plan, plan_expires_at, crm_until').eq('slug', slug).maybeSingle();
+    .select('id, name, slug, plan, plan_expires_at, crm_until' + (plan.pro ? ', pro_until' : '')).eq('slug', slug).maybeSingle();
   if (error) die(`Could not read the agency: ${error.message}`);
   if (!agency) die(`No agency with slug "${slug}".`);
   if (agency.plan !== 'mini') die(`"${slug}" is on plan ${agency.plan}, not mini. Nothing changed.`);
 
   const until = extendUntil(agency.plan_expires_at, periods, Date.now(), plan.days);
-  const patch = { plan_expires_at: until, ...(plan.crm ? { crm_until: extendCrm(agency.crm_until, plan.days * periods) } : {}) };
+  const patch = {
+    plan_expires_at: until,
+    ...(plan.crm ? { crm_until: extendCrm(agency.crm_until, plan.days * periods) } : {}),
+    ...(plan.pro ? { pro_until: extendCrm(agency.pro_until, plan.days * periods) } : {})
+  };
   const { error: upErr } = await svc.from('agencies').update(patch).eq('id', agency.id);
   if (upErr) die(`Could not extend the page: ${upErr.message}`);
   const { data: published, error: pubErr } = await svc.from('listings')
@@ -191,7 +195,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2), ['help', 'suggested', 'dry-run']);
   const [cmd, slug] = args._;
   if (!cmd || args.flags.has('help')) {
-    console.log('\n  node scripts/mini.mjs list\n  node scripts/mini.mjs activate <slug> [--periods n] [--plan starter|page|page_year|negocio|page_month|negocio_month]\n  node scripts/mini.mjs crm <slug> [--days 30]\n  node scripts/mini.mjs login-link <email>\n' +
+    console.log('\n  node scripts/mini.mjs list\n  node scripts/mini.mjs activate <slug> [--periods n] [--plan starter|page|page_year|negocio|page_month|negocio_month|pro_month]\n  node scripts/mini.mjs crm <slug> [--days 30]\n  node scripts/mini.mjs login-link <email>\n' +
       '  node scripts/mini.mjs create <email> --name "<business>" [--type ' + BUSINESS_TYPE_KEYS.join('|') + ']\n' +
       '       [--whatsapp "+52 …"] [--phone "+52 …"] [--public-email <addr>] [--tags "A, B"] [--suggested] [--dry-run]\n');
     return;
@@ -208,7 +212,7 @@ async function main() {
     const periods = Number(args.periods || 1);
     if (!Number.isInteger(periods) || periods < 1 || periods > 8) die('--periods must be a whole number from 1 to 8.');
     const planKey = args.plan || 'page';
-    if (!Object.hasOwn(MINI_PLANS, planKey) || !MINI_PLANS[planKey].sold) die('--plan must be starter, page, page_year, negocio, page_month or negocio_month.');
+    if (!Object.hasOwn(MINI_PLANS, planKey) || !(MINI_PLANS[planKey].sold || MINI_PLANS[planKey].pro)) die('--plan must be starter, page, page_year, negocio, page_month, negocio_month or pro_month (the Pro pilot).');
     return activate(svc, slug, periods, planKey);
   }
   if (cmd === 'crm') {

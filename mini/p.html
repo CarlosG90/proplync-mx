@@ -492,7 +492,7 @@ __META__
   function pair(p) { return isEn() ? p[1] : p[0]; }
   /* A shop or "other service" speaks as a business ("our services"); professionals and agents as a person. */
   function isBusiness() { return type().key === 'commerce' || type().key === 'general'; }
-  function propertiesOnly() { return !services.length && type().hasListings; }
+  function propertiesOnly() { return !services.length && !data.store && type().hasListings; }
   function greeting() {
     return propertiesOnly() ? t('Hola, vi tus propiedades en línea y quiero más información.', 'Hi, I saw your properties online and would like more information.') : pair(type().greeting);
   }
@@ -635,6 +635,7 @@ __META__
       (agency.bio ? '<p class="mp-bio">' + escapeHtml(agency.bio) + '</p>' : '') +
       '<div class="mp-rows" id="mp-hero-actions">' + rows + '</div>' +
       servicesMenuHTML() +
+      (data.store ? '<a class="mp-cta-g mp-gold mp-book-btn" href="#productos">' + escapeHtml(t('Ver productos', 'See products')) + '</a>' : '') +
       (agency.agenda_on ? '<button class="mp-cta-g mp-gold mp-book-btn" type="button" data-book>' + icon('i-cal') + escapeHtml(t('Agendar cita', 'Book an appointment')) + '</button>' : '') +
       '</div></section>';
   }
@@ -743,6 +744,24 @@ __META__
     imgs.forEach(function (i) { i.loading = 'eager'; if (!i.complete) i.addEventListener('load', check); });
     check();
   }
+
+  /* WebListo Pro's products (js/store.js). Loaded only when the page has a store, so other pages don't pay for it. */
+  function storeHTML() {
+    if (!data.store) return '';
+    if (window.MiniStore) return MiniStore.html(data.store, { t: t, wa: waLink, chat: chatBtn, icon: icon, fit: fitHTML, business: isBusiness(), show: function (inner) {
+      document.getElementById('mp-sheet-in').innerHTML = inner;
+      document.getElementById('mp-close').onclick = closeSheet;
+      if (typeof sheet.showModal === 'function') { if (!sheet.open) sheet.showModal(); } else sheet.setAttribute('open', '');
+    } });
+    if (!storeLoading) {
+      storeLoading = document.createElement('script');
+      storeLoading.src = '/js/store.js?v=2026-12-31';
+      storeLoading.onload = function () { render(); };
+      document.head.appendChild(storeLoading);
+    }
+    return '';
+  }
+  var storeLoading = null;
 
   function assetTitle(x, i) { return x.title || (x.kind === 'pdf' ? t('Documento ', 'Document ') : t('Imagen ', 'Image ')) + (i + 1); }
   function assetsHTML() {
@@ -1057,7 +1076,7 @@ __META__
 
   function render() {
     var html;
-    if (LIVE) html = barHTML() + heroHTML() + servicesHTML() + bookingHTML() + assetsHTML() + (showListings() ? listHTML() : '') + signHTML() + footHTML() + (PREVIEW ? publishHTML() : '');
+    if (LIVE) html = barHTML() + heroHTML() + storeHTML() + servicesHTML() + bookingHTML() + assetsHTML() + (showListings() ? listHTML() : '') + signHTML() + footHTML() + (PREVIEW ? publishHTML() : '');
     else if (data.state === 'preview_loading') html = offHTML(t('Vista previa', 'Preview'), escapeHtml(t('Cargando…', 'Loading…')), '');
     else if (data.state === 'preview_private') html = offHTML(t('Vista previa privada', 'Private preview'),
       escapeHtml(t('Esta vista previa es', 'This preview is')) + ' <em>' + escapeHtml(t('privada', 'private')) + '</em>',
@@ -1067,7 +1086,7 @@ __META__
     else html = offHTML('WebListo', escapeHtml(t('Página no encontrada', 'Page not found')), t('Esta página no existe o cambió de dirección. Revisa el link que te compartieron.', 'This page does not exist or has moved. Check the link you were sent.')) + footHTML();
     bkKeep();
     root.innerHTML = html;
-    if (LIVE) { watchBooking(); fitWide(); }
+    if (LIVE) { watchBooking(); fitWide(); if (window.MiniStore) MiniStore.watch(root); }
     var car = document.getElementById('mp-carousel'), dots = document.getElementById('mp-dots');
     if (car && dots) car.addEventListener('scroll', function () {
       var items = car.children, best = 0, mid = car.scrollLeft + car.clientWidth / 2, d = Infinity;
@@ -1167,6 +1186,8 @@ __META__
     }
     var so = e.target.closest('[data-svc-open]');
     if (so) { openService(so.getAttribute('data-svc-open')); return; }
+    var po = e.target.closest('[data-prod-open]');
+    if (po && window.MiniStore) { MiniStore.open(po.getAttribute('data-prod-open')); return; }
     var asset = e.target.closest('[data-asset]');
     if (asset) { openAsset(asset.getAttribute('data-asset')); return; }
     var more = e.target.closest('[data-more]');

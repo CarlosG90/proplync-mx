@@ -33,6 +33,7 @@ import { getServiceClient } from './_proplync/_lib/supabase.js';
 import { pageActive } from './_proplync/_lib/plans.js';
 import { AGENCY_FIELDS, LISTING_FIELDS, buildModel } from './_page-model.js';
 import { loadPageChat } from './_pagechat.js';
+import { loadStore } from './_products.js';
 import { PUBLIC_SERVICE_FIELDS } from './_services.js';
 import { ASSET_FIELDS, missingTable } from './_assets.js';
 import { typeFor } from './_business-types.js';
@@ -91,12 +92,15 @@ export function renderPage(template, model, { origin = '', focus = null, service
     const towns = [...new Set(list.map((l) => l.town).filter(Boolean))].slice(0, 3).join(', ');
     const props = list.length ? `${list.length} ${list.length === 1 ? 'propiedad' : 'propiedades'}${towns ? ' en ' + towns : ''}` : '';
     // A services page is titled by what it offers, never "0 propiedades".
-    const offer = svcs.slice(0, 3).map((x) => x.title_es || x.title_en).filter(Boolean).join(', ');
-    title = `${a.name} · ${svcs.length ? typeFor(a.business_type).eyebrow[0] : 'Propiedades'}`;
+    const goods = (model.store && model.store.products) || [];
+    const offer = (svcs.length ? svcs.map((x) => x.title_es || x.title_en) : [...new Set(goods.map((x) => x.name))])
+      .slice(0, 3).filter(Boolean).join(', ');
+    title = `${a.name} · ${svcs.length ? typeFor(a.business_type).eyebrow[0] : goods.length ? 'Productos' : 'Propiedades'}`;
     desc = [offer, props].filter(Boolean).join(' · ') + '. ' +
       (a.bio ? a.bio.slice(0, 140) : model.chat && !a.whatsapp_number ? 'Pregunta en el chat de la página.' : 'Escríbeme por WhatsApp para más información.');
     const firstImg = (model.assets || []).find((x) => x.kind === 'image');
     image = httpsOnly(a.cover_url) || httpsOnly(firstPhoto(list[0])) || httpsOnly(svcs[0] && svcs[0].image) ||
+      httpsOnly((goods.find((x) => x.image) || {}).image) ||
       httpsOnly(firstImg && firstImg.url) || httpsOnly(a.logo_url);
   }
   const canonical = model.state === 'active' && a.slug
@@ -153,7 +157,7 @@ export default async function handler(req, res, deps = {}) {
     }
     // The preview's content comes from the owner's session in the browser, never from this response.
     if (vista) { send(200, { state: 'preview_private', agency: { slug: agency.slug } }, 'no-store'); return; }
-    let listings = [], services = [], assets = [], chat = null;
+    let listings = [], services = [], assets = [], chat = null, store = null;
     if (active) {
       const [l, s, a] = await Promise.all([
         svc.from('listings').select(LISTING_FIELDS)
@@ -171,8 +175,9 @@ export default async function handler(req, res, deps = {}) {
       listings = l.data || [];
       services = s.data || [];
       chat = await loadPageChat(svc, agency.id);
+      store = await loadStore(svc, agency.id);
     }
-    const model = buildModel(agency, listings, Date.now(), { services, assets, chat });
+    const model = buildModel(agency, listings, Date.now(), { services, assets, chat, store });
     // A live page can sit in the CDN for a minute; a hidden one never, so payment shows at once. No
     // stale-while-revalidate: it served the previous colour on the first visit after a change.
     send(200, model, model.state === 'active' && !editing ? 'public, max-age=0, s-maxage=60' : 'no-store');
