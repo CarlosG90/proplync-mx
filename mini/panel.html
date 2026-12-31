@@ -97,6 +97,8 @@
   .pn-ord button[disabled]{opacity:.25;cursor:default}
   /* tabs: Mi página · Clientes · WhatsApp */
   .pn-off-tab{display:none !important}
+  .pn-tabs button[hidden]{display:none}
+  .pn-pill-bad{background:#f6dcd6;color:#8d2f1c}.pn-pill-warn{background:#f6e7c4;color:#6e4f08}
   .pn-themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
   .pn-themes button{border:2px solid var(--line);background:var(--white);border-radius:14px;padding:10px 8px;cursor:pointer;font:600 .78rem var(--body);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px}
   .pn-themes button i{display:block;width:100%;height:34px;border-radius:9px;box-shadow:inset 0 -10px 0 rgba(201,169,110,.9),inset 0 0 0 1px rgba(10,22,40,.14)}
@@ -111,8 +113,8 @@
   .pn-todo-t b{display:block;font-size:.9rem}
   .pn-todo-t small{display:block;font-size:.76rem;color:var(--on-sand);margin-top:2px}
   .pn-todo .pn-btn{min-height:36px;padding:4px 14px;flex:none}
-  .pn-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--sand);border-radius:999px;padding:4px;margin:0 0 14px;position:sticky;top:64px;z-index:10}
-  .pn-tabs button{border:0;background:none;border-radius:999px;padding:10px 4px;font:600 .8rem var(--body);color:var(--on-sand);cursor:pointer}
+  .pn-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:4px;background:var(--sand);border-radius:999px;padding:4px;margin:0 0 14px;position:sticky;top:64px;z-index:10}
+  .pn-tabs button{white-space:nowrap;border:0;background:none;border-radius:999px;padding:10px 4px;font:600 .8rem var(--body);color:var(--on-sand);cursor:pointer}
   .pn-tabs button[aria-selected=true]{background:var(--white);color:var(--ink);box-shadow:var(--shadow-sm)}
   /* client CRM */
   .pn-plans{border:0;margin:0;padding:0;min-width:0;display:grid;gap:10px}
@@ -291,6 +293,7 @@
 
       <nav class="pn-tabs" id="pn-tabs" role="tablist" aria-label="Secciones">
         <button type="button" role="tab" data-tab-btn="pagina" data-es="Mi página" data-en="My page">Mi página</button>
+        <button type="button" role="tab" data-tab-btn="productos" id="pn-tab-products" hidden data-es="Productos" data-en="Products">Productos</button>
         <button type="button" role="tab" data-tab-btn="agenda" data-es="Agenda" data-en="Agenda">Agenda</button>
         <button type="button" role="tab" data-tab-btn="clientes" data-es="Clientes" data-en="Clients">Clientes</button>
         <button type="button" role="tab" data-tab-btn="whatsapp" data-es="Chat" data-en="Chat">Chat</button>
@@ -328,6 +331,20 @@
           <button class="pn-btn pn-line" id="pn-svc-paste" type="button">✨ <span data-es="Pegar mi lista de precios" data-en="Paste my price list">Pegar mi lista de precios</span></button>
         </div>
         <div class="pn-msg" id="pn-svc-msg" aria-live="polite"></div>
+      </section>
+
+      <section class="pn-card" id="pn-prod-card" data-tab="productos">
+        <div class="pn-eyebrow"><span data-es="Productos" data-en="Products">Productos</span><span class="pn-count" id="pn-prod-used"></span></div>
+        <h2 data-es="Lo que vendes" data-en="What you sell">Lo que vendes</h2>
+        <p class="pn-sub" data-es="Precio, foto y cuántos te quedan. Se ven en tu página; lo agotado se marca solo." data-en="Price, photo and how many are left. They show on your page; sold-out items are marked for you.">Precio, foto y cuántos te quedan. Se ven en tu página; lo agotado se marca solo.</p>
+        <p class="pn-msg err" id="pn-prod-off" hidden></p>
+        <input class="pn-in" id="pn-prod-q" type="search" autocomplete="off" aria-label="Buscar producto" hidden>
+        <ul class="pn-list" id="pn-prods"></ul>
+        <div class="pn-row">
+          <button class="pn-btn pn-gold" id="pn-prod-new" type="button"><svg><use href="#i-plus"/></svg><span data-es="Agregar producto" data-en="Add product">Agregar producto</span></button>
+          <button class="pn-btn pn-line" id="pn-prod-paste" type="button">✨ <span data-es="Pegar mi lista de precios" data-en="Paste my price list">Pegar mi lista de precios</span></button>
+        </div>
+        <div class="pn-msg" id="pn-prod-msg" aria-live="polite"></div>
       </section>
 
       <section class="pn-card" id="pn-asset-card" data-tab="pagina">
@@ -649,6 +666,46 @@
   </div>
 </dialog>
 
+<!-- product editor (WebListo Pro, js/panel-products.js) -->
+<dialog class="pn-sheet" id="pr" aria-labelledby="pr-title">
+  <div class="pn-sheet-head"><h2 id="pr-title"></h2><button class="pn-x" type="button" data-close="pr" aria-label="Cerrar">×</button></div>
+  <div class="pn-sheet-body">
+    <div class="pn-form">
+      <label><span data-es="Producto" data-en="Product">Producto</span><input class="pn-in" id="pr-name" maxlength="120"></label>
+      <label><span data-es="Tamaño o presentación" data-en="Size or option">Tamaño o presentación</span> <small data-es="Opcional. Ej.: 10 kg, chico, sabor fresa. Cada una se agrega por separado." data-en="Optional. E.g. 10 kg, small, strawberry. Add each one separately.">Opcional. Ej.: 10 kg, chico, sabor fresa. Cada una se agrega por separado.</small><input class="pn-in" id="pr-variant" maxlength="60"></label>
+      <label><span data-es="Precio en pesos" data-en="Price in pesos">Precio en pesos</span><input class="pn-in" id="pr-price" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label><span data-es="Descripción" data-en="Description">Descripción</span> <small data-es="Opcional." data-en="Optional.">Opcional.</small><textarea class="pn-in" id="pr-desc" maxlength="400"></textarea></label>
+      <label class="pn-check"><input type="checkbox" id="pr-counted"><span data-es="Llevar la cuenta de existencias" data-en="Keep a stock count">Llevar la cuenta de existencias</span></label>
+      <label id="pr-stock-wrap" hidden><span data-es="¿Cuántos te quedan?" data-en="How many are left?">¿Cuántos te quedan?</span><input class="pn-in" id="pr-stock" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label><span data-es="Foto" data-en="Photo">Foto</span></label>
+      <div class="pn-photos" id="pr-photo"></div>
+      <label class="pn-check"><input type="checkbox" id="pr-visible" checked><span data-es="Mostrar en mi página" data-en="Show on my page">Mostrar en mi página</span></label>
+      <button class="pn-btn pn-line pn-danger" id="pr-del" type="button" data-es="Eliminar producto" data-en="Delete product">Eliminar producto</button>
+      <div class="pn-msg" id="pr-msg" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="pn-sheet-foot">
+    <button class="pn-btn pn-line" type="button" data-close="pr" data-es="Cancelar" data-en="Cancel">Cancelar</button>
+    <button class="pn-btn pn-gold" id="pr-save" type="button" data-es="Guardar" data-en="Save">Guardar</button>
+  </div>
+</dialog>
+
+<!-- paste a price list → products -->
+<dialog class="pn-sheet" id="pp" aria-labelledby="pp-title">
+  <div class="pn-sheet-head"><h2 id="pp-title" data-es="Pega tu lista de productos" data-en="Paste your product list">Pega tu lista de productos</h2><button class="pn-x" type="button" data-close="pp" aria-label="Cerrar">×</button></div>
+  <div class="pn-sheet-body">
+    <p class="pn-sub" data-es="Pega el mensaje de WhatsApp o tu lista con productos y precios. Tú revisas antes de agregarlos. Lo que no traiga precio se deja fuera." data-en="Paste your WhatsApp message or list with products and prices. You review before adding. Lines without a price are left out.">Pega el mensaje de WhatsApp o tu lista con productos y precios. Tú revisas antes de agregarlos. Lo que no traiga precio se deja fuera.</p>
+    <div class="pn-form"><textarea class="pn-in" id="pp-text" maxlength="6000" style="min-height:150px"></textarea></div>
+    <div class="pn-msg" id="pp-msg" aria-live="polite"></div>
+    <ul class="pn-list" id="pp-list" style="margin-top:12px"></ul>
+  </div>
+  <div class="pn-sheet-foot">
+    <button class="pn-btn pn-line" type="button" data-close="pp" data-es="Cancelar" data-en="Cancel">Cancelar</button>
+    <button class="pn-btn pn-gold" id="pp-read" type="button" data-es="Leer mi lista" data-en="Read my list">Leer mi lista</button>
+    <button class="pn-btn pn-gold" id="pp-add" type="button" hidden data-es="Agregar" data-en="Add">Agregar</button>
+  </div>
+</dialog>
+
 <!-- service editor -->
 <dialog class="pn-sheet" id="sv" aria-labelledby="sv-title">
   <div class="pn-sheet-head"><h2 id="sv-title"></h2><button class="pn-x" type="button" data-close="sv" aria-label="Cerrar">×</button></div>
@@ -742,6 +799,7 @@
 <script src="/js/phone.js?v=2026-12-21"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
 <script src="/js/setup-checklist.js"></script>
+<script src="/js/panel-products.js?v=2026-12-31"></script>
 <script>
 (function () {
   'use strict';
@@ -826,6 +884,14 @@
     bio_too_long: ['El texto sobre ti es muy largo (máximo 600).', 'The about text is too long (600 max).'],
     rate_limited: ['Demasiados intentos. Espera unos minutos.', 'Too many attempts. Wait a few minutes.']
   };
+  Object.assign(ERR, {
+    missing_name_product: ['Escribe el nombre del producto.', 'Enter the product name.'],
+    invalid_stock: ['Las existencias van en números enteros (0 o más).', 'Stock is a whole number (0 or more).'],
+    product_limit_reached: ['Llegaste al máximo de 300 productos.', 'You reached the 300-product maximum.'],
+    text_too_short: ['Pega tu lista con productos y precios.', 'Paste your list with products and prices.'],
+    text_too_long: ['El texto es muy largo. Pégalo en partes.', 'The text is too long. Paste it in parts.'],
+    no_products: ['No encontramos productos con precio en ese texto.', 'We found no products with a price in that text.']
+  });
   function errText(code) { var e = ERR[code]; return e ? t(e[0], e[1]) : t('No se pudo guardar. Intenta de nuevo.', 'Could not save. Try again.'); }
 
   async function api(path, opts) {
@@ -877,7 +943,7 @@
     if (new URLSearchParams(location.search).get('next') === 'agenda') { location.replace('/agenda'); return; }
     $('pn-out').hidden = false;
     S.email = (session.user && session.user.email) || '';
-    var both = await Promise.all([api('/api/panel?resource=agency'), api('/api/panel'), api('/api/panel?resource=services'), api('/api/panel?resource=assets'), api('/api/panel?resource=bot'), api('/api/panel?resource=cases'), api('/api/panel?resource=agenda'), api('/api/panel?resource=look')]);
+    var both = await Promise.all([api('/api/panel?resource=agency'), api('/api/panel'), api('/api/panel?resource=services'), api('/api/panel?resource=assets'), api('/api/panel?resource=bot'), api('/api/panel?resource=cases'), api('/api/panel?resource=agenda'), api('/api/panel?resource=look'), api('/api/panel?resource=products')]);
     var ag = both[0], ls = both[1], sv = both[2], as = both[3], bt = both[4], cs = both[5], agd = both[6], lk = both[7];
     if (ag.status === 401 || ls.status === 401) { show('pn-none'); return; }
     if (!ag.ok || !ls.ok) { show('pn-signin'); msg($('pn-signin-msg'), t('No pudimos cargar tu página. Intenta de nuevo.', 'We could not load your page. Try again.'), 'err'); return; }
@@ -889,6 +955,7 @@
     S.crm = cs.ok ? cs.data : null;
     S.agenda = agd.ok ? agd.data : null;
     if (lk.ok) S.look = lk.data.look;
+    PanelProducts.set(both[8].ok ? both[8].data : null);
     renderAll();
     show('pn-app');
     miniTrack('mini_panel_view', { state: miniState().state, listings: S.listings.length, services: S.services.length, business_type: type().key });
@@ -922,7 +989,7 @@
     location.href = pageUrl() + (miniState().state === 'active' ? '?editar=1&v=' + Date.now() : '?vista=1');
   }
 
-  function renderAll() { renderStatus(); renderLink(); renderSetup(); renderServices(); renderAssets(); renderBot(); renderCrm(); renderAgenda(); renderLook(); renderList(); fillCard(); setTab(S.tab); }
+  function renderAll() { renderStatus(); renderLink(); renderSetup(); renderServices(); renderAssets(); renderBot(); renderCrm(); renderAgenda(); renderLook(); renderList(); PanelProducts.render(); fillCard(); setTab(S.tab); }
 
   function miniState() { return (S.plan && S.plan.mini) || { state: 'active', activeUntil: null }; }
   function renderStatus() {
@@ -1789,9 +1856,11 @@
   }
   $('pn-setup-list').addEventListener('click', function (e) { var b = e.target.closest('[data-todo]'); if (b) goTo(b.getAttribute('data-todo')); });
 
+  PanelProducts.init({ api: api, jsonOpts: jsonOpts, upload: upload, sheet: sheet, close: close, t: t, msg: msg, errText: errText });
+
   /* ---------- tabs ---------- */
   function setTab(tab) {
-    if (['pagina', 'agenda', 'clientes', 'whatsapp'].indexOf(tab) === -1) tab = 'pagina';
+    if (['pagina', 'productos', 'agenda', 'clientes', 'whatsapp'].indexOf(tab) === -1 || (tab === 'productos' && !PanelProducts.offered())) tab = 'pagina';
     S.tab = tab;
     document.querySelectorAll('[data-tab]').forEach(function (el) { el.classList.toggle('pn-off-tab', el.getAttribute('data-tab') !== tab); });
     document.querySelectorAll('[data-tab-btn]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab-btn') === tab)); });

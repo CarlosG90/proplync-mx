@@ -75,7 +75,9 @@ export const MINI_PLANS = {
   // Paid by hand each month: nothing is charged by itself (owner's decision 2026-12-25).
   page_month: { amount: 99, days: 30, crm: false, sold: true },
   negocio_month: { amount: 199, days: 30, crm: true, sold: true },
-  crm: { amount: MINI_MONTHLY_PRICE_MXN, days: 30, crm: true, sold: false }
+  crm: { amount: MINI_MONTHLY_PRICE_MXN, days: 30, crm: true, sold: false },
+  // WebListo Pro (the store with stock). Pilot only: the operator turns it on (scripts/mini.mjs); no checkout yet.
+  pro_month: { amount: 349, days: 30, crm: true, pro: true, sold: false }
 };
 
 /* The promotion can be started until the end of 7 February 2027, Mexico City time (UTC-6). */
@@ -92,6 +94,12 @@ export function starterBlocked(agency, now = Date.now()) {
    agencies.crm_until carries the paid period; writes need it, reads never stop (data is kept). */
 export const CRM_PERIOD_DAYS = 30;
 export const CRM_PRICE_MXN = MINI_MONTHLY_PRICE_MXN;
+/** WebListo Pro (products, stock; supabase/035) is paid up to agencies.pro_until. */
+export function proActive(agency, now = Date.now()) {
+  const until = agency && agency.pro_until ? Date.parse(agency.pro_until) : NaN;
+  return Number.isFinite(until) && until > now;
+}
+
 export function crmActive(agency, now = Date.now()) {
   const until = agency && agency.crm_until ? Date.parse(agency.crm_until) : NaN;
   return Number.isFinite(until) && until > now;

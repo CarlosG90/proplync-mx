@@ -19,7 +19,7 @@ export const LISTING_FIELDS = 'public_id, title_es, title_en, town, neighborhood
 
 /** What the page shows, from the rows. Internal columns never reach the browser. Pure, for tests.
  *  `services` are the published mini_services rows (supabase/019); business_type picks the template. */
-export function buildModel(agency, listings, now = Date.now(), { preview = false, services = [], assets = [], chat = null } = {}) {
+export function buildModel(agency, listings, now = Date.now(), { preview = false, services = [], assets = [], chat = null, store = null } = {}) {
   if (!agency) return { state: 'not_found' };
   const active = pageActive(agency, now);
   const type = typeFor(agency.business_type);
@@ -44,6 +44,8 @@ export function buildModel(agency, listings, now = Date.now(), { preview = false
       look: lookOf(agency.look)
     },
     ...(chat ? { chat } : {}),
+    // WebListo Pro's products (api/_products.js loadStore): only present when there is something to sell.
+    ...(store ? { store } : {}),
     listings: (listings || []).map((l) => ({ ...l })),
     services: (services || []).map((x) => ({ ...x })),
     // The owner's infographics and PDFs (mini_assets, supabase/020).

@@ -108,7 +108,7 @@ test('the pages quote the same prices and date as plans.js', () => {
   assert.equal(MINI_PAY.promoEnds, plans.MINI_PROMO_ENDS);
   for (const f of ['mini/index.html', 'mini/js/webchat.js']) assert.ok(read(f).includes(`Date.parse('${plans.MINI_PROMO_ENDS}')`), f);
   for (const f of ['mini/index.html', 'mini/js/webchat.js', 'mini/terminos.html']) for (const n of Object.values(sold)) assert.match(read(f), new RegExp(`(\\$|MXN )${n}\\b`), `${f} ${n}`);
-  const sql = read('supabase/031_mini_monthly.sql');
+  const sql = read('supabase/035_mini_products.sql'); // the latest mini_payments product list
   for (const k of Object.keys(plans.MINI_PLANS)) assert.ok(sql.includes(`'${k}'`), k);
 });
 

@@ -16,6 +16,8 @@
  *       (api/pay.js) activates on payment (api/_mercadopago.js).
  *   GET/POST/PUT/DELETE ?resource=services (&id=)  the services catalog
  *       (mini_services, supabase/019; rules in api/_services.js).
+ *   GET/POST/PUT/DELETE ?resource=products (&id=)  WebListo Pro's products and stock (supabase/035;
+ *       rules in api/_products.js).
  *   GET/POST/PUT/DELETE ?resource=assets (&id=)  the owner's material: infographics
  *       and PDFs (mini_assets, supabase/020; rules in api/_assets.js).
  *   GET/PUT ?resource=bot  the WhatsApp assistant's training, this month's usage and
@@ -52,6 +54,7 @@ import { miniState, MINI_PLANS, MINI_PRICE_MXN, CRM_PRICE_MXN, starterBlocked } 
 import { notifyOperator } from './_proplync/_lib/notify.js';
 import { buildModel, AGENCY_FIELDS, LISTING_FIELDS } from './_page-model.js';
 import { handleServices, PUBLIC_SERVICE_FIELDS } from './_services.js';
+import { handleProducts, loadStore } from './_products.js';
 import { handleAssets, ASSET_FIELDS, missingTable } from './_assets.js';
 import { cleanTraining, botDefaults, loadBotContext, botReply, pageHandoffText, BOT_FIELDS } from './_bot.js';
 import { handleCases } from './_cases.js';
@@ -194,7 +197,7 @@ export async function handlePreview(req, res, deps = {}) {
     const { data: assets, error: aErr } = await svc.from('mini_assets').select(ASSET_FIELDS)
       .eq('agency_id', agency.id).order('sort', { ascending: true }).limit(40);
     if (aErr && !missingTable(aErr)) throw aErr;
-    res.status(200).json(buildModel(agency, listings || [], Date.now(), { preview: true, services: services || [], assets: aErr ? [] : assets || [], chat: await loadPageChat(svc, agency.id) }));
+    res.status(200).json(buildModel(agency, listings || [], Date.now(), { preview: true, services: services || [], assets: aErr ? [] : assets || [], chat: await loadPageChat(svc, agency.id), store: await loadStore(svc, agency.id) }));
   } catch (err) {
     logDegraded('mini:preview', err);
     res.status(500).json({ error: 'preview_failed', detail: safeDetail(err) });
@@ -220,6 +223,7 @@ function ownRoute(name, handle) {
   };
 }
 export const handleServicesRoute = ownRoute('services', handleServices);
+export const handleProductsRoute = ownRoute('products', handleProducts);
 
 /** Start of the current calendar month (UTC): Meta's free tier resets monthly. */
 export const monthStart = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
@@ -397,6 +401,7 @@ export const handleAssetsRoute = ownRoute('assets', handleAssets);
 
 export default async function handler(req, res) {
   if (req.query && req.query.resource === 'services') return handleServicesRoute(req, res);
+  if (req.query && req.query.resource === 'products') return handleProductsRoute(req, res);
   if (req.query && req.query.resource === 'assets') return handleAssetsRoute(req, res);
   if (req.query && req.query.resource === 'bot') return handleBotRoute(req, res);
   if (req.query && req.query.resource === 'cases') return handleCasesRoute(req, res);
