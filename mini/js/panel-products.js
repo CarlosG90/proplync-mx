@@ -21,7 +21,7 @@ window.PanelProducts = (function () {
   function $(id) { return document.getElementById(id); }
   function t(es, en) { return H.t(es, en); }
   function h(s) { return escapeHtml(s); }
-  function money(n) { return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function money(n) { return 'MXN $' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
   function plain(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function label(p) { return p.name + (p.variant ? ' · ' + p.variant : ''); }
 
@@ -43,7 +43,7 @@ window.PanelProducts = (function () {
     if (!p.available) return '<span class="pn-pill">' + h(t('Oculto', 'Hidden')) + '</span>';
     if (p.stock === null) return '<span class="pn-pill">' + h(t('Disponible', 'Available')) + '</span>';
     if (p.stock <= 0) return '<span class="pn-pill pn-pill-bad">' + h(t('Agotado', 'Sold out')) + '</span>';
-    return '<span class="pn-pill' + (p.stock <= 5 ? ' pn-pill-warn' : '') + '">' + h(p.stock + ' ' + t('en existencia', 'in stock')) + '</span>';
+    return '<span class="pn-pill' + (p.stock <= 5 ? ' pn-pill-warn' : '') + '">' + h(p.stock === 1 ? t('Queda 1', '1 left') : t('Quedan ' + p.stock, p.stock + ' left')) + '</span>';
   }
 
   function renderList() {
@@ -53,11 +53,13 @@ window.PanelProducts = (function () {
       $('pn-prods').innerHTML = '<li class="pn-sub" style="padding:8px 2px">' + h(t('Todavía no tienes productos. Agrega uno o pega tu lista de precios.', 'No products yet. Add one or paste your price list.')) + '</li>';
       return;
     }
+    // Once some products have a photo, the others keep an empty frame so the names stay aligned.
+    var anyPhoto = P.products.some(function (p) { return !!cssUrl(p.image); });
     $('pn-prods').innerHTML = list.length ? list.map(function (p) {
       var cover = cssUrl(p.image);
       return '<li class="pn-item">' +
-        (cover ? '<div class="pn-thumb" style="background-image:url(\'' + cover + '\')"></div>' : '') +
-        '<div class="pn-item-main"><div class="pn-item-title">' + h(label(p)) + '</div>' +
+        (cover ? '<div class="pn-thumb" style="background-image:url(\'' + cover + '\')"></div>' : anyPhoto ? '<div class="pn-thumb"></div>' : '') +
+        '<div class="pn-item-main"><div class="pn-item-title">' + h(p.name) + '</div>' + (p.variant ? '<div class="pn-prod-var">' + h(p.variant) + '</div>' : '') +
         '<div class="pn-item-meta"><span>' + h(money(p.price)) + '</span>' + stockPill(p) + '</div></div>' +
         '<button class="pn-btn pn-line pn-edit" type="button" data-prod="' + h(p.id) + '"' + (P.active ? '' : ' disabled') + '>' + h(t('Editar', 'Edit')) + '</button></li>';
     }).join('') : '<li class="pn-sub" style="padding:8px 2px">' + h(t('Nada con ese nombre.', 'Nothing by that name.')) + '</li>';

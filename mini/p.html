@@ -635,6 +635,7 @@ __META__
       (agency.bio ? '<p class="mp-bio">' + escapeHtml(agency.bio) + '</p>' : '') +
       '<div class="mp-rows" id="mp-hero-actions">' + rows + '</div>' +
       servicesMenuHTML() +
+      (data.store ? '<a class="mp-cta-g mp-gold mp-book-btn" href="#productos">' + escapeHtml(t('Ver productos', 'See products')) + '</a>' : '') +
       (agency.agenda_on ? '<button class="mp-cta-g mp-gold mp-book-btn" type="button" data-book>' + icon('i-cal') + escapeHtml(t('Agendar cita', 'Book an appointment')) + '</button>' : '') +
       '</div></section>';
   }
@@ -747,7 +748,11 @@ __META__
   /* WebListo Pro's products (js/store.js). Loaded only when the page has a store, so other pages don't pay for it. */
   function storeHTML() {
     if (!data.store) return '';
-    if (window.MiniStore) return MiniStore.html(data.store, { t: t, wa: waLink, chat: chatBtn, icon: icon });
+    if (window.MiniStore) return MiniStore.html(data.store, { t: t, wa: waLink, chat: chatBtn, icon: icon, fit: fitHTML, business: isBusiness(), show: function (inner) {
+      document.getElementById('mp-sheet-in').innerHTML = inner;
+      document.getElementById('mp-close').onclick = closeSheet;
+      if (typeof sheet.showModal === 'function') { if (!sheet.open) sheet.showModal(); } else sheet.setAttribute('open', '');
+    } });
     if (!storeLoading) {
       storeLoading = document.createElement('script');
       storeLoading.src = '/js/store.js?v=2026-12-31';
@@ -1181,6 +1186,8 @@ __META__
     }
     var so = e.target.closest('[data-svc-open]');
     if (so) { openService(so.getAttribute('data-svc-open')); return; }
+    var po = e.target.closest('[data-prod-open]');
+    if (po && window.MiniStore) { MiniStore.open(po.getAttribute('data-prod-open')); return; }
     var asset = e.target.closest('[data-asset]');
     if (asset) { openAsset(asset.getAttribute('data-asset')); return; }
     var more = e.target.closest('[data-more]');

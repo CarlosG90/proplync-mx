@@ -98,6 +98,10 @@
   /* tabs: Mi página · Clientes · WhatsApp */
   .pn-off-tab{display:none !important}
   .pn-tabs button[hidden]{display:none}
+  #pn-prods .pn-item-title{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.3}
+  .pn-prod-var{font-size:.82rem;color:var(--on-sand);margin-top:2px}
+  .pn-form .pn-photos .pn-add{display:flex;align-items:center;justify-content:center}
+  .pn-pill{white-space:nowrap}
   .pn-pill-bad{background:#f6dcd6;color:#8d2f1c}.pn-pill-warn{background:#f6e7c4;color:#6e4f08}
   .pn-themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
   .pn-themes button{border:2px solid var(--line);background:var(--white);border-radius:14px;padding:10px 8px;cursor:pointer;font:600 .78rem var(--body);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -338,7 +342,7 @@
         <h2 data-es="Lo que vendes" data-en="What you sell">Lo que vendes</h2>
         <p class="pn-sub" data-es="Precio, foto y cuántos te quedan. Se ven en tu página; lo agotado se marca solo." data-en="Price, photo and how many are left. They show on your page; sold-out items are marked for you.">Precio, foto y cuántos te quedan. Se ven en tu página; lo agotado se marca solo.</p>
         <p class="pn-msg err" id="pn-prod-off" hidden></p>
-        <input class="pn-in" id="pn-prod-q" type="search" autocomplete="off" aria-label="Buscar producto" hidden>
+        <input class="pn-in" id="pn-prod-q" type="search" autocomplete="off" aria-label="Buscar producto" style="margin:12px 0 0" hidden>
         <ul class="pn-list" id="pn-prods"></ul>
         <div class="pn-row">
           <button class="pn-btn pn-gold" id="pn-prod-new" type="button"><svg><use href="#i-plus"/></svg><span data-es="Agregar producto" data-en="Add product">Agregar producto</span></button>
