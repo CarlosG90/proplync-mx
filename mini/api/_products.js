@@ -16,6 +16,7 @@
  * -----------------------------------------------------------------------------
  */
 import { proActive } from './_proplync/_lib/plans.js';
+import { loadShop, publicShop } from './_delivery.js';
 import { logDegraded } from './_proplync/_lib/health.js';
 import { productsFromText } from './_ai.js';
 
@@ -98,7 +99,11 @@ export async function loadStore(svc, agencyId, now = Date.now()) {
     const { data, error } = await svc.from('mini_products').select(PRODUCT_FIELDS).eq('agency_id', agencyId).eq('available', true)
       .order('sort', { ascending: true }).order('created_at', { ascending: true }).limit(MAX_PRODUCTS);
     if (error) { if (!notMigrated(error)) logDegraded('mini:store', error); return null; }
-    return data && data.length ? { products: data.map(publicProduct) } : null;
+    if (!data || !data.length) return null;
+    // How to order (supabase/036). Without it the page keeps "Pedir" by WhatsApp or chat.
+    let s = null;
+    try { s = await loadShop(svc, agencyId); } catch (err) { logDegraded('mini:shop', err); }
+    return { products: data.map(publicProduct), ...(s ? { shop: publicShop(s.shop, s.zones) } : {}) };
   } catch (err) {
     logDegraded('mini:store', err);
     return null;

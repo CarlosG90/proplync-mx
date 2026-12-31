@@ -53,6 +53,7 @@
       '.pc-acts{display:flex;gap:8px;padding:0 12px 12px;background:#fff}',
       '.pc-acts>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;font-size:15px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;border:1.5px solid #b9c3ce;background:#fff;color:#0a1628}',
       '.pc-acts>.pc-wa{border-color:#1f7a4d;color:#1f7a4d}',
+      '.pc-acts>.pc-cart{background:#c9a96e;border-color:#c9a96e}.pc-log .mp-mini{align-self:flex-start}',
       '.pc-form{display:grid;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;overflow-y:auto}',
       '.pc-form .pc-send{width:auto;font-weight:600;font-size:15px}.pc-back{border:0;background:none;min-height:36px;font-size:14px;text-decoration:underline;color:#4d596b;cursor:pointer}',
       '.pc-note{font-size:12.5px;color:#4d596b;margin:0}.pc-note a{color:inherit}.pc-err{font-size:14px;color:#a23a24;margin:0}',
@@ -88,13 +89,13 @@
           '<button class="pc-back" type="button" data-pc-back>' + h(t('Volver al chat', 'Back to chat')) + '</button></form>'
       : '<form class="pc-ask" id="pc-ask"><input id="pc-say" maxlength="600" autocomplete="off" enterkeyhint="send" placeholder="' + h(t('Escribe tu pregunta', 'Type your question')) + '" aria-label="' + h(t('Escribe tu pregunta', 'Type your question')) + '">' +
           '<button class="pc-send" type="submit" aria-label="' + h(t('Enviar', 'Send')) + '">' + SEND + '</button></form>' +
-          '<div class="pc-acts">' + (sent ? '' : '<button type="button" data-pc-form>' + h(t('Dejar mis datos', 'Leave my details')) + '</button>') +
+          '<div class="pc-acts">' + (window.MiniCart && MiniCart.count() ? '<button type="button" class="pc-cart" data-cart-open>' + h(t('Ver pedido', 'View order')) + ' · ' + MiniCart.count() + '</button>' : '') + (sent ? '' : '<button type="button" data-pc-form>' + h(t('Dejar mis datos', 'Leave my details')) + '</button>') +
           (cfg.whatsapp ? '<a class="pc-wa" href="' + cfg.whatsapp + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</div>';
     panel.setAttribute('aria-label', cfg.name);
     panel.innerHTML = '<div class="pc-head"><span class="pc-ava"' + (logo ? ' style="background-image:url(\'' + logo + '\')">' : '>' + initial) + '</span>' +
       '<div><b>' + h(cfg.name) + '</b><small>' + h(t('Asistente automático. Responde al momento', 'Automatic assistant. Answers right away')) + '</small></div>' +
       '<button class="pc-x" type="button" data-pc-close aria-label="' + h(t('Cerrar', 'Close')) + '">×</button></div>' +
-      (form ? '' : '<div class="pc-log" id="pc-log" aria-live="polite">' + log.map(function (m) { return '<div class="pc-m ' + m.role + '">' + h(m.body) + '</div>'; }).join('') +
+      (form ? '' : '<div class="pc-log" id="pc-log" aria-live="polite">' + log.map(function (m) { return '<div class="pc-m ' + m.role + '">' + h(m.body) + '</div>' + (m.products && window.MiniStore ? m.products.map(MiniStore.mini).join('') : ''); }).join('') +
         (busy ? '<div class="pc-m bot pc-dots" role="status" aria-label="' + h(t('Escribiendo', 'Typing')) + '"><i></i><i></i><i></i></div>' : '') +
         (chips ? '<div class="pc-qs">' + chips + '</div>' : '') + '</div>') +
       foot;
@@ -125,10 +126,15 @@
       say('bot', t('Ahora no pude contestar. Deja tus datos y te responden.', 'I could not answer right now. Leave your details and you will get a reply.'));
       openForm(text);
     };
-    post({ slug: cfg.slug, messages: history.slice(-12) }).then(function (x) {
+    // On a shop (WebListo Pro) the assistant also knows the cart and this browser's last order.
+    var cart = window.MiniCart && MiniCart.lines(), order = cart && MiniCart.lastOrder();
+    post({ slug: cfg.slug, messages: history.slice(-12), cart: cart || undefined, order: order || undefined }).then(function (x) {
       if (!x.ok || !x.d.reply) { fail(); return; }
       busy = false;
       say('bot', x.d.reply); history.push({ role: 'bot', body: x.d.reply });
+      if (x.d.products && x.d.products.length) log[log.length - 1].products = x.d.products;
+      // The page adds and says so itself: what the visitor reads is what is really in the cart.
+      if (cart && x.d.add && x.d.add.length) say('bot', MiniCart.add(x.d.add).length ? t('Agregado a tu pedido. Toca «Ver pedido» para revisarlo y confirmar.', 'Added to your order. Tap “View order” to check it and confirm.') : t('Ya no hay más de ese producto.', 'There is no more of that product.'));
       if (x.d.handoff && !sent) openForm(text); else render();
     }).catch(fail);
   }
@@ -213,6 +219,12 @@
   }
 
   window.PageChat = {
+    /* js/cart.js: how many are in the order now, for the button in the open chat. */
+    cart: function (n) {
+      var b = panel && panel.querySelector('[data-cart-open]');
+      if (b && n) b.textContent = t('Ver pedido', 'View order') + ' · ' + n;
+      else if (root && root.classList.contains('pc-open') && !busy && !form && !!b !== n > 0) render();
+    },
     /* { slug, name, logo, whatsapp (escaped wa.me link or ''), questions: [{q,a}], preview }. Safe to call on every render. */
     setup: function (c) {
       cfg = c;

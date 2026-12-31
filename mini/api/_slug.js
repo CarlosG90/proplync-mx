@@ -11,7 +11,7 @@
  * "panel" would shadow (or be shadowed by) a real route. Those names are refused.
  * -----------------------------------------------------------------------------
  */
-export const RESERVED_SLUGS = new Set(['api', 'panel', 'agenda', 'analiticas', 'privacidad', 'terminos', 'pago', 'pagina', 'mini', 'css', 'js', 'img', 'favicon',
+export const RESERVED_SLUGS = new Set(['api', 'panel', 'agenda', 'analiticas', 'pedido', 'entrega', 'privacidad', 'terminos', 'pago', 'pagina', 'mini', 'css', 'js', 'img', 'favicon',
   'index', 'login', 'signup', 'admin', 'www', 'agencia', 'propiedad', 'propiedades', 'invitacion', 'search', 'static', 'assets', 'legal',
   'robots', 'sitemap', 'proplync', 'weblisto', 'soporte', 'ayuda', 'help', 'app', 'null', 'undefined']);
 

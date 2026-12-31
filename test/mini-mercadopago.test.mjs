@@ -160,10 +160,11 @@ function hookReq({ id = OID, signed = true, type = 'order' } = {}) {
 }
 const env = { MERCADOPAGO_ACCESS_TOKEN: 'tok', MERCADOPAGO_WEBHOOK_SECRET: SECRET };
 
+const noShop = async () => ({ found: false });   // not an order of a WebListo Pro shop (test/mini-orders.test.mjs)
 test('webhook: unsigned → 401 and Mercado Pago is never called', async () => {
   let fetched = 0;
   const res = fakeRes();
-  await payHook(hookReq({ signed: false }), res, { env, enforceRateLimit: noLimit, fetchOrder: async () => { fetched++; } });
+  await payHook(hookReq({ signed: false }), res, { env, enforceRateLimit: noLimit, shopPaid: noShop, getServiceClient: () => ({}), fetchOrder: async () => { fetched++; } });
   assert.equal(res.statusCode, 401);
   assert.equal(fetched, 0);
 });
@@ -172,7 +173,7 @@ test('webhook: signed + approved → activates, tells the operator; not configur
   const svc = fakeSvc(seed());
   const notes = [];
   const res = fakeRes();
-  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, fetchOrder: async () => paidOrder(), getServiceClient: () => svc, notifyOperator: async (m) => notes.push(m) });
+  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, shopPaid: noShop, fetchOrder: async () => paidOrder(), getServiceClient: () => svc, notifyOperator: async (m) => notes.push(m) });
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.applied, true);
   assert.ok(svc.db.agencies[0].plan_expires_at);
@@ -186,7 +187,7 @@ test('webhook: signed + approved → activates, tells the operator; not configur
 test('webhook: an unpaid order is acknowledged (200) without touching the database', async () => {
   const svc = fakeSvc(seed());
   const res = fakeRes();
-  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, fetchOrder: async () => paidOrder({ status: 'action_required' }), getServiceClient: () => svc, notifyOperator: async () => {} });
+  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, shopPaid: noShop, fetchOrder: async () => paidOrder({ status: 'action_required' }), getServiceClient: () => svc, notifyOperator: async () => {} });
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.ignored, 'status_action_required');
   assert.equal(svc.calls.length, 0);
@@ -195,7 +196,7 @@ test('webhook: an unpaid order is acknowledged (200) without touching the databa
 test('webhook: a legacy "payment" notification is acknowledged (200) and never read back', async () => {
   let fetched = 0;
   const res = fakeRes();
-  await payHook(hookReq({ id: '987', type: 'payment' }), res, { env, enforceRateLimit: noLimit, fetchOrder: async () => { fetched++; } });
+  await payHook(hookReq({ id: '987', type: 'payment' }), res, { env, enforceRateLimit: noLimit, shopPaid: noShop, getServiceClient: () => ({}), fetchOrder: async () => { fetched++; } });
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.ignored, 'not_an_order');
   assert.equal(fetched, 0);
@@ -203,16 +204,16 @@ test('webhook: a legacy "payment" notification is acknowledged (200) and never r
 
 test('webhook: an order Mercado Pago does not know (their "Simular notificación") → 200, not retried; other read errors → 500', async () => {
   const res = fakeRes();
-  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, fetchOrder: async () => { throw new Error('mercadopago_order_read_404'); } });
+  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, shopPaid: noShop, getServiceClient: () => ({}), fetchOrder: async () => { throw new Error('mercadopago_order_read_404'); } });
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.ignored, 'order_not_found');
 
   const r400 = fakeRes();
-  await payHook(hookReq(), r400, { env, enforceRateLimit: noLimit, fetchOrder: async () => { throw new Error('mercadopago_order_read_400'); } });
+  await payHook(hookReq(), r400, { env, enforceRateLimit: noLimit, shopPaid: noShop, getServiceClient: () => ({}), fetchOrder: async () => { throw new Error('mercadopago_order_read_400'); } });
   assert.equal(r400.statusCode, 200);
 
   const r2 = fakeRes();
-  await payHook(hookReq(), r2, { env, enforceRateLimit: noLimit, fetchOrder: async () => { throw new Error('mercadopago_order_read_502'); } });
+  await payHook(hookReq(), r2, { env, enforceRateLimit: noLimit, shopPaid: noShop, getServiceClient: () => ({}), fetchOrder: async () => { throw new Error('mercadopago_order_read_502'); } });
   assert.equal(r2.statusCode, 500);
 });
 
@@ -236,4 +237,10 @@ test('checkout: signed-in WebListo owner gets a Mercado Pago link; no token → 
   const r3 = fakeRes();
   await handleCheckout({ method: 'POST', body: { product: 'vip' }, headers: {} }, r3, { env: { MERCADOPAGO_ACCESS_TOKEN: 'tok' }, enforceRateLimit: noLimit, requireAgencyUser: auth });
   assert.equal(r3.statusCode, 400);
+});
+
+test('webhook: an order of a WebListo Pro shop is settled there and never read with our own account', async () => {
+  const res = fakeRes(); let fetched = 0;
+  await payHook(hookReq(), res, { env, enforceRateLimit: noLimit, getServiceClient: () => ({}), shopPaid: async () => ({ found: true, result: 'paid' }), fetchOrder: async () => { fetched++; } });
+  assert.deepEqual([res.statusCode, res.body.shop, fetched], [200, 'paid', 0]);
 });

@@ -1,0 +1,10 @@
+{
+  "name": "Mi panel · WebListo",
+  "short_name": "WebListo",
+  "start_url": "/panel?tab=pedidos",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f5f0",
+  "theme_color": "#0a1628",
+  "icons": [{ "src": "/img/brand/weblisto-perfil-512.png", "sizes": "512x512", "type": "image/png" }]
+}

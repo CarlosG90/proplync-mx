@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<title data-es="Tu pedido · WebListo" data-en="Your order · WebListo">Tu pedido · WebListo</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/order.css?v=2027-01-01">
+<!--
+  WHY THIS PAGE EXISTS
+  Where a buyer follows an order without an account: how it is going, what it costs, how to pay by transfer, and cancelling before the shop accepts it.
+  The link's secret is after the "#" (api/_orders.js), so it never reaches a server log.
+  No pixel and no tracking: this page shows someone's address. Drawn by js/order-view.js.
+-->
+</head>
+<body data-view="pedido">
+<div id="od"></div>
+<noscript><p style="padding:24px">Activa JavaScript para ver esta página.</p></noscript>
+<script src="/js/escape.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/order-view.js?v=2027-01-01"></script>
+</body>
+</html>

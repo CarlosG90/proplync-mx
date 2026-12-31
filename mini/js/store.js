@@ -3,8 +3,8 @@
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * What the shop sells, with price and whether there is any left, and a search
- * box once the list is long. "Pedir" writes the owner about that product (the
- * cart and orders come in stage 2).
+ * box once the list is long. A shop that takes orders gets "Agregar" and the cart
+ * (js/cart.js); in the others "Pedir" writes the owner about that product.
  *
  * WHY A SEPARATE FILE
  * p.html is already large, and pages without a store never download this.
@@ -19,7 +19,7 @@ window.MiniStore = (function () {
   var SEARCH_FROM = 8;
 
   function plain(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-  function price(n) { return 'MXN $' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function price(n) { return 'MXN $' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function full(p) { return p.name + (p.variant ? ' · ' + p.variant : ''); }
 
   /* Same pieces as the service cards (.mp-title, .mp-price, .mp-interest, .mp-fit), so a page that sells both
@@ -32,6 +32,7 @@ window.MiniStore = (function () {
   function action(p, cls) {
     var t = ui.t, ask = t('Hola, quiero pedir: ', 'Hi, I would like to order: ') + full(p) + ' (' + price(p.price) + ')';
     if (p.out) return '<span class="mp-prod-out">' + escapeHtml(t('Agotado', 'Sold out')) + '</span>';
+    if (ui.cart) return ui.cart.control(p, cls);
     var wa = ui.wa(ask);
     return wa ? '<a class="' + cls + '" href="' + wa + '" target="_blank" rel="noopener">' + ui.icon('i-wa') + escapeHtml(t('Pedir', 'Order')) + '</a>'
       : ui.chat(cls, ui.icon('i-chat') + escapeHtml(t('Pedir', 'Order')), ask);
@@ -50,7 +51,17 @@ window.MiniStore = (function () {
       action(p, 'mp-interest') + '</div></article>';
   }
 
-  /** helpers: the page's own { t, wa, chat, icon, fit, business, show, close }. */
+  /** A product inside the chat (js/page-chat.js): photo, price and the same button. */
+  function mini(p) {
+    if (!ui) return '';
+    var h = escapeHtml, img = cssUrl(p.image);
+    return '<div class="mp-mini">' + (img ? '<button type="button" class="mp-mini-ph" data-mini-open="' + h(p.id) + '" style="background-image:url(\'' + img + '\')" aria-label="' + h(ui.t('Ver detalles: ', 'View details: ') + full(p)) + '"></button>' : '') +
+      '<div class="mp-mini-t"><b>' + h(p.name) + '</b>' + (p.variant ? '<small>' + h(p.variant) + '</small>' : '') + '<span>' + h(price(p.price)) + (p.left ? ' · ' + h(leftText(p)) : '') + '</span></div>' +
+      '<div class="mp-mini-a">' + action(p, 'mp-interest') + '</div></div>';
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-mini-open]'); if (b) open(b.getAttribute('data-mini-open')); });
+
+  /** helpers: the page's own { t, wa, chat, icon, fit, business, show, cart }. cart is js/cart.js or null. */
   function html(store, helpers) {
     ui = helpers;
     items = (store && store.products) || [];
@@ -61,6 +72,7 @@ window.MiniStore = (function () {
     return '<section class="mp-store" id="productos" aria-labelledby="mp-store-h"><div class="mp-wrap">' +
       '<div class="mp-list-head"><div class="mp-kicker">' + h(items.length + ' ' + (items.length === 1 ? t('producto', 'product') : t('productos', 'products'))) + '</div>' +
       '<h2 id="mp-store-h">' + h(ui.business ? t('Nuestros', 'Our') : t('Mis', 'My')) + ' <em>' + h(t('productos', 'products')) + '</em></h2></div>' +
+      (ui.cart && ui.cart.lastOrder() ? '<a class="mc-last" href="/pedido#' + h(ui.cart.lastOrder()) + '">' + h(t('Ver mi último pedido', 'View my last order')) + ' →</a>' : '') +
       (items.length >= SEARCH_FROM ? '<input class="mp-store-q" type="search" autocomplete="off" value="' + h(query) + '" placeholder="' + h(t('¿Qué buscas?', 'What are you looking for?')) + '" aria-label="' + h(t('Buscar producto', 'Search products')) + '">' : '') +
       '<div class="mp-prods">' + items.map(function (p) { return card(p, withPhotos); }).join('') + '</div>' +
       '<p class="mp-store-none" hidden>' + h(t('No encontramos eso. Pregúntanos, quizá lo tenemos.', 'We could not find that. Ask us, we may have it.')) + '</p>' +
@@ -129,9 +141,12 @@ window.MiniStore = (function () {
     '.mp-prod-left{font-size:.78rem;font-weight:600;color:#8a5a00;margin-top:3px}',
     '.mp-prod-foot .mp-interest,.mp-prod-foot .mp-prod-out{width:100%;box-sizing:border-box;margin-top:10px;min-height:44px;justify-content:center}',
     '.mp-prod-out{display:flex;flex:1;align-items:center;justify-content:center;min-height:50px;border-radius:999px;border:1px solid var(--line);background:var(--sand);color:var(--on-sand);font:600 .8rem var(--body)}',
+    '.mp-mini{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 11px;align-items:center;padding:10px;background:#fff;color:#14202f;border-radius:14px;width:min(300px,100%);box-sizing:border-box}',
+    '.mp-mini-ph{width:60px;height:60px;border:0;padding:0;border-radius:10px;background:#f2eee6 center/contain no-repeat;cursor:pointer}.mp-mini-t{grid-column:2;min-width:0;line-height:1.3}.mp-mini-t:first-child{grid-column:1/3}.mp-mini-t b,.mp-mini-t small{display:block;overflow-wrap:anywhere}.mp-mini-t b{font-size:15px}.mp-mini-t small{font-size:13px;color:#4d596b}.mp-mini-t span{font-size:14px;font-weight:700}',
+    '.mp-mini-a{grid-column:1/3;display:flex}.mp-mini-a>*,.mp-mini-a .mp-interest{flex:1;justify-content:center;min-height:44px;box-sizing:border-box}',
     '.mp-store-none{color:var(--on-sand);text-align:center;margin:18px 0}'
   ].join('');
   document.head.appendChild(st);
 
-  return { html: html, watch: watch, open: open };
+  return { html: html, watch: watch, open: open, mini: mini };
 })();
