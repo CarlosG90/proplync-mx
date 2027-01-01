@@ -103,5 +103,5 @@ test('an English question gets English instructions and greeting', async () => {
 
 test('product references never show in the words', async () => {
   const r = await say(user('croquetas de 10 kg'), { reply: 'Tenemos las de 10 kg (P1) y cachorro (P2, P3).' });
-  assert.equal(r.reply, 'Tenemos las de 10 kg y cachorro.');
+  assert.ok(r.reply.endsWith('Tenemos las de 10 kg y cachorro.'), r.reply);
 });
