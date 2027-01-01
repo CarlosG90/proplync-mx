@@ -149,6 +149,9 @@ export function honestCart(reply, { add, short }, asked, tu) {
   return { reply, add };
 }
 
+/** "(P3)" is for the server; the model sometimes leaves it in the words (live retest, 2027-01-01). Pure. */
+export const withoutRefs = (reply) => reply.replace(/\s*[([]\s*P\d{1,2}(?:\s*(?:,|y|and)\s*P\d{1,2})*\s*[)\]]/g, '');
+
 export const SELLER_RULES = [
   'VENTAS (tienda en línea):',
   'a. Ofrece solo productos de PRODUCTOS, con su precio exacto. Uno AGOTADO no se ofrece como disponible: dilo y sugiere el más parecido.',
@@ -175,6 +178,6 @@ export async function sellerReply(ctx, { store, cart, order, history }, deps = {
       handoff: true, products: some.matched ? some.products.slice(0, 4) : [], add: [] };
   }
   const cards = resolveRefs(out, sell);
-  const { reply, add } = honestCart(out.reply, cards, history[history.length - 1].body, ctx.bot && ctx.bot.tone === 'tu');
+  const { reply, add } = honestCart(withoutRefs(out.reply), cards, history[history.length - 1].body, ctx.bot && ctx.bot.tone === 'tu');
   return { reply, handoff: !!out.handoff, products: cards.products, add };
 }
