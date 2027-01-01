@@ -91,11 +91,12 @@ export function publicProduct(p) {
 }
 
 /** The page's store, or null (not Pro, nothing to show, or not migrated). Never throws: a page must render. */
-export async function loadStore(svc, agencyId, now = Date.now()) {
+export async function loadStore(svc, agencyId, now = Date.now(), { preview = false } = {}) {
   try {
     const ag = await svc.from('agencies').select('pro_until').eq('id', agencyId).maybeSingle();
     if (ag.error) { if (!notMigrated(ag.error)) logDegraded('mini:store', ag.error); return null; }
-    if (!proActive(ag.data, now)) return null;
+    // The owner's preview also shows a shop never paid for, so they see it before buying. The public page never does.
+    if (!proActive(ag.data, now) && !(preview && !ag.data?.pro_until)) return null;
     const { data, error } = await svc.from('mini_products').select(PRODUCT_FIELDS).eq('agency_id', agencyId).eq('available', true)
       .order('sort', { ascending: true }).order('created_at', { ascending: true }).limit(MAX_PRODUCTS);
     if (error) { if (!notMigrated(error)) logDegraded('mini:store', error); return null; }
@@ -126,8 +127,8 @@ export async function handleProducts(req, res, { auth, svc }, deps = {}) {
   const active = proActive(ag.data, deps.now);
 
   if (req.method === 'GET') {
-    // Only customers who have had Pro see the tab at all.
-    if (ag.error || !until) { res.status(200).json({ offered: false, active: false, products: [] }); return; }
+    // Everyone gets the tab: the shop can be filled and previewed before paying (Tienda, plans.js pro_month).
+    if (ag.error) { res.status(200).json({ offered: false, active: false, products: [] }); return; }
     const { data, error } = await mine().select(PRODUCT_FIELDS).eq('agency_id', auth.agencyId)
       .order('sort', { ascending: true }).order('created_at', { ascending: true }).limit(MAX_PRODUCTS);
     if (error) { if (!notMigrated(error)) throw error; res.status(200).json({ offered: false, active: false, products: [] }); return; }
@@ -136,7 +137,8 @@ export async function handleProducts(req, res, { auth, svc }, deps = {}) {
   }
 
   if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) { res.status(405).json({ error: 'method_not_allowed' }); return; }
-  if (!active) { res.status(402).json({ error: 'upgrade_required' }); return; }
+  // Never paid: editing is free (nothing is public until loadStore sees a paid period). Ended: renew to edit.
+  if (!active && until) { res.status(402).json({ error: 'upgrade_required' }); return; }
 
   if (req.method === 'DELETE') {
     if (!id) { res.status(400).json({ error: 'missing_id' }); return; }

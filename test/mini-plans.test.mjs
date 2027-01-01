@@ -182,3 +182,35 @@ test('a monthly page skips the 10-day notice but still gets the 3-day one', asyn
   assert.equal(await run(2, 'page_month'), 1);
   assert.equal(await run(9, 'negocio'), 1);
 });
+
+test('Tienda: paying turns on page, client list and shop, once; a wrong amount turns on nothing', async () => {
+  const svc = fakeSvc({ agencies: [agency({ plan_expires_at: inDays(200) })], listings: [] });
+  const o = order('pro_month', '349.00'), checked = mp.checkOrder(o);
+  assert.equal(checked.ok, true);
+  assert.equal((await mp.applyOrder(svc, o, checked, NOW)).applied, true);
+  assert.equal((await mp.applyOrder(svc, o, checked, NOW)).duplicate, true);
+  const a = svc.db.agencies[0];
+  assert.deepEqual([a.plan_expires_at, a.crm_until, a.pro_until], [inDays(230), inDays(30), inDays(30)]);
+  assert.equal(mp.checkOrder(order('pro_month', '199.00')).reason, 'wrong_amount');
+  assert.equal((await checkout('pro_month', agency())).statusCode, 200);
+  // Another plan never touches the shop.
+  const n = order('negocio', '499.00', 'ORD2');
+  await mp.applyOrder(svc, n, mp.checkOrder(n), NOW);
+  assert.equal(svc.db.agencies[0].pro_until, inDays(30));
+});
+
+test('a shop ending with its page gets one notice; ending alone it gets its own', async () => {
+  const run = async (over) => {
+    const svc = fakeSvc({ agencies: [agency(over)], mini_payments: [{ agency_id: AG, product: 'pro_month' }] }), mail = [];
+    await sendReminders(svc, { now: NOW, send: async (m) => { mail.push(m); return { sent: true }; } });
+    return mail;
+  };
+  const both = await run({ plan_expires_at: inDays(2), pro_until: inDays(2) });
+  assert.equal(both.length, 1);
+  assert.match(both[0].text, /Tu tienda termina con tu página[\s\S]*\$349[\s\S]*pay=tienda/);
+  const alone = await run({ plan_expires_at: inDays(200), pro_until: inDays(2) });
+  assert.equal(alone.length, 1);
+  assert.match(alone[0].subject, /Tu tienda está activa/);
+  assert.equal((await run({ plan_expires_at: inDays(200), pro_until: inDays(-1) }))[0].subject, 'Tu tienda está en pausa');
+  assert.match(read('supabase/038_mini_shop_reminders.sql'), /'pro_d3', 'pro_d0'/);
+});

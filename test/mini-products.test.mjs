@@ -93,7 +93,9 @@ test('writes need Pro; a lapsed owner can still see their products', async () =>
   assert.equal((await call(lapsed, 'POST', { body: { name: 'x', price: 1 } })).statusCode, 402);
   assert.equal((await call(lapsed, 'DELETE', { id: '00000000-0000-4000-8000-000000000001' })).statusCode, 402);
   const never = await call(fakeSvc({ agencies: [{ id: AG }] }), 'GET');
-  assert.deepEqual([never.body.offered, never.body.products], [false, []]);
+  // Never paid: the tab is there and the shop can be filled before buying.
+  assert.deepEqual([never.body.offered, never.body.active, never.body.products], [true, false, []]);
+  assert.equal((await call(fakeSvc({ agencies: [{ id: AG }], mini_products: [] }), 'POST', { body: { name: 'x', price: 1 } })).statusCode, 201);
 });
 
 test('bulk add skips repeats, keeps variants apart and respects the limit', async () => {
@@ -141,11 +143,19 @@ test('the page: store in the model only when there is one, and its preview names
   assert.equal('store' in buildModel({ ...agency, plan_expires_at: '2020-01-01T00:00:00Z' }, [], Date.now(), { store: model.store }), false);
 });
 
-test('Pro is not sold yet, and only the server may write products', () => {
-  assert.equal(MINI_PLANS.pro_month.sold, false);
+test('Tienda is on sale, and only the server may write products', () => {
+  assert.equal(MINI_PLANS.pro_month.sold, true);
   assert.equal(proActive({ pro_until: LATER }, NOW), true);
   assert.equal(proActive({}, NOW), false);
   const sql = read('supabase/035_mini_products.sql');
   assert.match(sql, /enable row level security/);
   assert.ok(!/for (insert|update|delete)/.test(sql));
+});
+
+test('a shop never paid can be filled and previewed, but the public sees nothing', async () => {
+  const db = { agencies: [{ id: AG, pro_until: null }], mini_products: [{ id: '1', agency_id: AG, name: 'Pan', price: 8, available: true }] };
+  assert.equal(await loadStore(fakeSvc(db), AG, NOW), null);
+  assert.equal((await loadStore(fakeSvc(db), AG, NOW, { preview: true })).products.length, 1);
+  db.agencies[0].pro_until = EARLIER;
+  assert.equal(await loadStore(fakeSvc(db), AG, NOW, { preview: true }), null);
 });

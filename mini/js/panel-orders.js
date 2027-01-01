@@ -153,7 +153,7 @@ window.PanelOrders = (function () {
     box.hidden = !O.offered || !D || !D.shop;
     if (box.hidden) return;
     var s = D.shop;
-    $('ps-state').textContent = s.orders_on ? t('Recibiendo pedidos', 'Taking orders') : t('Apagado', 'Off');
+    $('ps-state').textContent = s.orders_on ? (O.active ? t('Recibiendo pedidos', 'Taking orders') : t('Listo para activar', 'Ready to turn on')) : t('Apagado', 'Off');
     $('ps-form').innerHTML =
       '<h3 class="ag-h">' + h(t('Cómo entregas', 'How you deliver')) + '</h3>' + check('ps-delivery', s.delivery, t('Entrega a domicilio', 'Home delivery')) +
       '<div id="ps-zones-w"><div class="ps-zones">' + D.zones.map(function (z) { return '<span class="ps-zone">' + h(z.name) + ' <b>' + h(Number(z.fee) ? money(z.fee).slice(4) : t('gratis', 'free')) + '</b><button type="button" data-ps-zone="' + h(z.id) + '" aria-label="' + h(t('Quitar ', 'Remove ') + z.name) + '">×</button></span>'; }).join('') + '</div>' +
@@ -196,6 +196,7 @@ window.PanelOrders = (function () {
     D = r.data;
     if (typed) { var saved = D.shop; D.shop = Object.assign({}, saved, typed, { orders_on: saved.orders_on }); renderShop(); D.shop = saved; } else renderShop();
     renderOrders();
+    if (H.changed) H.changed();
     shopMsg(done(r.data), 'ok');
   }
   async function connect(b) {
@@ -235,7 +236,7 @@ window.PanelOrders = (function () {
       if (b.id === 'ps-add-zones') send('POST', '', { paste: $('ps-paste').value }, b, function (d) { return t('Guardamos ' + d.saved + ' colonia(s).', 'Saved ' + d.saved + ' area(s).') + (d.bad.length ? ' ' + t('Sin costo claro: ', 'No clear fee: ') + d.bad.join(', ') : ''); });
       else if (b.id === 'ps-add-courier') send('POST', '', { courier: { name: $('ps-cname').value, phone: $('ps-cphone').value } }, b, function () { return t('Repartidor agregado.', 'Courier added.'); });
       else if (b.id === 'ps-mp-on') connect(b); else if (b.id === 'ps-mp-off') disconnect(b);
-      else if (b.id === 'ps-save') send('PUT', '', Object.assign(readShop(), { orders_on: true }), b, function () { return t('Guardado. Tu página ya recibe pedidos.', 'Saved. Your page now takes orders.'); });
+      else if (b.id === 'ps-save') send('PUT', '', Object.assign(readShop(), { orders_on: true }), b, function () { return O.active ? t('Guardado. Tu página ya recibe pedidos.', 'Saved. Your page now takes orders.') : t('Guardado. Recibirás pedidos cuando actives tu tienda.', 'Saved. You will get orders once you turn on your shop.'); });
       else if (b.id === 'ps-off') send('PUT', '', { orders_on: false }, b, function () { return t('Listo: tu página ya no recibe pedidos. Los que tienes siguen aquí.', 'Done: your page no longer takes orders. The ones you have stay here.'); });
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && O.offered && O.active) refresh(); });
@@ -243,7 +244,8 @@ window.PanelOrders = (function () {
   return {
     init: init,
     set: function (orders, delivery) { O = orders && orders.offered ? orders : { offered: false, orders: [] }; D = delivery && delivery.offered ? delivery : null; poll(); if (O.push_key) checkDevice(); },
-    render: function () { if (H) { renderShop(); renderOrders(); } },
+    render: function () { if (H) { renderShop(); renderOrders(); if (H.changed) H.changed(); } },
+    state: function () { return { shop: D && D.shop, zones: D ? D.zones.length : 0, push: !!O.push_key && 'serviceWorker' in navigator && 'PushManager' in window, device: device }; },
     finishConnect: finishConnect
   };
 })();

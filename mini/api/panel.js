@@ -206,7 +206,7 @@ export async function handlePreview(req, res, deps = {}) {
     const { data: assets, error: aErr } = await svc.from('mini_assets').select(ASSET_FIELDS)
       .eq('agency_id', agency.id).order('sort', { ascending: true }).limit(40);
     if (aErr && !missingTable(aErr)) throw aErr;
-    res.status(200).json(buildModel(agency, listings || [], Date.now(), { preview: true, services: services || [], assets: aErr ? [] : assets || [], chat: await loadPageChat(svc, agency.id), store: await loadStore(svc, agency.id) }));
+    res.status(200).json(buildModel(agency, listings || [], Date.now(), { preview: true, services: services || [], assets: aErr ? [] : assets || [], chat: await loadPageChat(svc, agency.id), store: await loadStore(svc, agency.id, Date.now(), { preview: true }) }));
   } catch (err) {
     logDegraded('mini:preview', err);
     res.status(500).json({ error: 'preview_failed', detail: safeDetail(err) });
