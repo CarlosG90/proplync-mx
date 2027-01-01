@@ -100,3 +100,8 @@ test('an English question gets English instructions and greeting', async () => {
   assert.ok(!/en inglés/.test(sellerContext({ store, history: user('¿Hacen envíos? ok') }).text));
   assert.equal(enforceRules({ reply: 'Hello! Yes, we deliver.' }, { agency: { name: 'X' }, history: user('Do you deliver?') }).reply, "Hi, I'm the automated assistant of X. Yes, we deliver.");
 });
+
+test('product references never show in the words', async () => {
+  const r = await say(user('croquetas de 10 kg'), { reply: 'Tenemos las de 10 kg (P1) y cachorro (P2, P3).' });
+  assert.equal(r.reply, 'Tenemos las de 10 kg y cachorro.');
+});
