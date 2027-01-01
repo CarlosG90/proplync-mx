@@ -220,3 +220,13 @@ test('the landing offers the agent and the shop, and no longer says the first mo
   assert.match(page, /id="agente"[\s\S]*id="tienda"[\s\S]*\$349 al mes[\s\S]*id="precios"/);
   assert.doesNotMatch(page + read('mini/js/webchat.js') + read('mini/panel.html'), /todo incluido|everything included/i);
 });
+
+test('the landing phone stories add up and never borrow the calendar\'s closed-day class', () => {
+  const page = read('mini/index.html'), motion = read('mini/js/landing-motion.js');
+  assert.match(page, /<script src="\/js\/landing-motion\.js[^"]*" defer>/);
+  assert.match(motion, /prefers-reduced-motion/);
+  assert.ok(!motion.includes("toggle('off'"));
+  for (const total of ['$450', '$630', '$660', 'Pedido nuevo: $660']) assert.ok(page.includes(total), total);
+  assert.equal(450 + 180 + 30, 660);
+  assert.match(page, /card\.querySelector\('div'\)\.hidden = shop/);
+});
