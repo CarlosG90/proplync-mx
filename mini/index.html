@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <script>/* Opening promotion, until MINI_PROMO_ENDS (api/_lib/plans.js); the server checks the date again at checkout. */
 if (Date.now() < Date.parse('2027-02-08T06:00:00Z')) document.documentElement.classList.add('promo');</script>
-<title data-es="Tu página web con citas en línea · WebListo" data-en="Your website with online booking · WebListo">Tu página web con citas en línea · WebListo</title>
-<meta name="description" content="Crea la página web de tu negocio en minutos: tus servicios, tus precios, citas en línea y tu WhatsApp en un solo link. Desde MXN 99 al mes.">
-<meta property="og:title" content="Tu página web para vender más, con citas en línea">
-<meta property="og:description" content="Tus clientes ven tus servicios y precios, apartan su cita y te escriben por WhatsApp. Lista en minutos, desde MXN 99 al mes.">
+<title data-es="Vende más con un agente 24/7 · WebListo" data-en="Sell more with a 24/7 agent · WebListo">Vende más con un agente 24/7 · WebListo</title>
+<meta name="description" content="Vende más con WebListo: tu página con precios, agenda y un agente de ventas que atiende a tus clientes 24/7. Desde MXN 99 al mes.">
+<meta property="og:title" content="Vende más: un agente que atiende a tus clientes 24/7">
+<meta property="og:description" content="Tu página, tu agenda y tu agente de ventas en un solo link. Lista en minutos, desde MXN 99 al mes.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WebListo">
 <meta property="og:locale" content="es_MX">
@@ -19,8 +19,8 @@ if (Date.now() < Date.parse('2027-02-08T06:00:00Z')) document.documentElement.cl
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="WebListo: tu negocio en un solo link. Una página con tus servicios, precios y botón de WhatsApp.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Tu negocio en un solo link, con tu marca">
-<meta name="twitter:description" content="Elige a qué te dedicas y en minutos tienes tu página con tus servicios y un botón directo a tu WhatsApp. Desde MXN 99 al mes.">
+<meta name="twitter:title" content="Vende más: un agente que atiende a tus clientes 24/7">
+<meta name="twitter:description" content="Tu página, tu agenda y tu agente de ventas en un solo link. Lista en minutos, desde MXN 99 al mes.">
 <meta name="twitter:image" content="https://weblisto.app/img/og-weblisto.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -355,11 +355,21 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-textlink:hover{text-decoration-color:var(--ink)}
 
   /* a real sequence, so it is numbered */
+  /* The agent and shop sections reuse the bookings layout on a light ground. */
+  .mn-light{scroll-margin-top:64px;overflow:hidden}
+  .mn-light .mn-book-lede{color:var(--on-sand-dim)}
+  .mn-light .mn-book-steps h3{color:var(--ink)}
+  .mn-light .mn-book-steps p,.mn-light .mn-book-note{color:var(--on-sand-dim)}
+  .ag-body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:18px 16px}
+  .ag-msg{max-width:82%;padding:12px 15px;border-radius:18px;font-size:1.02rem;line-height:1.4;color:var(--ink);background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+  .ag-msg.me{align-self:flex-end;background:var(--ink);border-color:var(--ink);color:#fff;border-radius:18px 18px 6px 18px}
+  .ag-cart{flex:none;display:flex;justify-content:space-between;gap:10px;margin:12px 16px;padding:16px 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600}
   .mn-does{list-style:none;margin:var(--sp-8) 0 0;padding:0;display:grid}
   .mn-does li{padding:var(--sp-5) 0;border-top:1px solid var(--line)}
   .mn-does h3{font-size:1.3rem;line-height:1.2;color:var(--ink)}
   .mn-does p{color:var(--on-sand-dim);margin-top:6px;line-height:1.55;max-width:34em}
-  @media (min-width:900px){.mn-does{grid-template-columns:repeat(3,1fr);gap:var(--sp-10)}}
+  @media (min-width:900px){.mn-does{grid-template-columns:repeat(2,1fr);column-gap:var(--sp-10)}}
+  @media (min-width:1080px){.mn-does{grid-template-columns:repeat(4,1fr);gap:var(--sp-8)}}
   @media (max-width:759px){.mn-kind:not(.picked) .mn-visual{display:none}}
   .mn-how-list{list-style:none;counter-reset:s;margin:var(--sp-10) 0 0;padding:0;display:grid;gap:var(--sp-8)}
   .mn-how-list li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;column-gap:var(--sp-3)}
@@ -475,7 +485,9 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <span class="wordmark">Web<span class="accent">Listo</span></span>
     </a>
     <div class="mn-links">
+      <a href="#agente" data-es="Agente 24/7" data-en="24/7 agent">Agente 24/7</a>
       <a href="#citas" data-es="Reservaciones" data-en="Bookings">Reservaciones</a>
+      <a href="#tienda" data-es="Tienda" data-en="Shop">Tienda</a>
       <a href="#ejemplos" data-es="Ejemplos" data-en="Examples">Ejemplos</a>
       <a href="#precios" data-es="Precio" data-en="Price">Precio</a>
       <a href="#preguntas" data-es="Preguntas" data-en="Questions">Preguntas</a>
@@ -512,8 +524,8 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 <section class="mn-hero" id="inicio">
   <div class="mn-wrap mn-hero-grid">
     <div class="mn-hero-copy">
-      <h1 id="hero-h1" data-es="Tu página web para vender más, <em>con citas en línea</em>" data-en="Your website to sell more, <em>with online booking</em>">Tu página web para vender más, <em>con citas en línea</em></h1>
-      <p class="lede" id="hero-lede" data-es="Tus clientes ven tus servicios y precios, y apartan su cita a cualquier hora. Que no se te vayan por no contestar." data-en="Clients see your services and prices, and book at any hour. Don't lose them because you couldn't answer.">Tus clientes ven tus servicios y precios, y apartan su cita a cualquier hora. Que no se te vayan por no contestar.</p>
+      <h1 id="hero-h1" data-es="Vende más con un agente que <em>atiende 24/7</em>" data-en="Sell more with an agent that <em>answers 24/7</em>">Vende más con un agente que <em>atiende 24/7</em></h1>
+      <p class="lede" id="hero-lede" data-es="Tu página web con precios, agenda y un agente de ventas que contesta a tus clientes, aunque estés ocupado." data-en="Your website with prices, bookings and a sales agent that answers your customers, even when you are busy.">Tu página web con precios, agenda y un agente de ventas que contesta a tus clientes, aunque estés ocupado.</p>
       <div class="mn-go" id="mn-go">
         <a href="#tipo" class="btn btn-gold js-start" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
         <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49.</b> Después, desde $99 al mes." data-en="<b>First month MXN 49.</b> Then from MXN 99 a month."><b>Tu primer mes por $49.</b> Después, desde $99 al mes.</p><p class="mn-price-line no-promo" data-es="<b>Desde $99 al mes,</b> sin cargos automáticos." data-en="<b>From MXN 99 a month,</b> no automatic charges."><b>Desde $99 al mes,</b> sin cargos automáticos.</p>
@@ -533,6 +545,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     <ul class="mn-does">
       <li><h3 data-es="Te presenta" data-en="It introduces you">Te presenta</h3><p data-es="Tus servicios, precios y fotos en un solo link, para tu Instagram, tu Facebook y tu WhatsApp." data-en="Your services, prices and photos in one link, for your Instagram, Facebook and WhatsApp.">Tus servicios, precios y fotos en un solo link, para tu Instagram, tu Facebook y tu WhatsApp.</p></li>
       <li><h3 data-es="Recibe citas" data-en="It takes bookings">Recibe citas</h3><p data-es="Tu cliente elige día y hora en tu página. Tú solo confirmas." data-en="Your client picks a day and time on your page. You just confirm.">Tu cliente elige día y hora en tu página. Tú solo confirmas.</p></li>
+      <li><h3 data-es="Atiende por ti" data-en="It answers for you">Atiende por ti</h3><p data-es="Un agente contesta precios y dudas a cualquier hora con lo que tú le enseñas." data-en="An agent answers prices and questions at any hour with what you teach it.">Un agente contesta precios y dudas a cualquier hora con lo que tú le enseñas.</p></li>
       <li><h3 data-es="Te acerca al cliente" data-en="It brings clients closer">Te acerca al cliente</h3><p data-es="Te escribe por WhatsApp con un toque, y tú ves tus citas en un calendario." data-en="They message you on WhatsApp in one tap, and you see your bookings on a calendar.">Te escribe por WhatsApp con un toque, y tú ves tus citas en un calendario.</p></li>
     </ul>
   </div>
@@ -746,6 +759,28 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   </div>
 </section>
 
+<section class="mn-sec mn-tint mn-light" id="agente">
+  <div class="mn-wrap mn-book-grid">
+    <div>
+      <h2 data-es="Un agente que vende por ti" data-en="An agent that sells for you">Un agente que vende por ti</h2>
+      <p class="mn-book-lede" data-es="Tu cliente pregunta de noche, en domingo o mientras atiendes a otro. Tu agente contesta en tu página." data-en="Your customer asks at night, on a Sunday or while you serve someone else. Your agent answers on your page.">Tu cliente pregunta de noche, en domingo o mientras atiendes a otro. Tu agente contesta en tu página.</p>
+      <ol class="mn-book-steps"><li><h3 data-es="Le enseñas" data-en="You teach it">Le enseñas</h3><p data-es="Tus precios, horarios y las respuestas que repites todos los días." data-en="Your prices, hours and the answers you repeat every day.">Tus precios, horarios y las respuestas que repites todos los días.</p></li><li><h3 data-es="Atiende" data-en="It answers">Atiende</h3><p data-es="Da precios, resuelve dudas e invita a agendar, a cualquier hora." data-en="It gives prices, clears up doubts and invites people to book, at any hour.">Da precios, resuelve dudas e invita a agendar, a cualquier hora.</p></li><li><h3 data-es="Te pasa al cliente" data-en="It hands them to you">Te pasa al cliente</h3><p data-es="Si no sabe algo, le pide sus datos y te avisa por correo." data-en="If it does not know something, it asks for their details and emails you.">Si no sabe algo, le pide sus datos y te avisa por correo.</p></li></ol>
+      <a href="#inicio" class="btn btn-gold js-start" data-es="Quiero mi agente" data-en="I want my agent">Quiero mi agente</a>
+      <p class="mn-book-note" data-es="Incluido en todos los planes. Lo enciendes en tu panel. Atiende en tu página, no dentro de WhatsApp." data-en="Included in every plan. You turn it on in your panel. It answers on your page, not inside WhatsApp.">Incluido en todos los planes. Lo enciendes en tu panel. Atiende en tu página, no dentro de WhatsApp.</p>
+    </div>
+    <div class="mn-visual" aria-hidden="true">
+      <div class="mn-phone"><div class="mn-screen"><div class="ip-bar dm-top"><b>11:04</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><div class="dm-head dm-top"><div class="dm-name">Estudio Valeria</div><div class="dm-eye" data-es="Agente · en línea" data-en="Agent · online">Agente · en línea</div></div>
+        <div class="ag-body">
+          <p class="ag-msg me" data-es="Hola, ¿cuánto cuesta corte y peinado?" data-en="Hi, how much is a cut and style?">Hola, ¿cuánto cuesta corte y peinado?</p>
+          <p class="ag-msg bot" data-es="El corte y peinado cuesta desde $350. ¿Quieres apartar una cita?" data-en="Cut and style starts at MXN 350. Would you like to book?">El corte y peinado cuesta desde $350. ¿Quieres apartar una cita?</p>
+          <p class="ag-msg me" data-es="Sí, ¿tienen mañana?" data-en="Yes, any time tomorrow?">Sí, ¿tienen mañana?</p>
+          <p class="ag-msg bot" data-es="Sí. Toca «Agendar cita» y elige tu hora." data-en="Yes. Tap “Book” and pick your time.">Sí. Toca «Agendar cita» y elige tu hora.</p>
+        </div><span class="ip-home"></span></div></div>
+      <div class="mn-visual-note" data-es="Conversación de ejemplo" data-en="Example conversation">Conversación de ejemplo</div>
+    </div>
+  </div>
+</section>
+
 <section class="mn-sec" id="ejemplos">
   <div class="mn-wrap">
     <h2 data-es="Negocios que ya comparten su link" data-en="Businesses already sharing their link">Negocios que ya comparten su link</h2>
@@ -780,6 +815,24 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <li><h3 data-es="Mírala terminada" data-en="See it finished">Mírala terminada</h3><p data-es="Escribes tu WhatsApp, confirmas tu correo con un código y ves tu página como la verán tus clientes. Todavía no pagas nada." data-en="Add your WhatsApp, confirm your email with a code and see your page the way your clients will. You haven't paid anything yet.">Escribes tu WhatsApp, confirmas tu correo con un código y ves tu página como la verán tus clientes. Todavía no pagas nada.</p></li>
       <li><h3 data-es="Paga y comparte tu link" data-en="Pay and share your link">Paga y comparte tu link</h3><p data-es="Se publica en cuanto se aprueba tu pago. Pon el link en tu Instagram, tu Facebook, tus estados de WhatsApp o un QR en tu local." data-en="It goes live as soon as your payment is approved. Put the link on your Instagram, Facebook, WhatsApp status or a QR in your shop.">Se publica en cuanto se aprueba tu pago. Pon el link en tu Instagram, tu Facebook, tus estados de WhatsApp o un QR en tu local.</p></li>
     </ol>
+  </div>
+</section>
+
+<section class="mn-sec mn-tint mn-light" id="tienda">
+  <div class="mn-wrap mn-book-grid">
+    <div>
+      <h2 data-es="Tu tienda, abierta siempre" data-en="Your shop, always open">Tu tienda, abierta siempre</h2>
+      <p class="mn-book-lede" data-es="Tus clientes ven qué hay, arman su pedido y eligen envío o recoger. Tú lo recibes listo para preparar." data-en="Customers see what is in stock, build their order and choose delivery or pickup. You get it ready to prepare.">Tus clientes ven qué hay, arman su pedido y eligen envío o recoger. Tú lo recibes listo para preparar.</p>
+      <ol class="mn-book-steps"><li><h3 data-es="Productos con existencias" data-en="Products with stock">Productos con existencias</h3><p data-es="Precio, foto y cuántos quedan. Lo agotado se marca solo." data-en="Price, photo and how many are left. Sold-out items are marked for you.">Precio, foto y cuántos quedan. Lo agotado se marca solo.</p></li><li><h3 data-es="Pedidos con envío por colonia" data-en="Orders with delivery by area">Pedidos con envío por colonia</h3><p data-es="El cliente ve el costo antes de confirmar y sigue su pedido." data-en="The customer sees the fee before confirming and tracks the order.">El cliente ve el costo antes de confirmar y sigue su pedido.</p></li><li><h3 data-es="Entregas sin enredos" data-en="Simple deliveries">Entregas sin enredos</h3><p data-es="Mandas a tu repartidor una liga con la dirección y el cobro." data-en="You send your courier a link with the address and amount to collect.">Mandas a tu repartidor una liga con la dirección y el cobro.</p></li><li><h3 data-es="Tu agente llena el carrito" data-en="Your agent fills the cart">Tu agente llena el carrito</h3><p data-es="Contesta si hay un producto y lo agrega al pedido." data-en="It says whether a product is available and adds it to the order.">Contesta si hay un producto y lo agrega al pedido.</p></li></ol>
+      <a href="#inicio" class="btn btn-gold js-start" data-es="Crear mi tienda" data-en="Create my shop">Crear mi tienda</a>
+      <p class="mn-book-note" data-es="$349 al mes, con página, agenda, agente y lista de clientes. Sin cargos automáticos ni comisión de WebListo por venta." data-en="MXN 349 a month, with page, bookings, agent and client list. No automatic charges and no WebListo commission on sales.">$349 al mes, con página, agenda, agente y lista de clientes. Sin cargos automáticos ni comisión de WebListo por venta.</p>
+    </div>
+    <div class="mn-visual" aria-hidden="true">
+      <div class="mn-phone"><div class="mn-screen"><div class="ip-bar dm-top"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><div class="dm-head dm-top"><div class="dm-name">Croquetas La Huella</div><div class="dm-eye" data-es="Pide en línea" data-en="Order online">Pide en línea</div></div>
+        <div class="dm-list"><div class="dm-svc"><span class="ic"><svg><use href="#i-bag"/></svg></span><div><b>Croquetas adulto 10 kg</b><p>$450<i data-es="Agregar" data-en="Add">Agregar</i></p></div></div><div class="dm-svc"><span class="ic"><svg><use href="#i-bag"/></svg></span><div><b>Correa reforzada</b><p>$180<i data-es="Agregar" data-en="Add">Agregar</i></p></div></div><div class="dm-svc"><span class="ic"><svg><use href="#i-bag"/></svg></span><div><b>Cama mediana</b><p>$390<i data-es="Agregar" data-en="Add">Agregar</i></p></div></div></div>
+        <div class="ag-cart"><span data-es="2 productos · envío a Centro" data-en="2 items · delivery to Centro">2 productos · envío a Centro</span><b>$660</b></div><span class="ip-home"></span></div></div>
+      <div class="mn-visual-note" data-es="Tienda de ejemplo" data-en="Example shop">Tienda de ejemplo</div>
+    </div>
   </div>
 </section>
 
@@ -861,6 +914,10 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     <h2 data-es="Antes de empezar" data-en="Before you start">Antes de empezar</h2>
     <div class="mn-faq-list">
       <details open><summary data-es="¿Cuándo pago y cómo?" data-en="When and how do I pay?">¿Cuándo pago y cómo?</summary><p data-es="Después de ver tu página terminada. Eliges tu plan y pagas con Mercado Pago (tarjeta, OXXO, SPEI o saldo) y se publica sola en cuanto se aprueba el pago. Si no te convence, no pagas." data-en="After you see your finished page. You choose your plan and pay with Mercado Pago (card, OXXO, SPEI or balance) and it goes live by itself once the payment is approved. If you are not convinced, you don't pay.">Después de ver tu página terminada. Eliges tu plan y pagas con Mercado Pago (tarjeta, OXXO, SPEI o saldo) y se publica sola en cuanto se aprueba el pago. Si no te convence, no pagas.</p></details>
+      <details><summary data-es="¿El agente contesta en mi WhatsApp?" data-en="Does the agent answer on my WhatsApp?">¿El agente contesta en mi WhatsApp?</summary><p data-es="No. Atiende en el chat de tu página. Tu botón de WhatsApp sigue ahí para hablar contigo." data-en="No. It answers in the chat on your page. Your WhatsApp button stays there for talking to you.">No. Atiende en el chat de tu página. Tu botón de WhatsApp sigue ahí para hablar contigo.</p></details>
+      <details><summary data-es="¿Y si el agente no sabe algo?" data-en="What if the agent does not know something?">¿Y si el agente no sabe algo?</summary><p data-es="No inventa: le pide sus datos a tu cliente y te avisa por correo para que tú contestes." data-en="It does not make things up: it asks your customer for their details and emails you so you can reply.">No inventa: le pide sus datos a tu cliente y te avisa por correo para que tú contestes.</p></details>
+      <details><summary data-es="¿Cómo me pagan los pedidos de la tienda?" data-en="How do customers pay shop orders?">¿Cómo me pagan los pedidos de la tienda?</summary><p data-es="Directo a ti: en efectivo al entregar o por transferencia. WebListo no cobra comisión por venta." data-en="Directly to you: cash on delivery or bank transfer. WebListo takes no commission on sales.">Directo a ti: en efectivo al entregar o por transferencia. WebListo no cobra comisión por venta.</p></details>
+      <details><summary data-es="¿Quién entrega los pedidos?" data-en="Who delivers the orders?">¿Quién entrega los pedidos?</summary><p data-es="Tú o tu repartidor. Desde tu panel le mandas por WhatsApp una liga con la dirección y el cobro." data-en="You or your courier. From your panel you send them a WhatsApp link with the address and amount to collect.">Tú o tu repartidor. Desde tu panel le mandas por WhatsApp una liga con la dirección y el cobro.</p></details>
       <details><summary data-es="¿Mis clientes pueden agendar citas?" data-en="Can my clients book appointments?">¿Mis clientes pueden agendar citas?</summary><p data-es="Sí, está incluido. Eliges tus días y horarios, y tu página muestra un calendario con lo que tienes libre. Cada solicitud llega a tu panel; tú la confirmas y le avisas a tu cliente por WhatsApp con el mensaje ya escrito." data-en="Yes, it is included. You choose your days and hours, and your page shows a calendar with your free times. Each request arrives in your panel; you confirm it and let your client know on WhatsApp with the message already written.">Sí, está incluido. Eliges tus días y horarios, y tu página muestra un calendario con lo que tienes libre. Cada solicitud llega a tu panel; tú la confirmas y le avisas a tu cliente por WhatsApp con el mensaje ya escrito.</p></details>
       <details><summary data-es="No sé hacer páginas, ¿puedo?" data-en="I don't know how to make web pages. Can I do it?">No sé hacer páginas, ¿puedo?</summary><p data-es="Sí. Eliges a qué te dedicas y te damos los servicios ya escritos. Tú pones tu nombre, tu WhatsApp y tus precios, desde tu celular." data-en="Yes. You choose what you do and we give you the services already written. You add your name, your WhatsApp and your prices, from your phone.">Sí. Eliges a qué te dedicas y te damos los servicios ya escritos. Tú pones tu nombre, tu WhatsApp y tus precios, desde tu celular.</p></details>
       <details><summary data-es="Ya tengo Instagram y Facebook, ¿para qué la necesito?" data-en="I already have Instagram and Facebook. Why do I need it?">Ya tengo Instagram y Facebook, ¿para qué la necesito?</summary><p data-es="Consérvalos y pon tu link en el perfil. Ahí tus clientes ven todos tus servicios y precios juntos, sin buscarlos entre publicaciones, y te escriben por WhatsApp." data-en="Keep them and put your link in your profile. There your clients see all your services and prices together, without digging through posts, and message you on WhatsApp.">Consérvalos y pon tu link en el perfil. Ahí tus clientes ven todos tus servicios y precios juntos, sin buscarlos entre publicaciones, y te escriben por WhatsApp.</p></details>
@@ -963,7 +1020,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   /* Trades that have their own ad link but no template of their own: they borrow a template and change what the
      visitor sees first (headline, suggested services, phone example). No health or result promises. */
   function hero(ledeEs, ledeEn) {
-    return ['Tu página web para vender más, <em>con citas en línea</em>', 'Your website to sell more, <em>with online booking</em>', ledeEs, ledeEn];
+    return ['Vende más con un agente que <em>atiende 24/7</em>', 'Sell more with an agent that <em>answers 24/7</em>', ledeEs, ledeEn];
   }
   var NICHE = {
     barberia: { type: 'beauty',
@@ -1000,11 +1057,11 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   /* The hero speaks to whoever the ad brought (?tipo=). A tap on the picker changes the light and the phone but
      leaves the headline alone: text changing length above the buttons would move them under the visitor's thumb. */
   var HERO = {
-    any: hero('Tus clientes ven tus servicios y precios, y apartan su cita a cualquier hora. Que no se te vayan por no contestar.', "Clients see your services and prices, and book at any hour. Don't lose them because you couldn't answer."),
-    real_estate: hero('Tus clientes ven tus propiedades y apartan su visita a cualquier hora. Que no se te vayan por no contestar.', "Clients see your properties and book a visit at any hour. Don't lose them because you couldn't answer."),
-    commerce: ['Tu página web para vender más, <em>con todo tu catálogo</em>', 'Your website to sell more, <em>with your whole catalog</em>',
-      'Tus clientes ven tus productos y precios, y te piden por WhatsApp.',
-      'Customers see your products and prices, and order on WhatsApp.']
+    any: hero('Tu página web con precios, agenda y un agente de ventas que contesta a tus clientes, aunque estés ocupado.', 'Your website with prices, bookings and a sales agent that answers your customers, even when you are busy.'),
+    real_estate: hero('Tu página web con tus propiedades, visitas en agenda y un agente de ventas que contesta a tus clientes, aunque estés ocupado.', 'Your website with your properties, visit bookings and a sales agent that answers your customers, even when you are busy.'),
+    commerce: ['Vende más con tu catálogo y <em>un agente 24/7</em>', 'Sell more with your catalog and <em>a 24/7 agent</em>',
+      'Tus clientes ven tus productos y precios, preguntan a cualquier hora y te piden por WhatsApp.',
+      'Customers see your products and prices, ask at any hour and order on WhatsApp.']
   };
   var heroKey = 'any';
   function renderHero() {

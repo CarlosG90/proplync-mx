@@ -214,3 +214,9 @@ test('a shop ending with its page gets one notice; ending alone it gets its own'
   assert.equal((await run({ plan_expires_at: inDays(200), pro_until: inDays(-1) }))[0].subject, 'Tu tienda está en pausa');
   assert.match(read('supabase/038_mini_shop_reminders.sql'), /'pro_d3', 'pro_d0'/);
 });
+
+test('the landing offers the agent and the shop, and no longer says the first month includes everything', () => {
+  const page = read('mini/index.html');
+  assert.match(page, /id="agente"[\s\S]*id="tienda"[\s\S]*\$349 al mes[\s\S]*id="precios"/);
+  assert.doesNotMatch(page + read('mini/js/webchat.js') + read('mini/panel.html'), /todo incluido|everything included/i);
+});
