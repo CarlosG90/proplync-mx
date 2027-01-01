@@ -18,6 +18,10 @@
  *       (mini_services, supabase/019; rules in api/_services.js).
  *   GET/POST/PUT/DELETE ?resource=products (&id=)  WebListo Pro's products and stock (supabase/035;
  *       rules in api/_products.js).
+ *   GET/PUT ?resource=orders (&id=)  the shop's orders and their status (supabase/036; api/_orders.js).
+ *   GET/PUT/POST/DELETE ?resource=delivery  how the shop takes orders: colonias and fees, payment, couriers (api/_delivery.js).
+ *   POST/DELETE ?resource=push  new-order notifications on this device (api/_push.js).
+ *   GET/POST/DELETE ?resource=connect  the shop's own Mercado Pago account (supabase/037; api/_connect.js).
  *   GET/POST/PUT/DELETE ?resource=assets (&id=)  the owner's material: infographics
  *       and PDFs (mini_assets, supabase/020; rules in api/_assets.js).
  *   GET/PUT ?resource=bot  the WhatsApp assistant's training, this month's usage and
@@ -55,6 +59,11 @@ import { notifyOperator } from './_proplync/_lib/notify.js';
 import { buildModel, AGENCY_FIELDS, LISTING_FIELDS } from './_page-model.js';
 import { handleServices, PUBLIC_SERVICE_FIELDS } from './_services.js';
 import { handleProducts, loadStore } from './_products.js';
+import { handleDelivery } from './_delivery.js';
+import { handleOrders } from './_orders.js';
+import { handlePush } from './_push.js';
+import { handleConnect, connectReady } from './_connect.js';
+import { sellerReply } from './_seller.js';
 import { handleAssets, ASSET_FIELDS, missingTable } from './_assets.js';
 import { cleanTraining, botDefaults, loadBotContext, botReply, pageHandoffText, BOT_FIELDS } from './_bot.js';
 import { handleCases } from './_cases.js';
@@ -224,6 +233,10 @@ function ownRoute(name, handle) {
 }
 export const handleServicesRoute = ownRoute('services', handleServices);
 export const handleProductsRoute = ownRoute('products', handleProducts);
+export const handleOrdersRoute = ownRoute('orders', handleOrders);
+export const handleDeliveryRoute = ownRoute('delivery', (req, res, ctx) => handleDelivery(req, res, ctx, { onlineOffered: connectReady }));
+export const handlePushRoute = ownRoute('push', handlePush);
+export const handleConnectRoute = ownRoute('connect', (req, res, ctx) => handleConnect(req, res, ctx, { site: siteUrl(req) }));
 
 /** Start of the current calendar month (UTC): Meta's free tier resets monthly. */
 export const monthStart = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
@@ -389,9 +402,11 @@ export async function handleBotTest(req, res, deps = {}) {
     if (!ctx) { res.status(404).json({ error: 'not_found' }); return; }
     // "Pruébalo" tries the page chat's rules (the WhatsApp ones only say a different goodbye).
     const asPage = b.channel === 'page' ? { bot: { ...ctx.bot, handoff: pageHandoffText(ctx.bot) }, channel: 'page' } : {};
-    const out = await (deps.botReply || botReply)({ ...ctx, ...asPage, history });
+    const store = b.channel === 'page' ? await (deps.loadStore || loadStore)((deps.getServiceClient || getServiceClient)(), auth.agencyId) : null;
+    const out = store ? await (deps.sellerReply || sellerReply)({ ...ctx, ...asPage }, { store, cart: b.cart, order: null, history })
+      : await (deps.botReply || botReply)({ ...ctx, ...asPage, history });
     if (out.busy) { res.status(503).json({ error: 'bot_busy' }); return; }
-    res.status(200).json({ reply: out.reply, handoff: out.handoff });
+    res.status(200).json({ reply: out.reply, handoff: out.handoff, ...(store ? { products: out.products, add: out.add } : {}) });
   } catch (err) {
     logDegraded('mini:bot-test', err);
     res.status(500).json({ error: 'bot_failed', detail: safeDetail(err) });
@@ -402,6 +417,10 @@ export const handleAssetsRoute = ownRoute('assets', handleAssets);
 export default async function handler(req, res) {
   if (req.query && req.query.resource === 'services') return handleServicesRoute(req, res);
   if (req.query && req.query.resource === 'products') return handleProductsRoute(req, res);
+  if (req.query && req.query.resource === 'orders') return handleOrdersRoute(req, res);
+  if (req.query && req.query.resource === 'delivery') return handleDeliveryRoute(req, res);
+  if (req.query && req.query.resource === 'push') return handlePushRoute(req, res);
+  if (req.query && req.query.resource === 'connect') return handleConnectRoute(req, res);
   if (req.query && req.query.resource === 'assets') return handleAssetsRoute(req, res);
   if (req.query && req.query.resource === 'bot') return handleBotRoute(req, res);
   if (req.query && req.query.resource === 'cases') return handleCasesRoute(req, res);

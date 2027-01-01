@@ -24,6 +24,7 @@ import { getServiceClient } from './_proplync/_lib/supabase.js';
 import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
 import { notifyOperator } from './_proplync/_lib/notify.js';
+import { shopPaid } from './_orders.js';
 import { PRODUCTS, signatureMatch, fetchOrder, checkOrder, applyOrder } from './_mercadopago.js';
 
 const ORDER_TOPICS = new Set(['order', 'orders_v2']);
@@ -62,6 +63,14 @@ export default async function handler(req, res, deps = {}) {
 
   console.log(`[mp-webhook] signature ok (${form})`);
   try {
+    // An order of one of our shops (WebListo Pro) lives in the shop's own account: found by the id we stored, read with its credential.
+    const shop = await (deps.shopPaid || shopPaid)((deps.getServiceClient || getServiceClient)(), dataId);
+    if (shop.found) {
+      if (shop.result === 'wrong_amount' || shop.result === 'foreign_reference' || shop.result === 'not_connected') logDegraded('mini:mp-webhook', new Error('shop_order_' + shop.result));
+      trace(type, dataId, 200, 'shop_' + shop.result);
+      res.status(200).json({ ok: true, shop: shop.result });
+      return;
+    }
     let order;
     try {
       order = await (deps.fetchOrder || fetchOrder)(dataId, token);

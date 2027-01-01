@@ -417,7 +417,7 @@ __META__
 <script src="/js/i18n.js"></script>
 <script src="/js/track.js"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
-<script src="/js/page-chat.js?v=2026-12-25b"></script>
+<script src="/js/page-chat.js?v=2027-01-01"></script>
 <!-- integrity: the browser refuses these CDN files if their bytes ever change (pinned versions; recompute the sha384 when bumping one). -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script>
@@ -748,16 +748,25 @@ __META__
   /* WebListo Pro's products (js/store.js). Loaded only when the page has a store, so other pages don't pay for it. */
   function storeHTML() {
     if (!data.store) return '';
-    if (window.MiniStore) return MiniStore.html(data.store, { t: t, wa: waLink, chat: chatBtn, icon: icon, fit: fitHTML, business: isBusiness(), show: function (inner) {
-      document.getElementById('mp-sheet-in').innerHTML = inner;
-      document.getElementById('mp-close').onclick = closeSheet;
-      if (typeof sheet.showModal === 'function') { if (!sheet.open) sheet.showModal(); } else sheet.setAttribute('open', '');
-    } });
+    if (window.MiniStore && (window.MiniCart || !data.store.shop)) {
+      var ui = { t: t, wa: waLink, chat: chatBtn, icon: icon, fit: fitHTML, business: isBusiness(), name: agency.name || '', slug: agency.slug, preview: PREVIEW, cart: data.store.shop ? window.MiniCart : null,
+        update: function (fresh) { data.store = fresh || null; render(); },
+        show: function (inner) {
+          document.getElementById('mp-sheet-in').innerHTML = inner;
+          document.getElementById('mp-close').onclick = closeSheet;
+          if (typeof sheet.showModal === 'function') { if (!sheet.open) sheet.showModal(); } else sheet.setAttribute('open', '');
+        } };
+      if (ui.cart) ui.cart.setup(data.store, ui);
+      return MiniStore.html(data.store, ui);
+    }
     if (!storeLoading) {
-      storeLoading = document.createElement('script');
-      storeLoading.src = '/js/store.js?v=2026-12-31';
-      storeLoading.onload = function () { render(); };
-      document.head.appendChild(storeLoading);
+      storeLoading = (data.store.shop ? ['cart', 'store'] : ['store']).map(function (f) {
+        var s = document.createElement('script');
+        s.src = '/js/' + f + '.js?v=2027-01-01'; s.async = false;   // in this order
+        s.onload = function () { if (window.MiniStore) render(); };
+        document.head.appendChild(s);
+        return s;
+      });
     }
     return '';
   }
@@ -1086,7 +1095,7 @@ __META__
     else html = offHTML('WebListo', escapeHtml(t('Página no encontrada', 'Page not found')), t('Esta página no existe o cambió de dirección. Revisa el link que te compartieron.', 'This page does not exist or has moved. Check the link you were sent.')) + footHTML();
     bkKeep();
     root.innerHTML = html;
-    if (LIVE) { watchBooking(); fitWide(); if (window.MiniStore) MiniStore.watch(root); }
+    if (LIVE) { watchBooking(); fitWide(); if (window.MiniStore) MiniStore.watch(root); if (window.MiniCart && data.store && data.store.shop) MiniCart.paint(); }
     var car = document.getElementById('mp-carousel'), dots = document.getElementById('mp-dots');
     if (car && dots) car.addEventListener('scroll', function () {
       var items = car.children, best = 0, mid = car.scrollLeft + car.clientWidth / 2, d = Infinity;
@@ -1163,7 +1172,7 @@ __META__
   function closeSheet() {
     if (sheet.open) { if (typeof sheet.close === 'function') sheet.close(); else sheet.removeAttribute('open'); }
   }
-  sheet.addEventListener('close', function () { setFocus(null); setParam('s', null); });
+  sheet.addEventListener('close', function () { if (window.MiniCart) MiniCart.closed(); setFocus(null); setParam('s', null); });
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
 
   function share(p, btn) {

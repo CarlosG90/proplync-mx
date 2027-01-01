@@ -9,6 +9,8 @@
  *
  *   POST { slug, messages: [{ role: 'user'|'bot', body }] }  → { reply, handoff, whatsapp }
  *
+ *        On a WebListo Pro shop also { cart: [{ id, qty }], order: token } in, and { products, add } out (_seller.js).
+ *
  *   POST { slug, inquiry: { name, contact, question } }  → { ok }   (customers' pages)
  *
  * WHY ONLY LISTED PAGES (WEB_CHAT) OR OPTED-IN ONES
@@ -35,6 +37,9 @@ import { pageActive } from './_proplync/_lib/plans.js';
 import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
 import { loadBotContext, botReply, pageHandoffText } from './_bot.js';
+import { loadStore } from './_products.js';
+import { sellerReply } from './_seller.js';
+import { orderByToken } from './_orders.js';
 import { pageChat, loadPageChat, cleanInquiry, alertOwner, underAlertCap } from './_pagechat.js';
 
 // slug → the WhatsApp number (digits, with country code) a handoff sends the visitor to.
@@ -101,9 +106,15 @@ export default async function handler(req, res, deps = {}) {
     if (!ctx || (site && !ctx.bot.enabled) || !pageActive(ctx.agency)) { res.status(503).json({ error: 'chat_off', ...extra }); return; }
     // Same training; only the handoff line changes, because on the web nobody can answer later.
     const bot = { ...ctx.bot, handoff: site ? webHandoffText(ctx.agency, ctx.bot) : pageHandoffText(ctx.bot) };
-    const out = await (deps.botReply || botReply)({ ...ctx, bot, history, channel: site ? 'web' : 'page' });
+    // A shop with products (WebListo Pro) answers with its seller; every other page as always.
+    const store = site ? null : await (deps.loadStore || loadStore)(svc, ag.id);
+    let out;
+    if (store) {
+      const own = b.order ? await orderByToken(svc, b.order, 'buyer') : null;
+      out = await (deps.sellerReply || sellerReply)({ ...ctx, bot }, { store, cart: b.cart, order: own && own.agency_id === ag.id ? own : null, history });
+    } else out = await (deps.botReply || botReply)({ ...ctx, bot, history, channel: site ? 'web' : 'page' });
     if (out.busy) { res.status(503).json({ error: 'bot_busy', ...extra }); return; }
-    res.status(200).json({ reply: out.reply, handoff: !!out.handoff, ...extra });
+    res.status(200).json({ reply: out.reply, handoff: !!out.handoff, ...(store ? { products: out.products, add: out.add } : {}), ...extra });
   } catch (err) {
     logDegraded('mini:webchat', err);
     res.status(500).json({ error: 'chat_failed', detail: safeDetail(err), ...extra });

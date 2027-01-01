@@ -1,5 +1,5 @@
 /**
- * WebListo Pro · the panel's "Productos" tab
+ * WebListo Pro · the products in the panel's "Tienda" tab (orders: js/panel-orders.js)
  * -----------------------------------------------------------------------------
  * WHY THIS EXISTS
  * Where a shop keeps what it sells: price, photo, how many are left, and whether
@@ -21,7 +21,7 @@ window.PanelProducts = (function () {
   function $(id) { return document.getElementById(id); }
   function t(es, en) { return H.t(es, en); }
   function h(s) { return escapeHtml(s); }
-  function money(n) { return 'MXN $' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function money(n) { return 'MXN $' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function plain(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function label(p) { return p.name + (p.variant ? ' · ' + p.variant : ''); }
 
@@ -101,6 +101,7 @@ window.PanelProducts = (function () {
   function open(id) {
     var p = id ? P.products.filter(function (x) { return x.id === id; })[0] : null;
     P.editing = p ? p.id : null;
+    P.stock = p ? p.stock : null;
     P.image = p ? p.image : null;
     $('pr-title').textContent = p ? t('Editar producto', 'Edit product') : t('Nuevo producto', 'New product');
     $('pr-name').value = p ? p.name : '';
@@ -124,6 +125,8 @@ window.PanelProducts = (function () {
       name: name, variant: $('pr-variant').value.trim() || null, description: $('pr-desc').value.trim() || null,
       price: Number(price), stock: counted ? Number(stock) : null, image: P.image || null, available: $('pr-visible').checked
     };
+    // An order may have taken pieces while this was open: the count is sent only if the owner changed it.
+    if (P.editing && body.stock === P.stock) delete body.stock;
     $('pr-save').disabled = true;
     var r = P.editing ? await H.api(API + '&id=' + encodeURIComponent(P.editing), H.jsonOpts('PUT', body)) : await H.api(API, H.jsonOpts('POST', body));
     $('pr-save').disabled = false;
@@ -191,5 +194,5 @@ window.PanelProducts = (function () {
     $('pp-add').onclick = addFound;
   }
 
-  return { init: init, set: set, render: render, offered: function () { return P.offered; } };
+  return { init: init, set: set, render: render, refresh: refresh, offered: function () { return P.offered; } };
 })();

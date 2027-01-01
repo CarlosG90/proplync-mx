@@ -6,6 +6,8 @@
 <title data-es="Mi página · WebListo" data-en="My page · WebListo">Mi página · WebListo</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/panel.webmanifest">
+<link rel="apple-touch-icon" href="/img/brand/weblisto-perfil-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -99,6 +101,28 @@
   .pn-off-tab{display:none !important}
   .pn-tabs button[hidden]{display:none}
   #pn-prods .pn-item-title{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.3}
+  .po-badge{display:inline-block;min-width:18px;margin-left:5px;padding:1px 5px;box-sizing:border-box;border-radius:999px;background:#a23a24;color:#fff;font:700 .68rem/1.4 var(--body)}
+  .po-badge[hidden]{display:none}
+  .po-card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:14px}
+  .po-card.is-new{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .po-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.po-top time{margin-left:auto;font-size:.78rem;color:var(--on-sand)}
+  .po-who{font-weight:600;margin-top:10px;overflow-wrap:anywhere}
+  .po-items{margin-top:4px;font-size:.92rem;line-height:1.5;overflow-wrap:anywhere}
+  .po-where{margin:8px 0 0;font-size:.88rem;line-height:1.45;color:var(--on-sand);overflow-wrap:anywhere}
+  .po-pay{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:.88rem}.po-pay strong{font:700 1rem var(--mono)}
+  .po-main,.po-acts,.po-courier{display:flex;gap:8px;margin-top:10px}.po-main>*,.po-acts>*,.po-courier>*{flex:1;min-width:0;box-sizing:border-box}
+  .po-acts .pn-btn,.po-courier .pn-btn{min-height:44px;padding:4px 10px;font-size:.84rem;text-align:center}
+  .po-cancel{margin-top:6px;text-align:center}.po-cancel small{display:block;color:#a23a24}
+  .po-quiet{background:none;border:0;color:#a23a24;font-size:.84rem;min-height:44px}
+  .po-warn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f6e7c4;color:#6e4f08;font-size:.86rem;line-height:1.45}.po-warn .pn-btn{min-height:36px;margin-top:6px}
+  .po-push{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:12px 0 0;padding:12px;border-radius:12px;background:var(--sand);font-size:.88rem;line-height:1.4}.po-push[hidden]{display:none}.po-push .pn-btn{flex:none}
+  #ps-form [hidden]{display:none}
+  #ps-form h3{margin:10px 0 0}
+  #ps-zones-w{display:grid;gap:10px}
+  .ps-zones{display:flex;flex-wrap:wrap;gap:6px}.ps-zones:empty{display:none}
+  .ps-zone{display:inline-flex;align-items:center;gap:6px;padding:0 0 0 13px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:.86rem;line-height:1.3;overflow-wrap:anywhere}
+  .ps-zone button{flex:none;width:40px;height:40px;border:0;background:none;color:var(--on-sand);font-size:1.1rem;cursor:pointer}
+  .ps-mp{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}.ps-mp p{margin:0 0 10px;font-size:.88rem;line-height:1.5;color:var(--on-sand)}
   .pn-prod-var{font-size:.82rem;color:var(--on-sand);margin-top:2px}
   .pn-form .pn-photos .pn-add{display:flex;align-items:center;justify-content:center}
   .pn-pill{white-space:nowrap}
@@ -297,7 +321,7 @@
 
       <nav class="pn-tabs" id="pn-tabs" role="tablist" aria-label="Secciones">
         <button type="button" role="tab" data-tab-btn="pagina" data-es="Mi página" data-en="My page">Mi página</button>
-        <button type="button" role="tab" data-tab-btn="productos" id="pn-tab-products" hidden data-es="Productos" data-en="Products">Productos</button>
+        <button type="button" role="tab" data-tab-btn="productos" id="pn-tab-products" hidden><span data-es="Tienda" data-en="Shop">Tienda</span><span class="po-badge" id="pn-tab-badge" hidden></span></button>
         <button type="button" role="tab" data-tab-btn="agenda" data-es="Agenda" data-en="Agenda">Agenda</button>
         <button type="button" role="tab" data-tab-btn="clientes" data-es="Clientes" data-en="Clients">Clientes</button>
         <button type="button" role="tab" data-tab-btn="whatsapp" data-es="Chat" data-en="Chat">Chat</button>
@@ -337,6 +361,15 @@
         <div class="pn-msg" id="pn-svc-msg" aria-live="polite"></div>
       </section>
 
+      <section class="pn-card" id="pn-orders-card" data-tab="productos" hidden>
+        <div class="pn-eyebrow"><span data-es="Pedidos" data-en="Orders">Pedidos</span><span class="pn-count" id="po-count"></span></div>
+        <h2 data-es="Pedidos de tu página" data-en="Orders from your page">Pedidos de tu página</h2>
+        <div class="po-push" id="po-push" hidden></div>
+        <div class="pn-msg" id="po-msg" aria-live="polite"></div>
+        <ul class="pn-list" id="po-live" style="margin-top:4px"></ul>
+        <details class="pn-convo" id="po-over" style="margin-top:14px" hidden><summary id="po-over-n"></summary><ul class="pn-list" id="po-over-list"></ul></details>
+      </section>
+
       <section class="pn-card" id="pn-prod-card" data-tab="productos">
         <div class="pn-eyebrow"><span data-es="Productos" data-en="Products">Productos</span><span class="pn-count" id="pn-prod-used"></span></div>
         <h2 data-es="Lo que vendes" data-en="What you sell">Lo que vendes</h2>
@@ -349,6 +382,15 @@
           <button class="pn-btn pn-line" id="pn-prod-paste" type="button">✨ <span data-es="Pegar mi lista de precios" data-en="Paste my price list">Pegar mi lista de precios</span></button>
         </div>
         <div class="pn-msg" id="pn-prod-msg" aria-live="polite"></div>
+      </section>
+
+      <section class="pn-card" id="pn-sell-card" data-tab="productos" hidden>
+        <div class="pn-eyebrow"><span data-es="Entregas y pagos" data-en="Delivery and payment">Entregas y pagos</span><span class="pn-count" id="ps-state"></span></div>
+        <h2 data-es="Recibe pedidos en tu página" data-en="Take orders on your page">Recibe pedidos en tu página</h2>
+        <p class="pn-sub" data-es="El cliente arma su pedido, ve el envío a su colonia y confirma. Las existencias se descuentan solas." data-en="Clients build their order, see the fee for their area and confirm. Stock goes down by itself.">El cliente arma su pedido, ve el envío a su colonia y confirma. Las existencias se descuentan solas.</p>
+        <div class="pn-form" id="ps-form"></div>
+        <div class="pn-row"><button type="button" class="pn-btn pn-gold" id="ps-save"></button><button type="button" class="pn-btn pn-line" id="ps-off" hidden></button></div>
+        <div class="pn-msg" id="ps-msg" aria-live="polite"></div>
       </section>
 
       <section class="pn-card" id="pn-asset-card" data-tab="pagina">
@@ -803,7 +845,8 @@
 <script src="/js/phone.js?v=2026-12-21"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
 <script src="/js/setup-checklist.js"></script>
-<script src="/js/panel-products.js?v=2026-12-31"></script>
+<script src="/js/panel-products.js?v=2027-01-01"></script>
+<script src="/js/panel-orders.js?v=2027-01-01"></script>
 <script>
 (function () {
   'use strict';
@@ -894,6 +937,21 @@
     product_limit_reached: ['Llegaste al máximo de 300 productos.', 'You reached the 300-product maximum.'],
     text_too_short: ['Pega tu lista con productos y precios.', 'Paste your list with products and prices.'],
     text_too_long: ['El texto es muy largo. Pégalo en partes.', 'The text is too long. Paste it in parts.'],
+    order_moved: ['Ese pedido ya cambió. Actualizamos la lista.', 'That order already changed. We refreshed the list.'],
+    paid_online: ['Mercado Pago confirma este pago; no se marca a mano.', 'Mercado Pago confirms this payment; it is not marked by hand.'],
+    need_method: ['Elige al menos una forma de entrega.', 'Choose at least one way to deliver.'],
+    need_zone: ['Agrega al menos una colonia con su costo de envío.', 'Add at least one area with its delivery fee.'],
+    need_pickup_address: ['Escribe la dirección para recoger.', 'Enter the pickup address.'],
+    need_payment: ['Elige al menos una forma de pago.', 'Choose at least one way to get paid.'],
+    need_transfer_info: ['Escribe los datos de tu cuenta para transferencias.', 'Enter your account details for transfers.'],
+    need_mercadopago: ['Conecta primero tu Mercado Pago.', 'Connect your Mercado Pago first.'],
+    need_day: ['Elige al menos un día.', 'Choose at least one day.'],
+    no_zones: ['Escribe la colonia y su costo, por ejemplo: Centro 30', 'Write the area and its fee, for example: Centro 30'],
+    missing_courier_name: ['Escribe el nombre del repartidor.', 'Enter the courier’s name.'],
+    connect_expired: ['La conexión venció. Toca «Conectar» otra vez.', 'The connection expired. Tap “Connect” again.'],
+    connect_failed: ['Mercado Pago no completó la conexión. Intenta de nuevo.', 'Mercado Pago did not complete the connection. Try again.'],
+    connect_off: ['La conexión con Mercado Pago todavía no está disponible.', 'The Mercado Pago connection is not available yet.'],
+    not_ready: ['Esta función todavía no está disponible.', 'This feature is not available yet.'],
     no_products: ['No encontramos productos con precio en ese texto.', 'We found no products with a price in that text.']
   });
   function errText(code) { var e = ERR[code]; return e ? t(e[0], e[1]) : t('No se pudo guardar. Intenta de nuevo.', 'Could not save. Try again.'); }
@@ -947,7 +1005,7 @@
     if (new URLSearchParams(location.search).get('next') === 'agenda') { location.replace('/agenda'); return; }
     $('pn-out').hidden = false;
     S.email = (session.user && session.user.email) || '';
-    var both = await Promise.all([api('/api/panel?resource=agency'), api('/api/panel'), api('/api/panel?resource=services'), api('/api/panel?resource=assets'), api('/api/panel?resource=bot'), api('/api/panel?resource=cases'), api('/api/panel?resource=agenda'), api('/api/panel?resource=look'), api('/api/panel?resource=products')]);
+    var both = await Promise.all([api('/api/panel?resource=agency'), api('/api/panel'), api('/api/panel?resource=services'), api('/api/panel?resource=assets'), api('/api/panel?resource=bot'), api('/api/panel?resource=cases'), api('/api/panel?resource=agenda'), api('/api/panel?resource=look'), api('/api/panel?resource=products'), api('/api/panel?resource=orders'), api('/api/panel?resource=delivery')]);
     var ag = both[0], ls = both[1], sv = both[2], as = both[3], bt = both[4], cs = both[5], agd = both[6], lk = both[7];
     if (ag.status === 401 || ls.status === 401) { show('pn-none'); return; }
     if (!ag.ok || !ls.ok) { show('pn-signin'); msg($('pn-signin-msg'), t('No pudimos cargar tu página. Intenta de nuevo.', 'We could not load your page. Try again.'), 'err'); return; }
@@ -960,6 +1018,7 @@
     S.agenda = agd.ok ? agd.data : null;
     if (lk.ok) S.look = lk.data.look;
     PanelProducts.set(both[8].ok ? both[8].data : null);
+    PanelOrders.set(both[9].ok ? both[9].data : null, both[10].ok ? both[10].data : null);
     renderAll();
     show('pn-app');
     miniTrack('mini_panel_view', { state: miniState().state, listings: S.listings.length, services: S.services.length, business_type: type().key });
@@ -967,6 +1026,7 @@
     var tabQ = q.get('tab'); if (tabQ) setTab(tabQ); else { try { var tl = localStorage.getItem('mini_panel_tab'); if (tl) setTab(tl); } catch (e) {} }
     if (q.get('preview')) { history.replaceState(null, '', location.pathname); openPreview(); return; }
     if (q.get('pay')) openPay();
+    PanelOrders.finishConnect();
     // Back from Mercado Pago (back_urls in api/_mercadopago.js). The webhook activates; reload once to show it.
     var mp = q.get('mp');
     if (mp) {
@@ -993,7 +1053,7 @@
     location.href = pageUrl() + (miniState().state === 'active' ? '?editar=1&v=' + Date.now() : '?vista=1');
   }
 
-  function renderAll() { renderStatus(); renderLink(); renderSetup(); renderServices(); renderAssets(); renderBot(); renderCrm(); renderAgenda(); renderLook(); renderList(); PanelProducts.render(); fillCard(); setTab(S.tab); }
+  function renderAll() { renderStatus(); renderLink(); renderSetup(); renderServices(); renderAssets(); renderBot(); renderCrm(); renderAgenda(); renderLook(); renderList(); PanelProducts.render(); PanelOrders.render(); fillCard(); setTab(S.tab); }
 
   function miniState() { return (S.plan && S.plan.mini) || { state: 'active', activeUntil: null }; }
   function renderStatus() {
@@ -1625,7 +1685,8 @@
   function renderChat() {
     $('b-chat').innerHTML = S.chat.length ? S.chat.map(function (m) {
       return '<div class="pn-bub ' + (m.role === 'bot' ? 'bot' : 'user') + '">' + escapeHtml(m.body) +
-        (m.handoff ? '<small>' + escapeHtml(t('→ Aquí te pasaría el chat a ti', '→ Here it would hand the chat to you')) + '</small>' : '') + '</div>';
+        (m.handoff ? '<small>' + escapeHtml(t('→ Aquí te pasaría el chat a ti', '→ Here it would hand the chat to you')) + '</small>' : '') +
+        (m.products && m.products.length ? '<small>' + escapeHtml(t('→ Muestra: ', '→ Shows: ') + m.products.map(function (p) { return p.name + (p.variant ? ' ' + p.variant : ''); }).join(', ')) + '</small>' : '') + '</div>';
     }).join('') : '<p class="pn-sub" style="margin:auto;text-align:center;font-size:.82rem">' + escapeHtml(t('Escribe abajo como si fueras un cliente.', 'Write below as if you were a client.')) + '</p>';
     $('b-chat').scrollTop = $('b-chat').scrollHeight;
   }
@@ -1639,7 +1700,7 @@
     $('b-send').disabled = false;
     if (!r.ok) {
       S.chat.push({ role: 'bot', body: r.data.error === 'bot_busy' ? t('(El asistente está ocupado. Intenta en un minuto.)', '(The assistant is busy. Try again in a minute.)') : t('(No se pudo responder: ', '(Could not answer: ') + errText(r.data.error) + ')' });
-    } else S.chat.push({ role: 'bot', body: r.data.reply, handoff: r.data.handoff });
+    } else S.chat.push({ role: 'bot', body: r.data.reply, handoff: r.data.handoff, products: r.data.products });
     renderChat(); $('b-say').focus();
   }
   $('b-send').onclick = sendTest;
@@ -1862,8 +1923,12 @@
 
   PanelProducts.init({ api: api, jsonOpts: jsonOpts, upload: upload, sheet: sheet, close: close, t: t, msg: msg, errText: errText });
 
+  PanelOrders.init({ api: api, jsonOpts: jsonOpts, t: t, msg: msg, errText: errText, stockChanged: PanelProducts.refresh,
+    go: function () { setTab('productos'); $('pn-sell-card').scrollIntoView({ block: 'start' }); } });
+
   /* ---------- tabs ---------- */
   function setTab(tab) {
+    if (tab === 'pedidos') tab = 'productos';   // the address in the order alerts
     if (['pagina', 'productos', 'agenda', 'clientes', 'whatsapp'].indexOf(tab) === -1 || (tab === 'productos' && !PanelProducts.offered())) tab = 'pagina';
     S.tab = tab;
     document.querySelectorAll('[data-tab]').forEach(function (el) { el.classList.toggle('pn-off-tab', el.getAttribute('data-tab') !== tab); });

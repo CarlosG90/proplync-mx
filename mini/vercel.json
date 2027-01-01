@@ -26,6 +26,9 @@
     "api/chat.js": {
       "maxDuration": 20
     },
+    "api/order.js": {
+      "maxDuration": 20
+    },
     "api/pay.js": {
       "maxDuration": 15
     },
@@ -118,6 +121,32 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/(pedido|entrega)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
         }
       ]
     },
