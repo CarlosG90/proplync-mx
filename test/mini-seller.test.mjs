@@ -93,3 +93,10 @@ test('the words match the cart: short stock and price questions (live test, 2027
   const both = await say(user('agrega dos croquetas de 10 kg, ¿cuánto es?'), { reply: 'Agrego dos: $900.', add: [{ ref, qty: 2 }] });
   assert.deepEqual(both.add, [{ id: 'a', qty: 2 }]);
 });
+
+test('an English question gets English instructions and greeting', async () => {
+  const { enforceRules } = await import('../mini/api/_bot.js');
+  assert.match(sellerContext({ store, history: user('Do you deliver? I need dog food') }).text, /en inglés/);
+  assert.ok(!/en inglés/.test(sellerContext({ store, history: user('¿Hacen envíos? ok') }).text));
+  assert.equal(enforceRules({ reply: 'Hello! Yes, we deliver.' }, { agency: { name: 'X' }, history: user('Do you deliver?') }).reply, "Hi, I'm the automated assistant of X. Yes, we deliver.");
+});

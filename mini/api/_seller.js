@@ -20,7 +20,7 @@
  * -----------------------------------------------------------------------------
  */
 import { plain } from './_delivery.js';
-import { botReply } from './_bot.js';
+import { botReply, inEnglish } from './_bot.js';
 
 const SHOW = 8, MAX_QTY = 20;
 const money = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -94,6 +94,8 @@ export function sellerContext({ store, cart = [], history = [], order = null }) 
     if (shop.pay.includes('transfer')) t.push('Los datos para transferir aparecen al confirmar el pedido: explícalo así, sin marcar handoff.');
   } else t.push('', 'Todavía no se piden productos en línea: para comprar, marca handoff.');
   if (order) t.push('', `PEDIDO ${order.number} DE ESTE CLIENTE: ${STATUS[order.status]}. Total ${money(order.total)}. Pago: ${order.paid_at ? 'confirmado' : 'aún no confirmado'}.`);
+  // The rule "answer in their language" alone was ignored: everything else in the prompt is Spanish.
+  if (inEnglish(last)) t.push('', 'EL CLIENTE ESCRIBE EN INGLÉS: escribe toda tu respuesta en inglés.');
   return { text: t.join('\n'), refs, lines, canOrder: !!shop };
 }
 

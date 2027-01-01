@@ -207,6 +207,11 @@ export function guessService(text, services) {
   return best;
 }
 
+/** Plainly English? Two common words, so a product name or "ok" alone never switches languages. Pure. */
+export function inEnglish(text) {
+  return (String(text || '').toLowerCase().match(/\b(the|do|does|you|your|i|is|are|can|how|much|what|where|need|want|have|please|deliver|hello|hi)\b/g) || []).length >= 2;
+}
+
 /**
  * The rules the model sometimes forgets, applied in code (found in the first live test, 2026-11-28):
  * the first reply of a conversation says it is an automatic assistant, and a handoff always ends with the
@@ -216,7 +221,9 @@ export function enforceRules(out, { agency = {}, bot = {}, history = [] }) {
   let reply = out.reply;
   const first = !(history || []).some((m) => m.role === 'bot');
   // The model's own "¡Hola!" is dropped first, or the visitor is greeted twice.
-  if (first && !/asistente/i.test(reply)) reply = `Hola, soy el asistente automático de ${agency.name || 'este negocio'}. ` + reply.replace(/^\s*¡?\s*(hola|buen[oa]s (días|tardes|noches))(?![a-záéíóú])[\s!.,]*/i, '');
+  const english = inEnglish([...(history || [])].reverse().find((m) => m.role !== 'bot')?.body);
+  const hello = english ? `Hi, I'm the automated assistant of ${agency.name || 'this business'}. ` : `Hola, soy el asistente automático de ${agency.name || 'este negocio'}. `;
+  if (first && !/asistente|assistant/i.test(reply)) reply = hello + reply.replace(/^\s*¡?\s*(hola|buen[oa]s (días|tardes|noches)|hello|hi)(?![a-záéíóú])[\s!.,]*/i, '');
   const hand = handoffText(agency, bot);
   if (out.handoff) {
     // The model sometimes writes the message twice: once in its own words, once verbatim. Keep its own words.
