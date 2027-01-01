@@ -271,7 +271,7 @@ export async function handleOrders(req, res, { auth, svc }, deps = {}) {
     address: o.address, notes: o.notes, courier_id: o.courier_id, expires_at: o.expires_at, track_url: trackUrl(o), courier_url: o.courier_id ? courierUrl(o) : null });
 
   if (req.method === 'GET') {
-    if (!agency || !agency.pro_until) { res.status(200).json({ offered: false, orders: [] }); return; }
+    if (!agency) { res.status(200).json({ offered: false, orders: [] }); return; }
     await expireOrders(svc, agency.id);
     const pick = () => svc.from('mini_orders').select(ORDER_FIELDS).eq('agency_id', agency.id);
     // Open orders are never pushed off the list by newer finished ones.

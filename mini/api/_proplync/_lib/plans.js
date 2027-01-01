@@ -78,7 +78,7 @@ export const MINI_PLANS = {
   negocio_month: { amount: 199, days: 30, crm: true, sold: true },
   crm: { amount: MINI_MONTHLY_PRICE_MXN, days: 30, crm: true, sold: false },
   // WebListo Pro (the store with stock). Pilot only: the operator turns it on (scripts/mini.mjs); no checkout yet.
-  pro_month: { amount: 349, days: 30, crm: true, pro: true, sold: false }
+  pro_month: { amount: 349, days: 30, crm: true, pro: true, sold: true }
 };
 
 /* The promotion can be started until the end of 7 February 2027, Mexico City time (UTC-6). */

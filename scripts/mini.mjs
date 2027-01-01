@@ -212,7 +212,7 @@ async function main() {
     const periods = Number(args.periods || 1);
     if (!Number.isInteger(periods) || periods < 1 || periods > 8) die('--periods must be a whole number from 1 to 8.');
     const planKey = args.plan || 'page';
-    if (!Object.hasOwn(MINI_PLANS, planKey) || !(MINI_PLANS[planKey].sold || MINI_PLANS[planKey].pro)) die('--plan must be starter, page, page_year, negocio, page_month, negocio_month or pro_month (the Pro pilot).');
+    if (!Object.hasOwn(MINI_PLANS, planKey) || !(MINI_PLANS[planKey].sold || MINI_PLANS[planKey].pro)) die('--plan must be starter, page, page_year, negocio, page_month, negocio_month or pro_month (Tienda).');
     return activate(svc, slug, periods, planKey);
   }
   if (cmd === 'crm') {

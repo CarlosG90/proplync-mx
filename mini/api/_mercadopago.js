@@ -45,12 +45,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** What each product costs and buys. Prices live in plans.js; this only names them. */
 export const PRODUCTS = {
-  starter: { ...MINI_PLANS.starter, title: 'WebListo · primer mes con todo incluido' },
+  starter: { ...MINI_PLANS.starter, title: 'WebListo · primer mes' },
   page: { ...MINI_PLANS.page, title: 'WebListo · Página por 3 meses' },
   page_year: { ...MINI_PLANS.page_year, title: 'WebListo · Página por 1 año' },
   negocio: { ...MINI_PLANS.negocio, title: 'WebListo · Negocio por 3 meses' },
   page_month: { ...MINI_PLANS.page_month, title: 'WebListo · Página por 1 mes' },
   negocio_month: { ...MINI_PLANS.negocio_month, title: 'WebListo · Negocio por 1 mes' },
+  pro_month: { ...MINI_PLANS.pro_month, title: 'WebListo · Tienda por 1 mes' },
   crm: { ...MINI_PLANS.crm, title: 'WebListo · lista de clientes por 1 mes' }
 };
 
@@ -60,7 +61,7 @@ export const PRODUCTS = {
  */
 export function makeReference(agencyId, product) { return `mini_${agencyId}_${product}`; }
 export function parseReference(ref) {
-  const m = /^mini_([0-9a-f-]{36})_(starter|page_year|page_month|page|negocio_month|negocio|crm)$/i.exec(String(ref || ''));
+  const m = /^mini_([0-9a-f-]{36})_(starter|page_year|page_month|page|negocio_month|negocio|pro_month|crm)$/i.exec(String(ref || ''));
   return m && UUID.test(m[1]) ? { agencyId: m[1].toLowerCase(), product: m[2].toLowerCase() } : null;
 }
 
@@ -199,7 +200,7 @@ export async function applyOrder(svc, order, checked, now = Date.now()) {
   }
   try {
     const { data: agency, error } = await svc.from('agencies')
-      .select('id, name, slug, plan, plan_expires_at, crm_until').eq('id', checked.agencyId).maybeSingle();
+      .select('id, name, slug, plan, plan_expires_at, crm_until, pro_until').eq('id', checked.agencyId).maybeSingle();
     if (error) throw error;
     // Money arrived for something that is no longer a WebListo page: keep the row, the operator sorts it out.
     if (!agency || String(agency.plan || '').toLowerCase() !== 'mini') return { applied: false, reason: 'not_a_mini_page', agency };
@@ -211,6 +212,7 @@ export async function applyOrder(svc, order, checked, now = Date.now()) {
       // One update for both dates: a retry after a failure can't leave the page extended without its CRM.
       const patch = { plan_expires_at: until };
       if (p.crm) patch.crm_until = extendCrm(agency.crm_until, p.days, now);
+      if (p.pro) patch.pro_until = extendCrm(agency.pro_until, p.days, now);
       const { error: e1 } = await svc.from('agencies').update(patch).eq('id', agency.id);
       if (e1) throw e1;
       const { error: e2 } = await svc.from('listings').update({ status: 'published' }).eq('agency_id', agency.id).eq('status', 'draft');

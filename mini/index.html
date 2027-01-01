@@ -550,7 +550,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       </fieldset>
       <button class="btn btn-gold" type="submit" data-es="Crear mi página" data-en="Create my page">Crear mi página</button>
       <div class="mn-msg" id="mn-start-msg" role="alert"></div>
-      <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49, con todo incluido.</b> Para negocios nuevos, hasta el 7 de febrero. Un solo pago; después, desde $99 al mes. Ves tu página terminada antes de pagar." data-en="<b>Your first month for MXN 49, everything included.</b> For new businesses, until 7 February. One payment; then from MXN 99 a month. You see your finished page before you pay."><b>Tu primer mes por $49, con todo incluido.</b> Para negocios nuevos, hasta el 7 de febrero. Un solo pago; después, desde $99 al mes. Ves tu página terminada antes de pagar.</p><p class="mn-price-line no-promo" data-es="<b>Desde $99 al mes, sin cargos automáticos.</b> Ves tu página terminada antes de pagar." data-en="<b>From MXN 99 a month, no automatic charges.</b> You see your finished page before you pay."><b>Desde $99 al mes, sin cargos automáticos.</b> Ves tu página terminada antes de pagar.</p>
+      <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49, con agenda y clientes.</b> Para negocios nuevos, hasta el 7 de febrero. Un solo pago; después, desde $99 al mes. Ves tu página terminada antes de pagar." data-en="<b>Your first month for MXN 49, with bookings and clients.</b> For new businesses, until 7 February. One payment; then from MXN 99 a month. You see your finished page before you pay."><b>Tu primer mes por $49, con agenda y clientes.</b> Para negocios nuevos, hasta el 7 de febrero. Un solo pago; después, desde $99 al mes. Ves tu página terminada antes de pagar.</p><p class="mn-price-line no-promo" data-es="<b>Desde $99 al mes, sin cargos automáticos.</b> Ves tu página terminada antes de pagar." data-en="<b>From MXN 99 a month, no automatic charges.</b> You see your finished page before you pay."><b>Desde $99 al mes, sin cargos automáticos.</b> Ves tu página terminada antes de pagar.</p>
     </form>
     <div class="mn-visual" aria-hidden="true">
       <div class="mn-phone"><div class="mn-screen" id="mn-demo"></div></div>
@@ -786,7 +786,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 <section class="mn-sec" id="precios">
   <div class="mn-wrap">
     <h2 class="only-promo" data-es="Empieza con un mes por $49" data-en="Start with one month for MXN 49">Empieza con un mes por $49</h2>
-    <h2 class="no-promo" data-es="Dos planes, sin cargos automáticos" data-en="Two plans, no automatic charges">Dos planes, sin cargos automáticos</h2>
+    <h2 class="no-promo" data-es="Tres planes, sin cargos automáticos" data-en="Three plans, no automatic charges">Tres planes, sin cargos automáticos</h2>
     <!-- Every line here must be true in the code: prices and dates in api/_lib/plans.js (MINI_PLANS, MINI_PROMO_ENDS),
          limits there (10 listings) and in _services.js (20). The promotion hides itself: see .only-promo and the script in <head>. -->
     <div class="mn-plan only-promo">
@@ -838,6 +838,18 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
           <div><b>Luis R.</b><span data-es="Nuevo" data-en="New">Nuevo</span><em data-es="Debe $1,200" data-en="Owes MXN 1,200">Debe $1,200</em></div>
           <div><b>Carmen T.</b><span data-es="Terminado" data-en="Done">Terminado</span><em data-es="Pagado" data-en="Paid">Pagado</em></div>
         </figure>
+      </div>
+      <div class="mn-tier">
+        <h3 data-es="Tienda" data-en="Shop">Tienda</h3>
+        <p class="amt"><b>$349</b> <span data-es="al mes" data-en="a month">al mes</span></p>
+        <p class="alt" data-es="Para vender productos con pedidos y entregas." data-en="To sell products with orders and delivery.">Para vender productos con pedidos y entregas.</p>
+        <ul class="mn-feats">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Todo lo del plan Negocio" data-en="Everything in the Negocio plan">Todo lo del plan Negocio</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Hasta 300 productos con precio, foto y existencias" data-en="Up to 300 products with price, photo and stock">Hasta 300 productos con precio, foto y existencias</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Pedidos con envío por colonia o para recoger" data-en="Orders with delivery by area, or pickup">Pedidos con envío por colonia o para recoger</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Liga para tu repartidor y seguimiento para tu cliente" data-en="A link for your courier and tracking for your client">Liga para tu repartidor y seguimiento para tu cliente</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tu agente de ventas arma el carrito con tu cliente" data-en="Your sales agent builds the cart with your client">Tu agente de ventas arma el carrito con tu cliente</span></li>
+        </ul>
       </div>
     </div>
     <a class="btn btn-outline js-start no-promo mn-tier-cta" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>

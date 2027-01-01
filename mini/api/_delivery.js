@@ -147,7 +147,8 @@ export async function handleDelivery(req, res, { auth, svc }, deps = {}) {
   const ag = await svc.from('agencies').select('pro_until').eq('id', id).maybeSingle();
   if (ag.error) throw ag.error;
   // Turning orders off must always work, also after the plan ends.
-  if (!proActive(ag.data, deps.now) && !(req.method === 'PUT' && body.orders_on === false && Object.keys(body).length === 1)) { fail(402, 'upgrade_required'); return; }
+  // Same rule as products: settings can be prepared before the first payment; a lapsed shop must renew.
+  if (!proActive(ag.data, deps.now) && ag.data?.pro_until && !(req.method === 'PUT' && body.orders_on === false && Object.keys(body).length === 1)) { fail(402, 'upgrade_required'); return; }
 
   if (req.method === 'PUT') {
     const { shop, error } = cleanShop(body);

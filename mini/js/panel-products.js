@@ -61,9 +61,12 @@ window.PanelProducts = (function () {
         (cover ? '<div class="pn-thumb" style="background-image:url(\'' + cover + '\')"></div>' : anyPhoto ? '<div class="pn-thumb"></div>' : '') +
         '<div class="pn-item-main"><div class="pn-item-title">' + h(p.name) + '</div>' + (p.variant ? '<div class="pn-prod-var">' + h(p.variant) + '</div>' : '') +
         '<div class="pn-item-meta"><span>' + h(money(p.price)) + '</span>' + stockPill(p) + '</div></div>' +
-        '<button class="pn-btn pn-line pn-edit" type="button" data-prod="' + h(p.id) + '"' + (P.active ? '' : ' disabled') + '>' + h(t('Editar', 'Edit')) + '</button></li>';
+        '<button class="pn-btn pn-line pn-edit" type="button" data-prod="' + h(p.id) + '"' + (locked() ? ' disabled' : '') + '>' + h(t('Editar', 'Edit')) + '</button></li>';
     }).join('') : '<li class="pn-sub" style="padding:8px 2px">' + h(t('Nada con ese nombre.', 'Nothing by that name.')) + '</li>';
   }
+
+  /* Only a shop that was paid and ended is read-only; one never paid can be filled before buying. */
+  function locked() { return !P.active && !!P.until; }
 
   function render() {
     if (!H) return;
@@ -71,12 +74,13 @@ window.PanelProducts = (function () {
     $('pn-prod-used').textContent = n + ' / ' + P.limit;
     $('pn-prod-q').hidden = n < 8;
     $('pn-prod-q').placeholder = t('Buscar producto', 'Search products');
-    $('pn-prod-off').hidden = P.active;
-    $('pn-prod-off').textContent = t('Tu plan Pro venció: tus productos están guardados, pero no se ven en tu página. Renueva para editarlos.',
-      'Your Pro plan ended: your products are saved but not shown on your page. Renew to edit them.');
-    $('pn-prod-new').disabled = !P.active || n >= P.limit;
-    $('pn-prod-paste').disabled = !P.active || n >= P.limit;
+    $('pn-prod-off').hidden = !locked();
+    $('pn-prod-off').textContent = t('Tu tienda venció: tus productos están guardados, pero no se ven en tu página. Renueva para editarlos.',
+      'Your shop ended: your products are saved but not shown on your page. Renew to edit them.');
+    $('pn-prod-new').disabled = locked() || n >= P.limit;
+    $('pn-prod-paste').disabled = locked() || n >= P.limit;
     renderList();
+    if (H.changed) H.changed();
   }
 
   /* ---------- editor ---------- */
@@ -194,5 +198,6 @@ window.PanelProducts = (function () {
     $('pp-add').onclick = addFound;
   }
 
-  return { init: init, set: set, render: render, refresh: refresh, offered: function () { return P.offered; } };
+  return { init: init, set: set, render: render, refresh: refresh, offered: function () { return P.offered; },
+    state: function () { return { offered: P.offered, active: P.active, until: P.until, count: P.products.length }; } };
 })();
