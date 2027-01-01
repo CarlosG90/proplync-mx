@@ -91,6 +91,7 @@ export function sellerContext({ store, cart = [], history = [], order = null }) 
     } else t.push('No hay entrega a domicilio.');
     if (shop.pickup) t.push(`Puede recoger${shop.pickup_address ? ' en ' + shop.pickup_address : ' en la tienda'}.`);
     t.push(`Formas de pago: ${shop.pay.map((x) => ({ cash: 'efectivo al recibir', transfer: 'transferencia', online: 'Mercado Pago' }[x])).join(', ')}. El pedido se confirma con el botón "Ver pedido" de la página, no en este chat.`);
+    if (shop.pay.includes('transfer')) t.push('Los datos para transferir aparecen al confirmar el pedido: explícalo así, sin marcar handoff.');
   } else t.push('', 'Todavía no se piden productos en línea: para comprar, marca handoff.');
   if (order) t.push('', `PEDIDO ${order.number} DE ESTE CLIENTE: ${STATUS[order.status]}. Total ${money(order.total)}. Pago: ${order.paid_at ? 'confirmado' : 'aún no confirmado'}.`);
   return { text: t.join('\n'), refs, lines, canOrder: !!shop };
@@ -115,22 +116,42 @@ export function unsafeClaim(reply, known, ctx) {
 export function resolveRefs(out, ctx) {
   const at = (r) => { const m = /^P(\d{1,2})$/i.exec(String(r || '').trim()); return m ? ctx.refs[Number(m[1]) - 1] : null; };
   const show = [...new Set((Array.isArray(out.show) ? out.show : []).map(at).filter(Boolean))].slice(0, 4);
-  const add = [];
+  const add = [], short = [];
   if (ctx.canOrder) for (const x of (Array.isArray(out.add) ? out.add : []).slice(0, 6)) {
     const p = at(x && x.ref), qty = Number(x && x.qty);
     if (!p || p.out || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY || add.some((a) => a.id === p.id)) continue;
     const have = (ctx.lines.find((l) => l.p === p) || { qty: 0 }).qty;
-    if (p.left && have + qty > p.left) continue;
+    if (p.left && have + qty > p.left) { short.push({ p, have }); continue; }
     add.push({ id: p.id, qty });
   }
-  return { products: show, add };
+  return { products: show, add, short };
+}
+
+// "¿Cuánto es…?" asks for a price: nothing goes to the cart unless the same message also asks for it.
+const ASKS_PRICE = /\b(cuanto|precio|cuesta|cuestan|how much)\b/;
+const ASKS_ADD = /\b(agrega|agregame|agregar|anade|anademe|pon|ponme|quiero|dame|llevo|mandame|add)\b/;
+const SAYS_ADDED = /(agrego|agregamos|agregué|añado|añadimos|añadí|se agregan?|se añaden?)(?![a-záéíóú])/i;
+
+/**
+ * The words must match what really went to the cart: the model once answered "se añaden 5" with 3 in
+ * stock, so nothing was added (live test, 2027-01-01). Pure.
+ */
+export function honestCart(reply, { add, short }, asked, tu) {
+  const said = plain(asked);
+  if (ASKS_PRICE.test(said) && !ASKS_ADD.test(said)) add = [];
+  if (short.length) {
+    const why = short.map(({ p, have }) => `De ${p.name}${p.variant ? ' ' + p.variant : ''} solo quedan ${p.left}${have ? ` y ya ${tu ? 'llevas' : 'lleva'} ${have} en el carrito` : ''}.`).join(' ');
+    return { reply: `${why} ${tu ? '¿Cuántas quieres que agregue?' : '¿Cuántas quiere que agregue?'}`, add };
+  }
+  if (!add.length && SAYS_ADDED.test(reply.replace(/¿[^?]*\?/g, ''))) return { reply: `Todavía no hay nada nuevo en el carrito. ${tu ? 'Usa' : 'Use'} el botón "Agregar" del producto.`, add };
+  return { reply, add };
 }
 
 export const SELLER_RULES = [
   'VENTAS (tienda en línea):',
   'a. Ofrece solo productos de PRODUCTOS, con su precio exacto. Uno AGOTADO no se ofrece como disponible: dilo y sugiere el más parecido.',
   'b. "show": hasta 4 referencias (P1, P2…) de los productos de los que hablas; la página muestra la foto, el precio y el botón. No repitas la lista completa en el texto.',
-  'c. "add": solo cuando el cliente pide claramente agregar o comprar un producto concreto y sabes cuál es; si hay varias presentaciones, pregunta cuál. Es lo que se SUMA al carrito, no lo que ya está. Para quitar o cambiar cantidades, dile que use el botón "Ver pedido".',
+  'c. "add": solo cuando el cliente pide claramente agregar o comprar un producto concreto y sabes cuál es; si hay varias presentaciones, pregunta cuál. Es lo que se SUMA al carrito, no lo que ya está. Para quitar o cambiar cantidades, dile que use el botón "Ver pedido", sin marcar handoff.',
   'd. Después de resolver lo que pidió puedes sugerir UN complemento que esté en PRODUCTOS. Si no le interesa, no insistas.',
   'e. No hay descuentos, regalos ni apartados fuera de lo escrito en CONOCIMIENTO. Si regatea, dilo con amabilidad y marca handoff.',
   'f. Nunca digas que un pago fue recibido ni que un pedido quedó hecho. El cliente lo confirma en "Ver pedido". Un comprobante lo revisa el negocio.',
@@ -151,5 +172,7 @@ export async function sellerReply(ctx, { store, cart, order, history }, deps = {
     return { reply: (some.matched ? 'Estos son los precios que tengo registrados. ' : '') + `No puedo ofrecer otro precio ni confirmar pagos por aquí. ${ctx.bot.handoff || (tu ? 'Déjanos tus datos y te contestamos.' : 'Déjenos sus datos y le contestamos.')}`,
       handoff: true, products: some.matched ? some.products.slice(0, 4) : [], add: [] };
   }
-  return { reply: out.reply, handoff: !!out.handoff, ...resolveRefs(out, sell) };
+  const cards = resolveRefs(out, sell);
+  const { reply, add } = honestCart(out.reply, cards, history[history.length - 1].body, ctx.bot && ctx.bot.tone === 'tu');
+  return { reply, handoff: !!out.handoff, products: cards.products, add };
 }

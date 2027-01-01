@@ -81,3 +81,15 @@ test('chat endpoint: a shop gets the seller with its cart; other pages the usual
   const [b] = await run(null); assert.equal(b.b.reply, 'normal'); assert.ok(!('products' in b.b));
   assert.equal((await run(store, { order: 'x.y' }))[1].order, null);
 });
+
+test('the words match the cart: short stock and price questions (live test, 2027-01-01)', async () => {
+  const c = sellerContext({ store, history: user('agrega cinco croquetas de 10 kg') }), ref = 'P' + (c.refs.findIndex((p) => p.id === 'a') + 1);
+  const over = await say(user('agrega cinco croquetas de 10 kg'), { reply: 'Se añaden 5 al carrito.', add: [{ ref, qty: 5 }] });
+  assert.deepEqual(over.add, []); assert.match(over.reply, /solo quedan 3/); assert.ok(!/añaden/.test(over.reply));
+  const none = await say(user('agrega cinco croquetas de 10 kg'), { reply: 'Se añaden 5 al carrito.' });
+  assert.match(none.reply, /Todavía no hay nada nuevo/);
+  const asked = await say(user('¿cuánto es dos croquetas de 10 kg?'), { reply: 'Serían $900. ¿Las agrego?', add: [{ ref, qty: 2 }] });
+  assert.deepEqual(asked.add, []); assert.match(asked.reply, /\$900/);
+  const both = await say(user('agrega dos croquetas de 10 kg, ¿cuánto es?'), { reply: 'Agrego dos: $900.', add: [{ ref, qty: 2 }] });
+  assert.deepEqual(both.add, [{ id: 'a', qty: 2 }]);
+});

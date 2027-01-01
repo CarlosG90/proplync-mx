@@ -215,7 +215,8 @@ export function guessService(text, services) {
 export function enforceRules(out, { agency = {}, bot = {}, history = [] }) {
   let reply = out.reply;
   const first = !(history || []).some((m) => m.role === 'bot');
-  if (first && !/asistente/i.test(reply)) reply = `Hola, soy el asistente automático de ${agency.name || 'este negocio'}. ` + reply;
+  // The model's own "¡Hola!" is dropped first, or the visitor is greeted twice.
+  if (first && !/asistente/i.test(reply)) reply = `Hola, soy el asistente automático de ${agency.name || 'este negocio'}. ` + reply.replace(/^\s*¡?\s*(hola|buen[oa]s (días|tardes|noches))(?![a-záéíóú])[\s!.,]*/i, '');
   const hand = handoffText(agency, bot);
   if (out.handoff) {
     // The model sometimes writes the message twice: once in its own words, once verbatim. Keep its own words.
