@@ -5,7 +5,7 @@
    until the visitor taps "Aceptar" in the bar below; "Rechazar" (or closing the tab) keeps the page as before.
    WHY ONLY LANDING AND PANEL: this script is not loaded on the public customer pages (/:slug, p.html). Those
    visitors are our customers' clients, not ours, and must never be tracked for WebListo's ads.
-   WHAT IT SENDS: the funnel step (page view, preview, sign-up, checkout, purchase value). No email, phone, name
+   WHAT IT SENDS: the funnel step (page view, "create my page" tap, preview, sign-up, checkout, purchase value). No email, phone, name
    or page content: it rides on the anonymous events miniTrack already records (js/track.js).
    PIXEL: dataset "WebListo" in the WebListo Meta portfolio (public id, safe in the browser).
    Load after js/track.js. */
@@ -44,7 +44,9 @@
   /* Our own funnel names → Meta's standard events. */
   function onEvent(name, props) {
     props = props || {};
-    if (name === 'mini_preview') send('ViewContent', props.business_type ? { content_category: props.business_type } : {});
+    // mini_start ("Crear mi página") comes long before a sign-up: the earliest sign of interest Meta can learn from.
+    if (name === 'mini_start') send('Lead', props.business_type && props.business_type !== 'none' ? { content_category: props.business_type } : {});
+    else if (name === 'mini_preview') send('ViewContent', props.business_type ? { content_category: props.business_type } : {});
     else if (name === 'mini_signup') send('CompleteRegistration', props.business_type ? { content_category: props.business_type } : {});
     else if (name === 'mini_checkout_open') {
       try { sessionStorage.setItem('wl_product', PRICES[props.product] ? props.product : 'page'); } catch (e) {}

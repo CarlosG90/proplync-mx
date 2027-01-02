@@ -39,3 +39,19 @@ test('the privacy text discloses the pixel in both languages', () => {
   assert.ok(h.includes('Meta pixel'));
   assert.ok(!h.includes('No usamos cookies de publicidad'));
 });
+
+test('tapping "Crear mi página" reaches Meta as Lead, only after consent', () => {
+  const run = (consent) => {
+    const calls = [];
+    const window = { fbq: (...a) => calls.push(a) };
+    const el = () => ({ style: {}, setAttribute() {}, appendChild() {} });
+    const document = { readyState: 'loading', addEventListener() {}, createElement: el, getElementsByTagName: () => [] };
+    const localStorage = { getItem: (k) => (k === 'wl_ads_consent' ? consent : null), setItem() {} };
+    new Function('window', 'document', 'localStorage', read('js/meta-pixel.js'))(window, document, localStorage);
+    window.miniTrack('mini_start', { business_type: 'belleza' });
+    return calls.filter((c) => c[1] === 'Lead');
+  };
+  assert.deepEqual(run('yes'), [['track', 'Lead', { content_category: 'belleza' }]]);
+  assert.deepEqual(run(null), []);
+  assert.deepEqual(run('no'), []);
+});
