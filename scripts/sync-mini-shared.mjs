@@ -29,7 +29,7 @@ const API = join(ROOT, 'api');
 const OUT = join(ROOT, 'mini', 'api', '_proplync');
 // What mini/api/*.js imports from PropLync. The rest follows from their imports.
 export const ENTRIES = ['onboard.js', 'extract.js', 'my-listings.js',
-  '_lib/auth.js', '_lib/supabase.js', '_lib/ratelimit.js', '_lib/health.js', '_lib/plans.js', '_lib/notify.js', '_lib/events.js'];
+  '_lib/auth.js', '_lib/supabase.js', '_lib/ratelimit.js', '_lib/health.js', '_lib/plans.js', '_lib/notify.js', '_lib/events.js', '_lib/redis.js'];
 
 const IMPORT = /(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
 

@@ -15,6 +15,7 @@ function fakeSvc({ user = { id: 'u1' }, member = null } = {}) {
   const chain = (table) => {
     const q = {
       select() { return q; }, eq() { return q; }, limit() { return q; },
+      upsert: async () => ({ error: null }),
       maybeSingle: async () => ({ data: table === 'agency_members' ? member : null }),
       update(v) { writes.updates.push({ table, v }); return { eq: async () => ({ error: null }) }; },
       // insert(...).select(...) as supabase-js does: the handler reads the new listing ids back
@@ -142,7 +143,16 @@ test('a WebListo page holds 10 listings, paid or not; other plans unchanged', ()
   assert.equal(planStatus({ plan: 'pro' }, 1).mini, null);
 });
 
-test('no WhatsApp number: accepted, saved as empty, and the page chat is turned on', async () => {
+test('a new page starts with the AI employee on, next to WhatsApp', async () => {
+  const svc = fakeSvc(); const res = fakeRes(); const chats = [];
+  const from = svc.from;
+  svc.from = (table) => (table === 'mini_bot' ? { upsert: async (v) => { chats.push(v); return {}; } } : from(table));
+  await handleMiniSignup(req(body()), res, { env: OPEN, svc, provisionAgency: provision, notifyOperator: quiet });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(chats, [{ agency_id: 'a1', contact_mode: 'both' }]);
+});
+
+test('no WhatsApp number: accepted, saved as empty, and the page chat is on', async () => {
   const svc = fakeSvc(); const res = fakeRes(); const chats = [];
   const from = svc.from;
   svc.from = (table) => (table === 'mini_bot' ? { upsert: async (v) => { chats.push(v); return {}; } } : from(table));

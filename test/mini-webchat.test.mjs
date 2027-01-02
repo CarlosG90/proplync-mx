@@ -113,3 +113,23 @@ test('webchat.js: never opens by itself, and its written answers match the price
   assert.match(js, /\$99 pesos al mes, \$249 por 3 meses/); assert.match(page, /desde \$99 al mes/);
   assert.match(js, /WL_START/); assert.match(page, /window\.WL_START = /);
 });
+
+test('a customer page stops at its monthly cap and the owner is told once; a shop gets more', async () => {
+  const { MINI_CHAT_CAP } = await import('../api/_lib/plans.js');
+  const row = { id: 'ag1', name: 'X', plan: 'mini', plan_expires_at: ACTIVE.plan_expires_at };
+  const run = async (used, store = null) => {
+    let mails = 0, asked = 0;
+    const r = res();
+    await handler(post({ slug: 'un-negocio', messages: [{ role: 'user', body: 'hola' }] }), r, deps({
+      getServiceClient: () => svc(row), loadPageChat: async () => ({ mode: 'both', questions: [] }),
+      loadStore: async () => store, countReply: async () => used, alertOwner: async () => { mails++; },
+      botReply: async () => { asked++; return { reply: 'ok' }; }, sellerReply: async () => { asked++; return { reply: 'ok', products: [], add: [] }; }
+    }));
+    return [r.statusCode, asked, mails];
+  };
+  assert.deepEqual(await run(MINI_CHAT_CAP.page), [200, 1, 0]);
+  assert.deepEqual(await run(MINI_CHAT_CAP.page + 1), [503, 0, 1]);
+  assert.deepEqual(await run(MINI_CHAT_CAP.page + 2), [503, 0, 0]);
+  assert.deepEqual(await run(MINI_CHAT_CAP.page + 1, { products: [] }), [200, 1, 0]);
+  assert.deepEqual(await run(null), [200, 1, 0]);   // counter unreachable: answer
+});

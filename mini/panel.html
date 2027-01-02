@@ -1651,7 +1651,7 @@
     var mode = e.target.value;
     var r = await api('/api/panel?resource=bot', jsonOpts('PUT', { contact_mode: mode }));
     if (!r.ok) { msg($('pc-mode-msg'), errText(r.data.error), 'err'); renderPageChat(); return; }
-    S.botInfo.page.mode = mode; renderPageChat();
+    S.botInfo.page.mode = mode; renderPageChat(); renderShopBuy();
     msg($('pc-mode-msg'), mode === 'whatsapp' ? t('Chat apagado.', 'Chat off.')
       : t('Listo. Guarda tus preguntas y respuestas abajo; en tu página se ve en un minuto.', 'Done. Save your questions and answers below; your page updates within a minute.'), 'ok');
   });
@@ -1946,7 +1946,7 @@
       [p.count > 0, t('Agrega tus productos', 'Add your products'), 'pn-prod-card'],
       [!!(sh.pickup || (sh.delivery && o.zones)), t('Pon tus colonias o «pasa a recoger»', 'Add your areas or pickup'), 'pn-sell-card'],
       [!!sh.orders_on, t('Guarda y recibe pedidos', 'Save and take orders'), 'pn-sell-card'],
-      [!!(S.bot && S.bot.enabled), t('Enciende tu agente de ventas', 'Turn on your sales agent'), 'pn-bot-card']
+      [!!(S.botInfo && S.botInfo.page && S.botInfo.page.mode !== 'whatsapp'), t('Enciende tu agente de ventas', 'Turn on your sales agent'), 'pn-bot-card']
     ];
     if (o.push) steps.push([o.device, t('Activa los avisos de pedidos en este teléfono', 'Turn on order alerts on this phone'), 'pn-orders-card']);
     var left = steps.filter(function (x) { return !x[0]; });
