@@ -30,10 +30,13 @@
  * Groq's free tier is shared with the WhatsApp bot. 30 turns an hour per visitor
  * is a long conversation; more is a script. A busy Groq (429) is a 503 the
  * widget shows as "try again or write on WhatsApp", never a crash.
+ * A customer's page also has a monthly cap (MINI_CHAT_CAP): past it the widget asks for the visitor's details
+ * and the owner is told once. If the counter is unreachable the chat answers (fails open, like the rate limit).
  * -----------------------------------------------------------------------------
  */
 import { getServiceClient } from './_proplync/_lib/supabase.js';
-import { pageActive } from './_proplync/_lib/plans.js';
+import { pageActive, MINI_CHAT_CAP } from './_proplync/_lib/plans.js';
+import { redisIncr } from './_proplync/_lib/redis.js';
 import { enforceRateLimit } from './_proplync/_lib/ratelimit.js';
 import { safeDetail, logDegraded } from './_proplync/_lib/health.js';
 import { loadBotContext, botReply, pageHandoffText } from './_bot.js';
@@ -65,6 +68,9 @@ export function cleanHistory(messages) {
   if (!history.length || history[history.length - 1].role !== 'user') return null;
   return history;
 }
+
+/** This month's AI replies for one page, counting this one; null (never over) when Redis can't say. */
+const countReply = (agencyId, now = new Date()) => redisIncr(`chatcap:${agencyId}:${now.toISOString().slice(0, 7)}`, 40 * 86400);
 
 export default async function handler(req, res, deps = {}) {
   res.setHeader('Cache-Control', 'no-store');
@@ -108,6 +114,15 @@ export default async function handler(req, res, deps = {}) {
     const bot = { ...ctx.bot, handoff: site ? webHandoffText(ctx.agency, ctx.bot) : pageHandoffText(ctx.bot) };
     // A shop with products (WebListo Pro) answers with its seller; every other page as always.
     const store = site ? null : await (deps.loadStore || loadStore)(svc, ag.id);
+    if (!site) {
+      const cap = MINI_CHAT_CAP[store ? 'shop' : 'page'];
+      const used = await (deps.countReply || countReply)(ag.id);
+      if (used > cap) {
+        if (used === cap + 1) await (deps.alertOwner || alertOwner)(ag.id, 'Tu empleado de IA llegó a su límite del mes',
+          [['Respuestas este mes', String(cap)], ['Mientras tanto', 'Tus clientes te dejan sus datos y siguen viendo tus preguntas frecuentes.']]);
+        res.status(503).json({ error: 'chat_cap' }); return;
+      }
+    }
     let out;
     if (store) {
       const own = b.order ? await orderByToken(svc, b.order, 'buyer') : null;

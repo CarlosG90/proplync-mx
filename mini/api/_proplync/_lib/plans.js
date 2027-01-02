@@ -68,6 +68,10 @@ export const MINI_MONTHLY_PRICE_MXN = 149;
    Página plan; `negocio` adds the client CRM; `starter` is the opening promotion: one month with
    everything, once per business, so the owner has bookings and clients in it when it is time to renew.
    `crm` is the old add-on: no longer sold, kept so a payment already on its way is still applied. */
+// AI replies a page's chat gives per calendar month (UTC). Without it one script could run up the model bill.
+// About MXN 10 at 300 and MXN 50 at 1,500 (2027-01 estimate). The landing's FAQ quotes both numbers.
+export const MINI_CHAT_CAP = { page: 300, shop: 1500 };
+
 export const MINI_PLANS = {
   starter: { amount: 49, days: 30, crm: true, sold: true },
   page: { amount: MINI_PRICE_MXN, days: MINI_PERIOD_DAYS, crm: false, sold: true },

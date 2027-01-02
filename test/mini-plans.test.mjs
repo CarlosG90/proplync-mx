@@ -160,12 +160,14 @@ test('the landing quotes the monthly price and what the longer plans save', () =
 
 test('each niche ad link borrows a real template and speaks both languages', () => {
   const src = read('mini/index.html').match(/var NICHE = (\{[\s\S]*?\n  \});/)[1];
-  const niches = new Function('return ' + src)();
+  const shared = ['x', 'y'];
+  const niches = new Function('PRICES', 'BOOKS', 'LINK', 'return ' + src)(shared, shared, shared);
   assert.deepEqual(Object.keys(niches).sort(), ['barberia', 'entrenador', 'fisioterapia']);
   for (const [key, n] of Object.entries(niches)) {
     assert.ok(['professional', 'trades', 'beauty', 'commerce', 'general'].includes(n.type), key);
-    assert.equal(n.hero.length, 4, key);
-    assert.ok(n.hero.every(Boolean), key);
+    // three ticks under the shared headline, each [es, en]; PRICES/BOOKS/LINK are the shared ones
+    assert.equal(n.hero.length, 3, key);
+    assert.ok(n.hero.every(([es, en]) => es && en), key);
     assert.ok(n.services.length >= 3 && n.services.every(([es, en]) => es && en), key);
     assert.equal(n.demo[1].length, 3, key);
   }
@@ -217,7 +219,14 @@ test('a shop ending with its page gets one notice; ending alone it gets its own'
 
 test('the landing offers the agent and the shop, and no longer says the first month includes everything', () => {
   const page = read('mini/index.html');
-  assert.match(page, /id="agente"[\s\S]*id="tienda"[\s\S]*\$349 al mes[\s\S]*id="precios"/);
+  // the AI employee and the shop come right under the hero, and every price card leads with the employee
+  assert.match(page, /id="agente"[\s\S]*id="tienda"[\s\S]*\$349 al mes[\s\S]*id="que-hace"[\s\S]*id="precios"/);
+  assert.match(page, />Con un <em>empleado de IA<\/em> que vende por ti 24\/7<\/h1>/);
+  const cards = page.slice(page.indexOf('id="precios"')).split('<ul class="mn-feats">').slice(1);
+  assert.equal(cards.length, 4);
+  for (const c of cards) assert.match(c.split('</li>')[0], /Empleado de IA 24\/7/);
+  // the FAQ quotes the caps the server applies
+  assert.ok(page.includes(`Hasta ${plans.MINI_CHAT_CAP.page} respuestas al mes, y ${plans.MINI_CHAT_CAP.shop.toLocaleString('en-US')} con el plan Tienda`));
   assert.doesNotMatch(page + read('mini/js/webchat.js') + read('mini/panel.html'), /todo incluido|everything included/i);
 });
 

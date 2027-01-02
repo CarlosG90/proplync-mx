@@ -161,11 +161,12 @@ export async function handleMiniSignup(req, res, deps = {}) {
     const { error: upErr } = await svc.from('agencies')
       .update({ ...extra, whatsapp_number: whatsapp || null, plan_expires_at: null, business_type: businessType }).eq('id', agency.id);
     if (upErr) throw upErr;
-    if (!whatsapp) {
-      // So visitors still have a way to reach the owner (supabase/032). Never fails the sign-up.
+    // The page's AI agent starts on, next to WhatsApp: it is what the landing sells, and an owner who never opens
+    // that tab would not see it work (supabase/032). Pages made before keep what they chose. Never fails the sign-up.
+    try {
       const { error: cErr } = await svc.from('mini_bot').upsert({ agency_id: agency.id, contact_mode: 'both' }, { onConflict: 'agency_id' });
       if (cErr) logDegraded('onboard:mini-chat', cErr);
-    }
+    } catch (e) { logDegraded('onboard:mini-chat', e); }
     // The ids come back so the page can attach the photos the agent picked (uploaded
     // under <agencyId>/… once they are a member, then saved through my-listings).
     if (rows.length) {
