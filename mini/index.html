@@ -99,6 +99,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-hero h1 em,.mn-end h2 em{font-style:italic;font-weight:400;background:var(--metal-text);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
   .mn-hero .lede{color:rgba(255,255,255,.88);font-size:1.12rem;line-height:1.5;max-width:34em;margin-top:var(--sp-4)}
 
+  .mn-hero h1 em{white-space:nowrap}
   .mn-eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#d9bd85;margin:0 0 var(--sp-3)}
   .mn-light .mn-eyebrow{color:#7c5b22}
   .mn-points{list-style:none;margin:var(--sp-5) 0 0;padding:0;display:grid;gap:10px;max-width:34em}
@@ -444,6 +445,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   .mn-tier .mn-feats svg{color:var(--gold-deep)}
   .mn-tier .eq{margin-top:2px;color:var(--on-sand-dim);font-size:.95rem;line-height:1.45}
   .mn-tier .eq + .alt{margin-top:var(--sp-3);color:var(--ink);font-weight:600}
+  .mn-crm-ex b,.mn-crm-ex span,.mn-crm-ex em{white-space:nowrap}
   .mn-crm-ex{margin:var(--sp-6) 0 0;background:#fff;border:1px solid var(--sand-2);border-radius:14px;padding:4px 14px}
   .mn-crm-ex figcaption{padding:8px 0;font-size:.8rem;color:var(--on-sand-dim)}
   .mn-crm-ex div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--sand-2);font-size:.92rem;color:var(--ink)}
@@ -497,9 +499,16 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     .mn-how-list li::before{display:block;margin-bottom:var(--sp-3)}
     .mn-ex-row{grid-template-columns:262px 1fr;gap:var(--sp-16);max-width:980px}
     .mn-pv-grid{grid-template-columns:repeat(2,1fr)}
-    .mn-tiers{grid-template-columns:1fr 1fr}
-    .mn-tier{padding:var(--sp-8) var(--sp-8) var(--sp-8) 0}
-    .mn-tier + .mn-tier{padding:var(--sp-8) 0 var(--sp-8) var(--sp-8);border-left:1px solid var(--sand-2)}
+    .mn-tiers{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .mn-tier{padding:var(--sp-8) var(--sp-5)}
+    .mn-tier:first-child{padding-left:0}
+    .mn-tier:last-child{padding-right:0}
+    .mn-tier + .mn-tier{border-left:1px solid var(--sand-2)}
+    .mn-tier .eq{min-height:1.45em}
+    .mn-tier .eq + .alt{min-height:3.2em}
+    .mn-crm-ex{padding:4px 10px}
+    .mn-crm-ex div{gap:6px;font-size:.84rem}
+    .mn-crm-ex em{min-width:0}
   }
   @media (max-width:560px){
     .mn-sec{padding:var(--sp-14) 0}
@@ -603,7 +612,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   <div class="mn-wrap mn-book-grid">
     <div>
       <p class="mn-eyebrow" data-es="Incluido en todos los planes, desde $49 tu primer mes" data-en="Included in every plan, from MXN 49 your first month">Incluido en todos los planes, desde $49 tu primer mes</p>
-      <h2 data-es="Conoce a tu empleado de IA" data-en="Meet your AI employee">Conoce a tu empleado de IA</h2>
+      <h2 data-es="Conoce a tu empleado de&amp;nbsp;IA" data-en="Meet your AI employee">Conoce a tu empleado de&nbsp;IA</h2>
       <p class="mn-book-lede" data-es="Tu cliente pregunta de noche, en domingo o mientras atiendes a otro. Tu empleado de IA contesta en tu página." data-en="Your customer asks at night, on a Sunday or while you serve someone else. Your AI employee answers on your page.">Tu cliente pregunta de noche, en domingo o mientras atiendes a otro. Tu empleado de IA contesta en tu página.</p>
       <ol class="mn-book-steps"><li><h3 data-es="Contesta" data-en="It answers">Contesta</h3><p data-es="Precios, horarios y dudas, a cualquier hora, con lo que dice tu página y lo que le enseñes." data-en="Prices, hours and questions, at any hour, from what your page says and what you teach it.">Precios, horarios y dudas, a cualquier hora, con lo que dice tu página y lo que le enseñes.</p></li><li><h3 data-es="Ofrece" data-en="It offers">Ofrece</h3><p data-es="Recomienda lo que vendes e invita a agendar. Con el plan Tienda, arma el carrito." data-en="It recommends what you sell and invites people to book. On the Shop plan, it fills the cart.">Recomienda lo que vendes e invita a agendar. Con el plan Tienda, arma el carrito.</p></li><li><h3 data-es="Te pasa al cliente" data-en="It hands them to you">Te pasa al cliente</h3><p data-es="Si no sabe algo, no inventa: pide sus datos y te avisa por correo." data-en="If it does not know something, it does not make it up: it takes their details and emails you.">Si no sabe algo, no inventa: pide sus datos y te avisa por correo.</p></li></ol>
       <a href="#inicio" class="btn btn-gold js-start" data-es="Quiero mi empleado de IA" data-en="I want my AI employee">Quiero mi empleado de IA</a>
@@ -621,7 +630,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
   <div class="mn-wrap mn-book-grid">
     <div>
       <p class="mn-eyebrow" data-es="Plan Tienda" data-en="Shop plan">Plan Tienda</p>
-      <h2 data-es="Tu empleado de IA arma el carrito" data-en="Your AI employee fills the cart">Tu empleado de IA arma el carrito</h2>
+      <h2 data-es="Tu empleado de&amp;nbsp;IA arma el carrito" data-en="Your AI employee fills the cart">Tu empleado de&nbsp;IA arma el carrito</h2>
       <p class="mn-book-lede" data-es="Ofrece tus productos, los agrega al pedido y tu cliente confirma. Tú lo recibes listo para preparar." data-en="It offers your products, adds them to the order and your customer confirms. You get it ready to prepare.">Ofrece tus productos, los agrega al pedido y tu cliente confirma. Tú lo recibes listo para preparar.</p>
       <ol class="mn-book-steps"><li><h3 data-es="Ofrece y agrega" data-en="It offers and adds">Ofrece y agrega</h3><p data-es="Dice si hay, cuánto cuesta, sugiere un complemento y lo pone en el carrito." data-en="It says if it is in stock and what it costs, suggests an extra and puts it in the cart.">Dice si hay, cuánto cuesta, sugiere un complemento y lo pone en el carrito.</p></li><li><h3 data-es="Pedidos con envío por colonia" data-en="Orders with delivery by area">Pedidos con envío por colonia</h3><p data-es="El cliente ve el costo antes de confirmar y sigue su pedido." data-en="The customer sees the fee before confirming and tracks the order.">El cliente ve el costo antes de confirmar y sigue su pedido.</p></li><li><h3 data-es="Entregas sin enredos" data-en="Simple deliveries">Entregas sin enredos</h3><p data-es="Mandas a tu repartidor una liga con la dirección y el cobro." data-en="You send your courier a link with the address and amount to collect.">Mandas a tu repartidor una liga con la dirección y el cobro.</p></li><li><h3 data-es="Productos con existencias" data-en="Products with stock">Productos con existencias</h3><p data-es="Precio, foto y cuántos quedan. Lo agotado se marca solo." data-en="Price, photo and how many are left. Sold-out items are marked for you.">Precio, foto y cuántos quedan. Lo agotado se marca solo.</p></li></ol>
       <a href="#inicio" class="btn btn-gold js-start" data-es="Crear mi tienda" data-en="Create my shop">Crear mi tienda</a>
@@ -661,7 +670,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       </fieldset>
       <button class="btn btn-gold" type="submit" data-es="Crear mi página" data-en="Create my page">Crear mi página</button>
       <div class="mn-msg" id="mn-start-msg" role="alert"></div>
-      <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49, con agenda y clientes.</b> Para negocios nuevos, hasta el 7 de febrero. Un solo pago; después, desde $99 al mes. Ves tu página terminada antes de pagar." data-en="<b>Your first month for MXN 49, with bookings and clients.</b> For new businesses, until 7 February. One payment; then from MXN 99 a month. You see your finished page before you pay."><b>Tu primer mes por $49, con agenda y clientes.</b> Para negocios nuevos, hasta el 7 de febrero. Un solo pago; después, desde $99 al mes. Ves tu página terminada antes de pagar.</p><p class="mn-price-line no-promo" data-es="<b>Desde $99 al mes, sin cargos automáticos.</b> Ves tu página terminada antes de pagar." data-en="<b>From MXN 99 a month, no automatic charges.</b> You see your finished page before you pay."><b>Desde $99 al mes, sin cargos automáticos.</b> Ves tu página terminada antes de pagar.</p>
+      <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49, con empleado de IA, agenda y clientes.</b> Para negocios nuevos, hasta el 7 de febrero. Un solo pago; después, desde $99 al mes. Ves tu página terminada antes de pagar." data-en="<b>Your first month for MXN 49, with AI employee, bookings and clients.</b> For new businesses, until 7 February. One payment; then from MXN 99 a month. You see your finished page before you pay."><b>Tu primer mes por $49, con empleado de IA, agenda y clientes.</b> Para negocios nuevos, hasta el 7 de febrero. Un solo pago; después, desde $99 al mes. Ves tu página terminada antes de pagar.</p><p class="mn-price-line no-promo" data-es="<b>Desde $99 al mes, sin cargos automáticos.</b> Ves tu página terminada antes de pagar." data-en="<b>From MXN 99 a month, no automatic charges.</b> You see your finished page before you pay."><b>Desde $99 al mes, sin cargos automáticos.</b> Ves tu página terminada antes de pagar.</p>
     </form>
     <div class="mn-visual" aria-hidden="true">
       <div class="mn-phone"><div class="mn-screen" id="mn-demo"></div></div>
@@ -839,11 +848,11 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 <section class="mn-sec mn-book" id="citas">
   <div class="mn-wrap mn-book-grid">
     <div>
+      <p class="mn-eyebrow" data-es="Incluido en todos los planes" data-en="Included in every plan">Incluido en todos los planes</p>
       <h2 data-es="Así funcionan <em>tus citas</em>" data-en="How <em>your bookings</em> work">Así funcionan <em>tus citas</em></h2>
       <p class="mn-book-lede" data-es="Deja de buscar hueco a puro mensaje. Tu página toma las citas mientras trabajas o descansas." data-en="Stop finding a slot message by message. Your page takes bookings while you work or rest.">Deja de buscar hueco a puro mensaje. Tu página toma las citas mientras trabajas o descansas.</p>
       <ol class="mn-book-steps"><li><h3 data-es="Tu cliente elige solo" data-en="Your client books alone">Tu cliente elige solo</h3><p data-es="Ve en tu página los días y horas que tienes libres y aparta a cualquier hora, sin escribirte primero." data-en="Your page shows your free days and times, and they book at any hour without messaging you first.">Ve en tu página los días y horas que tienes libres y aparta a cualquier hora, sin escribirte primero.</p></li><li><h3 data-es="El horario se aparta" data-en="The time is held">El horario se aparta</h3><p data-es="Nadie más puede pedir la misma hora. La solicitud llega a tu panel con nombre, WhatsApp y servicio." data-en="Nobody else can ask for that time. The request reaches your panel with name, WhatsApp and service.">Nadie más puede pedir la misma hora. La solicitud llega a tu panel con nombre, WhatsApp y servicio.</p></li><li><h3 data-es="Tú confirmas con un toque" data-en="You confirm with one tap">Tú confirmas con un toque</h3><p data-es="Se abre WhatsApp con el mensaje ya escrito para avisarle a tu cliente." data-en="WhatsApp opens with the message already written to let your client know.">Se abre WhatsApp con el mensaje ya escrito para avisarle a tu cliente.</p></li></ol>
       <a href="#inicio" class="btn btn-gold js-start" data-es="Quiero recibir citas" data-en="I want to take bookings">Quiero recibir citas</a>
-      <p class="mn-book-note" data-es="Incluido en todos los planes." data-en="Included in every plan.">Incluido en todos los planes.</p>
     </div>
     <div class="mn-visual" data-motion="1100,1200,1300,2200" data-steps="0,3,4">
       <div class="mn-phone" aria-hidden="true"><div class="mn-screen"><div class="ip-bar dm-top"><b>9:41</b><i></i><svg viewBox="0 0 66 13"><use href="#i-status"/></svg></div><div class="dm-head dm-top"><div class="dm-name">Estudio Valeria</div><div class="dm-eye" data-es="Agenda tu cita" data-en="Book your appointment">Agenda tu cita</div></div>
@@ -938,6 +947,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
         <h3 data-es="Negocio" data-en="Negocio">Negocio</h3>
         <p class="amt"><b>$199</b> <span data-es="al mes" data-en="a month">al mes</span></p>
         <p class="eq" data-es="O $499 por 3 meses (ahorras $98)." data-en="Or MXN 499 for 3 months (save MXN 98).">O $499 por 3 meses (ahorras $98).</p>
+        <p class="eq" data-es="Sin cargos automáticos." data-en="No automatic charges.">Sin cargos automáticos.</p>
         <p class="alt" data-es="Para saber en qué va cada cliente y cuánto te debe." data-en="To know where each client stands and what they owe you.">Para saber en qué va cada cliente y cuánto te debe.</p>
         <ul class="mn-feats">
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="&lt;b&gt;Empleado de IA 24/7&lt;/b&gt; que contesta en tu página" data-en="&lt;b&gt;24/7 AI employee&lt;/b&gt; that answers on your page"><b>Empleado de IA 24/7</b> que contesta en tu página</span></li>
@@ -956,15 +966,16 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       <div class="mn-tier">
         <h3 data-es="Tienda" data-en="Shop">Tienda</h3>
         <p class="amt"><b>$349</b> <span data-es="al mes" data-en="a month">al mes</span></p>
+        <p class="eq" data-es="Mes por mes, sin cargos automáticos." data-en="Month by month, no automatic charges.">Mes por mes, sin cargos automáticos.</p>
+        <p class="eq" data-es="Sin comisión de WebListo por venta." data-en="No WebListo commission on sales.">Sin comisión de WebListo por venta.</p>
         <p class="alt" data-es="Para vender productos con pedidos y entregas." data-en="To sell products with orders and delivery.">Para vender productos con pedidos y entregas.</p>
         <ul class="mn-feats">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="&lt;b&gt;Empleado de IA 24/7&lt;/b&gt; que ofrece tus productos" data-en="&lt;b&gt;24/7 AI employee&lt;/b&gt; that offers your products"><b>Empleado de IA 24/7</b> que ofrece tus productos</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="&lt;b&gt;Empleado de IA 24/7&lt;/b&gt; que ofrece tus productos y arma el carrito" data-en="&lt;b&gt;24/7 AI employee&lt;/b&gt; that offers your products and fills the cart"><b>Empleado de IA 24/7</b> que ofrece tus productos y arma el carrito</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Todo lo del plan Negocio" data-en="Everything in the Negocio plan">Todo lo del plan Negocio</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Hasta 300 productos con precio, foto y existencias" data-en="Up to 300 products with price, photo and stock">Hasta 300 productos con precio, foto y existencias</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Pedidos con envío por colonia o para recoger" data-en="Orders with delivery by area, or pickup">Pedidos con envío por colonia o para recoger</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Liga para tu repartidor y seguimiento para tu cliente" data-en="A link for your courier and tracking for your client">Liga para tu repartidor y seguimiento para tu cliente</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Arma el carrito con tu cliente" data-en="It fills the cart with your customer">Arma el carrito con tu cliente</span></li>
-        </ul>
+                  </ul>
       </div>
     </div>
     <a class="btn btn-outline js-start no-promo mn-tier-cta" href="#inicio" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
@@ -1023,7 +1034,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 <script src="/js/phone.js?v=2026-12-21"></script>
 <script src="/js/hours.js?v=2026-12-25"></script>
 <script src="/js/business-types.js?v=2026-12-20"></script>
-<script src="/js/webchat.js?v=2026-12-24b" defer></script>
+<script src="/js/webchat.js?v=2027-01-02" defer></script>
 <script src="/js/landing-motion.js?v=2027-01-01" defer></script>
 <script>
 (function () {

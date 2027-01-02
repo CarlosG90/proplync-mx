@@ -36,9 +36,9 @@
   var PROMO = Date.now() < Date.parse('2027-02-08T06:00:00Z');
   var QUICK = [
     { q: ['¿Cuánto cuesta?', 'How much is it?'],
-      a: [(PROMO ? 'Tu primer mes cuesta $49 pesos, con página, citas, agente y lista de clientes, si tu negocio es nuevo en WebListo (hasta el 7 de febrero). Después eliges: ' : 'Hay dos planes: ') +
+      a: [(PROMO ? 'Tu primer mes cuesta $49 pesos, con página, citas, empleado de IA y lista de clientes, si tu negocio es nuevo en WebListo (hasta el 7 de febrero). Después eliges: ' : 'Hay dos planes: ') +
             'Página, $99 pesos al mes, $249 por 3 meses o $799 por un año; o Negocio, con tu lista de clientes, $199 al mes o $499 por 3 meses. Si vendes productos, Tienda cuesta $349 al mes. No hay cargos automáticos y ves tu página terminada antes de pagar.',
-          (PROMO ? 'Your first month is MXN 49, with page, bookings, agent and client list, if your business is new to WebListo (until 7 February). Then you choose: ' : 'There are two plans: ') +
+          (PROMO ? 'Your first month is MXN 49, with page, bookings, AI employee and client list, if your business is new to WebListo (until 7 February). Then you choose: ' : 'There are two plans: ') +
             'Página, MXN 99 a month, MXN 249 for 3 months or MXN 799 for a year; or Negocio, with your client list, MXN 199 a month or MXN 499 for 3 months. If you sell products, Shop is MXN 349 a month. No automatic charges, and you see your finished page before you pay.'] },
     { q: ['¿Sirve para mi negocio?', 'Does it work for my business?'],
       a: ['Sirve si ofreces servicios, productos o propiedades y tus clientes te escriben por WhatsApp. Si vendes productos, con el plan Tienda tus clientes arman su pedido y eligen envío o recoger. ¿A qué te dedicas?',
