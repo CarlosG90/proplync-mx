@@ -593,12 +593,12 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
 <section class="mn-hero" id="inicio">
   <div class="mn-wrap mn-hero-grid">
     <div class="mn-hero-copy">
-      <p class="mn-eyebrow" data-es="Tu página web, lista hoy" data-en="Your website, ready today">Tu página web, lista hoy</p>
+      <p class="mn-eyebrow" id="hero-eyebrow" data-es="Tu página web, lista hoy" data-en="Your website, ready today">Tu página web, lista hoy</p>
       <h1 id="hero-h1" data-es="Con un <em>empleado de IA</em> que vende por ti 24/7" data-en="With an <em>AI employee</em> that sells for you 24/7">Con un <em>empleado de IA</em> que vende por ti 24/7</h1>
       <ul class="mn-points" id="hero-lede"><li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Contesta precios y dudas a cualquier hora" data-en="Answers prices and questions at any hour">Contesta precios y dudas a cualquier hora</span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Ofrece tus productos y arma el carrito &lt;small&gt;plan Tienda&lt;/small&gt;" data-en="Offers your products and fills the cart &lt;small&gt;Shop plan&lt;/small&gt;">Ofrece tus productos y arma el carrito <small>plan Tienda</small></span></li><li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-es="Tus clientes apartan su cita; tú solo confirmas" data-en="Customers book their time; you just confirm">Tus clientes apartan su cita; tú solo confirmas</span></li></ul>
       <div class="mn-go" id="mn-go">
         <a href="#tipo" class="btn btn-gold js-start" data-es="Crear mi página" data-en="Create my page">Crear mi página</a>
-        <p class="mn-price-line only-promo" data-es="<b>Tu primer mes por $49.</b> La ves terminada antes de pagar." data-en="<b>First month MXN 49.</b> See it finished before you pay."><b>Tu primer mes por $49.</b> La ves terminada antes de pagar.</p><p class="mn-price-line no-promo" data-es="<b>Desde $99 al mes.</b> La ves terminada antes de pagar." data-en="<b>From MXN 99 a month.</b> See it finished before you pay."><b>Desde $99 al mes.</b> La ves terminada antes de pagar.</p>
+        <p class="mn-price-line only-promo" id="hero-price" data-es="<b>Tu primer mes por $49.</b> La ves terminada antes de pagar." data-en="<b>First month MXN 49.</b> See it finished before you pay."><b>Tu primer mes por $49.</b> La ves terminada antes de pagar.</p><p class="mn-price-line no-promo" data-es="<b>Desde $99 al mes.</b> La ves terminada antes de pagar." data-en="<b>From MXN 99 a month.</b> See it finished before you pay."><b>Desde $99 al mes.</b> La ves terminada antes de pagar.</p>
       </div>
     </div>
     <div class="mn-visual" data-motion="900,1100,1200,2600,1300">
@@ -1377,6 +1377,23 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
       '<div class="dm-book"><b>' + escapeHtml(t('Agenda tu cita', 'Book your appointment')) + '</b><div>' + ['10:00', '11:00', '12:30'].map(function (h, i) { return '<span' + (i === 1 ? ' class="on"' : '') + '>' + h + '</span>'; }).join('') + '</div></div></div>' +
       '<div class="dm-float">' + escapeHtml(t('Escribir por WhatsApp', 'Message on WhatsApp')) + '</div><span class="ip-home"></span>';
   }
+  /* The price ads (?anuncio=, Jan 2027) ask a question in the image; the first screen repeats it and answers it,
+     so whoever tapped finds the same thing. [eyebrow es, en, headline es, en]. Promo only: they name the $49 month. */
+  var ADS = {
+    precio: ['¿Cuánto cuesta una página web?', 'How much is a website?',
+      '<em>$49</em> tu primer mes, con <em>empleado de IA</em>', '<em>MXN 49</em> your first month, with an <em>AI employee</em>'],
+    sueldo: ['¿Alguien que conteste 24/7?', 'Someone to answer 24/7?',
+      'Tu <em>empleado de IA</em> por <em>$49</em> el primer mes', 'Your <em>AI employee</em> for <em>MXN 49</em> the first month'],
+    noche: ['11:40 p.m. Tu cliente pregunta el precio', '11:40 p.m. Your customer asks the price',
+      'Tu <em>empleado de IA</em> le contesta por ti', 'Your <em>AI employee</em> answers for you']
+  };
+  function adScreen(k) {
+    var a = Object.prototype.hasOwnProperty.call(ADS, k) && ADS[k];
+    if (!a || !document.documentElement.classList.contains('promo')) return;
+    setBi($('hero-eyebrow'), a[0], a[1]);
+    setBi($('hero-h1'), a[2], a[3], true);
+    setBi($('hero-price'), '<b>Tu primer mes por $49.</b> Después, desde $99 al mes.', '<b>First month MXN 49.</b> Then from MXN 99 a month.', true);
+  }
   renderTypes();
   (function () {
     var q = new URLSearchParams(location.search).get('tipo');
@@ -1384,6 +1401,7 @@ header .lang button.on{background:var(--metal);color:var(--ink)}
     niche = slug ? NICHE[NICHE_ALIAS[slug] || slug] || null : null;
     var k = niche ? niche.type : q && (TIPO[slug] || (TYPES[q] ? q : null));
     if (k) chooseType(k, true); else { renderHero(); renderDemo(); }
+    adScreen(new URLSearchParams(location.search).get('anuncio'));
   })();
   miniTrack('mini_view', TYPE ? { business_type: TYPE } : {});
 
